@@ -193,7 +193,7 @@ export function Screen({ children, style }: ScreenProps) {
         colors={
           isDark
             ? ['#060D1F', '#0B1130', '#071410', '#150D1A']
-            : ['#EEF2FF', '#F5F3FF', '#ECFEFF', '#FDF2F8']
+            : ['#FDF2F8', '#FAE8FF', '#F3E8FF', '#FDF2F8']
         }
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}

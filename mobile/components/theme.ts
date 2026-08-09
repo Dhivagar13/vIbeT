@@ -2,11 +2,11 @@ import { useColorScheme, Platform } from 'react-native';
 
 // ---- Light Palette ----
 const light = {
-  primary: '#4F46E5',
-  primaryLight: '#818CF8',
-  primaryDark: '#3730A3',
-  accent: '#8B5CF6',
-  secondary: '#6366F1', // backward compat alias
+  primary: '#E400C4',
+  primaryLight: '#F472B6',
+  primaryDark: '#A21D8E',
+  accent: '#7C3AED',
+  secondary: '#A855F7', // backward compat alias
   success: '#10B981',
   successLight: '#D1FAE5',
   warning: '#F59E0B',
@@ -45,11 +45,11 @@ const light = {
 
 // ---- Dark Palette ----
 const dark = {
-  primary: '#818CF8',
-  primaryLight: '#A5B4FC',
-  primaryDark: '#6366F1',
-  accent: '#A78BFA',
-  secondary: '#818CF8', // backward compat alias
+  primary: '#F472B6',
+  primaryLight: '#F9A8D4',
+  primaryDark: '#E400C4',
+  accent: '#C084FC',
+  secondary: '#F472B6', // backward compat alias
   success: '#34D399',
   successLight: '#064E3B',
   warning: '#FBBF24',
