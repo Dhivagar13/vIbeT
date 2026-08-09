@@ -1,18 +1,46 @@
-import { useState } from 'react';
-import { Alert, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
+import { useState, useEffect } from 'react';
+import { Alert, ScrollView, KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { itemsApi } from '../../lib/api';
-import { Screen, Input, Button } from '../../components/ui';
-import { colors } from '../../components/theme';
+import { supabase } from '../../lib/supabase';
+import { useAppTheme } from '../../app/_layout';
+import { Screen, Input, Button, Card } from '../../components/ui';
+import { SectionHeader } from '../../components/SectionHeader';
+import { SegmentedControl } from '../../components/SegmentedControl';
+import { Chip } from '../../components/Chip';
+import { spacing } from '../../components/theme';
 
 const ITEM_TYPES = ['note', 'question_paper', 'announcement'] as const;
 
+interface Subject {
+  id: string;
+  name: string;
+}
+
 export default function CreateScreen() {
   const router = useRouter();
+  const { colors } = useAppTheme();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [type, setType] = useState<string>('note');
+  const [subjectId, setSubjectId] = useState<string | null>(null);
+  const [subjects, setSubjects] = useState<Subject[]>([]);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const { data } = await supabase
+          .from('subjects')
+          .select('id, name')
+          .order('name');
+        if (data) setSubjects(data);
+      } catch {
+        // Subjects table may not exist yet; fall back to empty list
+      }
+    })();
+  }, []);
 
   const handleSubmit = async () => {
     if (!title.trim()) {
@@ -25,10 +53,12 @@ export default function CreateScreen() {
         title: title.trim(),
         description: description.trim() || undefined,
         type,
+        subject_id: subjectId ?? undefined,
       });
       setTitle('');
       setDescription('');
       setType('note');
+      setSubjectId(null);
       Alert.alert('Success', 'Item created!');
       router.push('/');
     } catch (err) {
@@ -39,50 +69,81 @@ export default function CreateScreen() {
   };
 
   return (
-    <Screen>
-      <Input label="Title" value={title} onChangeText={setTitle} placeholder="Enter title" />
-      <Input
-        label="Description"
-        value={description}
-        onChangeText={setDescription}
-        placeholder="Enter description (optional)"
-        multiline
-        numberOfLines={4}
-        style={{ textAlignVertical: 'top' }}
-      />
-      <Text style={styles.label}>Type</Text>
-      <View style={styles.pickerRow}>
-        {ITEM_TYPES.map((t) => (
-          <TouchableOpacity
-            key={t}
-            style={[styles.pickerItem, type === t && styles.pickerActive]}
-            onPress={() => setType(t)}
-          >
-            <Text style={[styles.pickerText, type === t && styles.pickerTextActive]}>
-              {t.replace('_', ' ')}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-      <Button title="Create Item" onPress={handleSubmit} loading={loading} />
-    </Screen>
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <Screen>
+          <SectionHeader title="Create New" />
+
+          <Card glass>
+            <Input
+              label="Title"
+              value={title}
+              onChangeText={setTitle}
+              placeholder="Enter title"
+              leftIcon="document-text-outline"
+            />
+
+            <Input
+              label="Description"
+              value={description}
+              onChangeText={setDescription}
+              placeholder="Enter description (optional)"
+              leftIcon="information-circle-outline"
+              multiline
+              numberOfLines={4}
+              style={{ textAlignVertical: 'top' }}
+            />
+
+            <SegmentedControl
+              options={[...ITEM_TYPES]}
+              selected={type}
+              onSelect={setType}
+              style={{ marginBottom: spacing.lg }}
+            />
+
+            {subjects.length > 0 && (
+              <>
+                <SectionHeader title="Subject" style={{ marginBottom: spacing.sm }} />
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.chipScroll}
+                >
+                  {subjects.map((s) => (
+                    <Chip
+                      key={s.id}
+                      label={s.name}
+                      selected={subjectId === s.id}
+                      onPress={() => setSubjectId(subjectId === s.id ? null : s.id)}
+                    />
+                  ))}
+                </ScrollView>
+              </>
+            )}
+
+            <Button
+              title="Create Item" neumorphic
+              onPress={handleSubmit}
+              loading={loading}
+              icon="add-circle"
+              style={{ marginTop: spacing.lg }}
+            />
+          </Card>
+        </Screen>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  label: { fontSize: 14, fontWeight: '500', color: colors.text, marginBottom: 6 },
-  pickerRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
-  pickerItem: {
-    flex: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
+  scrollContent: {
+    paddingBottom: spacing.xxl,
   },
-  pickerActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  pickerText: { fontSize: 13, color: colors.text, textTransform: 'capitalize' },
-  pickerTextActive: { color: '#FFFFFF', fontWeight: '600' },
+  chipScroll: {
+    gap: spacing.sm,
+    marginBottom: spacing.lg,
+  },
 });

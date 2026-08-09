@@ -19,8 +19,6 @@ ON CONFLICT (code) DO NOTHING;
 
 -- =====================================================
 -- SUBJECTS (3 per department)
--- WHERE NOT EXISTS keeps this idempotent even though
--- subjects has no natural unique constraint.
 -- =====================================================
 
 INSERT INTO public.subjects (name, code, department_id)
@@ -92,19 +90,17 @@ ON CONFLICT (id) DO NOTHING;
 -- every scenario (including when the auth user pre-existed).
 -- =====================================================
 
-INSERT INTO public.profiles (id, username, full_name, role, is_admin)
+INSERT INTO public.profiles (id, username, full_name, role)
 VALUES (
     '00000000-0000-0000-0000-000000000001',
     'admin',
     'Admin User',
-    'admin',
-    TRUE
+    'admin'
 )
 ON CONFLICT (id) DO NOTHING;
 
 UPDATE public.profiles
 SET role = 'admin',
-    is_admin = TRUE,
     username = 'admin',
     full_name = 'Admin User'
 WHERE id = '00000000-0000-0000-0000-000000000001';

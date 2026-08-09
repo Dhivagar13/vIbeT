@@ -2,105 +2,114 @@
 -- vIbeT College Platform
 -- PART 2 - Academic & Placement Tables
 -- Run AFTER Part 1.
--- Content tables: id uuid pk, user_id -> auth.users(id) (owner),
+-- Content tables: id uuid pk, user_id -> profiles(id) (owner),
 -- created_at default now(). skills/companies are reference tables
 -- (no user_id). RLS is enabled here; policies are added in Part 3.
 -- =====================================================
 
 -- =====================================================
+-- CLEANUP: drop old helper if it exists from a previous run
+-- =====================================================
+
+DROP FUNCTION IF EXISTS public.touch_updated_at() CASCADE;
+
+-- =====================================================
 -- NOTES
 -- =====================================================
 
-CREATE TABLE IF NOT EXISTS public.notes (
+DROP TABLE IF EXISTS public.notes CASCADE;
+CREATE TABLE public.notes (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL
-        REFERENCES auth.users(id)
-        ON DELETE CASCADE,
     subject_id UUID
         REFERENCES public.subjects(id)
         ON DELETE SET NULL,
-    department_id UUID
-        REFERENCES public.departments(id)
-        ON DELETE SET NULL,
+    user_id UUID NOT NULL
+        REFERENCES public.profiles(id)
+        ON DELETE CASCADE,
     title TEXT NOT NULL,
-    content TEXT,
+    category TEXT,
+    description TEXT,
     file_url TEXT,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    semester INTEGER,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- =====================================================
 -- QUESTION PAPERS
 -- =====================================================
 
-CREATE TABLE IF NOT EXISTS public.question_papers (
+DROP TABLE IF EXISTS public.question_papers CASCADE;
+CREATE TABLE public.question_papers (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL
-        REFERENCES auth.users(id)
-        ON DELETE CASCADE,
     subject_id UUID
         REFERENCES public.subjects(id)
         ON DELETE SET NULL,
-    department_id UUID
-        REFERENCES public.departments(id)
-        ON DELETE SET NULL,
-    title TEXT NOT NULL,
+    user_id UUID NOT NULL
+        REFERENCES public.profiles(id)
+        ON DELETE CASCADE,
+    year INTEGER NOT NULL,
+    exam_type TEXT NOT NULL DEFAULT 'University',
+    university TEXT,
     file_url TEXT,
-    year INTEGER,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- =====================================================
 -- ANNOUNCEMENTS
 -- =====================================================
 
-CREATE TABLE IF NOT EXISTS public.announcements (
+DROP TABLE IF EXISTS public.announcements CASCADE;
+CREATE TABLE public.announcements (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL
-        REFERENCES auth.users(id)
-        ON DELETE CASCADE,
     department_id UUID
         REFERENCES public.departments(id)
         ON DELETE SET NULL,
+    user_id UUID NOT NULL
+        REFERENCES public.profiles(id)
+        ON DELETE CASCADE,
     title TEXT NOT NULL,
-    content TEXT,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    body TEXT,
+    category TEXT,
+    priority TEXT NOT NULL DEFAULT 'normal'
+        CHECK (priority IN ('low','normal','high','urgent')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- =====================================================
 -- DOUBTS
 -- =====================================================
 
-CREATE TABLE IF NOT EXISTS public.doubts (
+DROP TABLE IF EXISTS public.doubts CASCADE;
+CREATE TABLE public.doubts (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL
-        REFERENCES auth.users(id)
-        ON DELETE CASCADE,
     subject_id UUID
         REFERENCES public.subjects(id)
         ON DELETE SET NULL,
-    title TEXT NOT NULL,
-    content TEXT,
+    user_id UUID NOT NULL
+        REFERENCES public.profiles(id)
+        ON DELETE CASCADE,
+    question TEXT NOT NULL,
+    difficulty TEXT DEFAULT 'medium'
+        CHECK (difficulty IN ('easy','medium','hard')),
     resolved BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- =====================================================
 -- ANSWERS
 -- =====================================================
 
-CREATE TABLE IF NOT EXISTS public.answers (
+DROP TABLE IF EXISTS public.answers CASCADE;
+CREATE TABLE public.answers (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL
-        REFERENCES auth.users(id)
-        ON DELETE CASCADE,
     doubt_id UUID NOT NULL
         REFERENCES public.doubts(id)
         ON DELETE CASCADE,
-    content TEXT NOT NULL,
+    user_id UUID NOT NULL
+        REFERENCES public.profiles(id)
+        ON DELETE CASCADE,
+    body TEXT NOT NULL,
+    is_best BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -108,30 +117,31 @@ CREATE TABLE IF NOT EXISTS public.answers (
 -- QUIZZES
 -- =====================================================
 
-CREATE TABLE IF NOT EXISTS public.quizzes (
+DROP TABLE IF EXISTS public.quizzes CASCADE;
+CREATE TABLE public.quizzes (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    user_id UUID NOT NULL
-        REFERENCES auth.users(id)
-        ON DELETE CASCADE,
     subject_id UUID
         REFERENCES public.subjects(id)
         ON DELETE SET NULL,
+    user_id UUID NOT NULL
+        REFERENCES public.profiles(id)
+        ON DELETE CASCADE,
     title TEXT NOT NULL,
     description TEXT,
-    duration_minutes INTEGER,
-    published BOOLEAN NOT NULL DEFAULT FALSE,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    duration_mins INTEGER,
+    questions JSONB NOT NULL DEFAULT '[]'::jsonb,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- =====================================================
 -- QUIZ ATTEMPTS
 -- =====================================================
 
-CREATE TABLE IF NOT EXISTS public.quiz_attempts (
+DROP TABLE IF EXISTS public.quiz_attempts CASCADE;
+CREATE TABLE public.quiz_attempts (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL
-        REFERENCES auth.users(id)
+        REFERENCES public.profiles(id)
         ON DELETE CASCADE,
     quiz_id UUID NOT NULL
         REFERENCES public.quizzes(id)
@@ -146,7 +156,8 @@ CREATE TABLE IF NOT EXISTS public.quiz_attempts (
 -- Reference/catalog table (no user_id owner column).
 -- =====================================================
 
-CREATE TABLE IF NOT EXISTS public.skills (
+DROP TABLE IF EXISTS public.skills CASCADE;
+CREATE TABLE public.skills (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT NOT NULL,
     category TEXT,
@@ -158,7 +169,8 @@ CREATE TABLE IF NOT EXISTS public.skills (
 -- Reference/catalog table (no user_id owner column).
 -- =====================================================
 
-CREATE TABLE IF NOT EXISTS public.companies (
+DROP TABLE IF EXISTS public.companies CASCADE;
+CREATE TABLE public.companies (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name TEXT NOT NULL,
     description TEXT,
@@ -171,10 +183,11 @@ CREATE TABLE IF NOT EXISTS public.companies (
 -- NOTIFICATIONS
 -- =====================================================
 
-CREATE TABLE IF NOT EXISTS public.notifications (
+DROP TABLE IF EXISTS public.notifications CASCADE;
+CREATE TABLE public.notifications (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID NOT NULL
-        REFERENCES auth.users(id)
+        REFERENCES public.profiles(id)
         ON DELETE CASCADE,
     title TEXT NOT NULL,
     content TEXT,
@@ -196,40 +209,6 @@ ALTER TABLE public.quiz_attempts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.skills ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.companies ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
-
--- =====================================================
--- updated_at TRIGGERS (content-editable tables)
--- =====================================================
-
-DROP TRIGGER IF EXISTS notes_touch_updated_at ON public.notes;
-CREATE TRIGGER notes_touch_updated_at
-BEFORE UPDATE ON public.notes
-FOR EACH ROW
-EXECUTE FUNCTION public.touch_updated_at();
-
-DROP TRIGGER IF EXISTS question_papers_touch_updated_at ON public.question_papers;
-CREATE TRIGGER question_papers_touch_updated_at
-BEFORE UPDATE ON public.question_papers
-FOR EACH ROW
-EXECUTE FUNCTION public.touch_updated_at();
-
-DROP TRIGGER IF EXISTS announcements_touch_updated_at ON public.announcements;
-CREATE TRIGGER announcements_touch_updated_at
-BEFORE UPDATE ON public.announcements
-FOR EACH ROW
-EXECUTE FUNCTION public.touch_updated_at();
-
-DROP TRIGGER IF EXISTS doubts_touch_updated_at ON public.doubts;
-CREATE TRIGGER doubts_touch_updated_at
-BEFORE UPDATE ON public.doubts
-FOR EACH ROW
-EXECUTE FUNCTION public.touch_updated_at();
-
-DROP TRIGGER IF EXISTS quizzes_touch_updated_at ON public.quizzes;
-CREATE TRIGGER quizzes_touch_updated_at
-BEFORE UPDATE ON public.quizzes
-FOR EACH ROW
-EXECUTE FUNCTION public.touch_updated_at();
 
 -- =====================================================
 -- END OF PART 2

@@ -1,65 +1,125 @@
+import { ScrollView, Text, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Text, View, StyleSheet, Image } from 'react-native';
 import { useAuthStore } from '../../stores/authStore';
-import { Screen, Card, Button } from '../../components/ui';
-import { colors } from '../../components/theme';
+import { useThemeStore } from '../../stores/themeStore';
+import { useAppTheme } from '../../app/_layout';
+import { Screen, Card } from '../../components/ui';
+import { Avatar } from '../../components/Avatar';
+import { Badge } from '../../components/Badge';
+import { ListItem } from '../../components/ListItem';
+import { spacing, typography } from '../../components/theme';
 
 export default function ProfileTabScreen() {
   const router = useRouter();
+  const { colors, isDark } = useAppTheme();
   const { profile, signOut } = useAuthStore();
+  const setPreference = useThemeStore((s) => s.setPreference);
 
   const roleLabel = profile?.role
     ? profile.role.charAt(0).toUpperCase() + profile.role.slice(1)
     : '';
 
+  const roleBadgeColor =
+    profile?.role === 'admin' ? colors.primary
+    : profile?.role === 'faculty' ? colors.success
+    : colors.info;
+
+  const toggleTheme = () => {
+    setPreference(isDark ? 'light' : 'dark');
+  };
+
   return (
     <Screen>
-      <Card style={styles.card}>
-        {profile?.avatar_url ? (
-          <Image source={{ uri: profile.avatar_url }} style={styles.avatar} />
-        ) : (
-          <View style={[styles.avatar, styles.avatarPlaceholder]}>
-            <Text style={styles.avatarText}>
-              {(profile?.full_name || profile?.username || '?').charAt(0).toUpperCase()}
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        {/* Header Card */}
+        <Card glass style={styles.headerCard}>
+          <Avatar
+            uri={profile?.avatar_url}
+            name={profile?.full_name || profile?.username}
+            size={80}
+          />
+          <Text
+            style={[
+              typography.heading,
+              { color: colors.text, marginTop: spacing.md },
+            ]}
+          >
+            {profile?.full_name || profile?.username || 'User'}
+          </Text>
+          {roleLabel ? (
+            <Badge
+              label={roleLabel}
+              color={roleBadgeColor}
+              style={{ marginTop: spacing.sm }}
+            />
+          ) : null}
+          {profile?.department_id ? (
+            <Text
+              style={[
+                typography.caption,
+                { color: colors.textSecondary, marginTop: spacing.sm },
+              ]}
+            >
+              {profile.department_id}
             </Text>
-          </View>
-        )}
-        <Text style={styles.name}>{profile?.full_name || profile?.username || 'User'}</Text>
-        <Text style={styles.role}>{roleLabel}</Text>
-        {profile?.department_id && (
-          <Text style={styles.detail}>Department: {profile.department_id}</Text>
-        )}
-        {profile?.bio ? (
-          <Text style={styles.bio}>{profile.bio}</Text>
-        ) : null}
-      </Card>
+          ) : null}
+        </Card>
 
-      <Button
-        title="Edit Profile"
-        onPress={() => router.push('/profile/edit')}
-        style={styles.btn}
-      />
-      <Button
-        title="Sign Out"
-        variant="ghost"
-        onPress={signOut}
-      />
+        {/* Bio */}
+        {profile?.bio ? (
+          <Card glass>
+            <Text
+              style={[
+                typography.captionMedium,
+                { color: colors.textSecondary, marginBottom: spacing.xs },
+              ]}
+            >
+              About
+            </Text>
+            <Text style={[typography.body, { color: colors.text }]}>
+              {profile.bio}
+            </Text>
+          </Card>
+        ) : null}
+
+        {/* Menu */}
+        <Card glass style={styles.menuCard}>
+          <ListItem
+            title="Edit Profile"
+            onPress={() => router.push('/profile/edit')}
+            rightElement={
+              <Text style={[typography.caption, { color: colors.textSecondary }]}>
+                {profile?.full_name || ''}
+              </Text>
+            }
+          />
+          <ListItem
+            title={isDark ? 'Light Mode' : 'Dark Mode'}
+            onPress={toggleTheme}
+          />
+          <ListItem
+            title="Sign Out"
+            onPress={signOut}
+            style={{ borderBottomWidth: 0 }}
+          />
+        </Card>
+      </ScrollView>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { alignItems: 'center', marginBottom: 16, paddingVertical: 24 },
-  avatar: { width: 80, height: 80, borderRadius: 40, marginBottom: 12 },
-  avatarPlaceholder: {
-    backgroundColor: colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
+  scrollContent: {
+    gap: spacing.lg,
+    paddingBottom: spacing.xxl,
   },
-  avatarText: { color: '#FFFFFF', fontSize: 32, fontWeight: '700' },
-  name: { fontSize: 20, fontWeight: '700', color: colors.text },
-  role: { fontSize: 14, color: colors.textSecondary, marginTop: 4 },
-  detail: { fontSize: 13, color: colors.textSecondary, marginTop: 4 },
-  bio: { fontSize: 14, color: colors.textSecondary, marginTop: 8, textAlign: 'center' },
-  btn: { marginBottom: 12 },
+  headerCard: {
+    alignItems: 'center',
+    paddingVertical: spacing.xxl,
+  },
+  menuCard: {
+    padding: 0,
+    paddingHorizontal: spacing.lg,
+    overflow: 'hidden',
+  },
 });

@@ -14,6 +14,8 @@
 -- inside reflects the CALLER, so the admin check is safe.
 -- =====================================================
 
+DROP FUNCTION IF EXISTS public.admin_list_users();
+
 CREATE OR REPLACE FUNCTION public.admin_list_users()
 RETURNS TABLE (
     id UUID,
@@ -40,7 +42,7 @@ BEGIN
     RETURN QUERY
     SELECT
         u.id,
-        u.email,
+        u.email::text,
         u.email_confirmed_at,
         u.created_at,
         u.last_sign_in_at,
@@ -60,6 +62,8 @@ $$;
 -- Parameter is named `target_user` to match the mobile app:
 -- supabase.rpc('admin_update_role', { target_user, new_role })
 -- =====================================================
+
+DROP FUNCTION IF EXISTS public.admin_update_role(UUID, TEXT);
 
 CREATE OR REPLACE FUNCTION public.admin_update_role(
     target_user UUID,

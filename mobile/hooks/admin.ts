@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { adminApi } from '../lib/api';
+import { adminApi, adminExtendedApi } from '../lib/api';
+import type { AdminStats, Department, Subject } from '../lib/types';
 
 interface AdminUser {
   id: string;
@@ -56,4 +57,76 @@ export function useUpdateUserRole() {
   }, []);
 
   return { updateRole, loading, error };
+}
+
+// ---- Admin Stats ----
+export function useAdminStats() {
+  const [stats, setStats] = useState<AdminStats | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchStats = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await adminExtendedApi.getStats();
+      setStats(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load stats');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { fetchStats(); }, [fetchStats]);
+
+  return { stats, loading, error, refetch: fetchStats };
+}
+
+// ---- Departments ----
+export function useDepartments() {
+  const [departments, setDepartments] = useState<Department[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchDepartments = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await adminExtendedApi.listDepartments();
+      setDepartments(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load departments');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { fetchDepartments(); }, [fetchDepartments]);
+
+  return { departments, loading, error, refetch: fetchDepartments };
+}
+
+// ---- Subjects ----
+export function useSubjects() {
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchSubjects = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      const data = await adminExtendedApi.listSubjects();
+      setSubjects(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load subjects');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { fetchSubjects(); }, [fetchSubjects]);
+
+  return { subjects, loading, error, refetch: fetchSubjects };
 }

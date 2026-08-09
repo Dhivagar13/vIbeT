@@ -6,32 +6,80 @@ import {
   StyleSheet,
   ActivityIndicator,
   type TouchableOpacityProps,
+  type ViewStyle,
+  Pressable,
 } from 'react-native';
-import { colors } from './theme';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useAppTheme } from './theme';
+import { spacing, radius, typography, shadows, neumorphicShadows } from './theme';
 
 // ---- Button ----
 interface ButtonProps extends TouchableOpacityProps {
   title: string;
-  variant?: 'primary' | 'secondary' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'danger';
+  size?: 'sm' | 'md' | 'lg';
   loading?: boolean;
+  icon?: keyof typeof Ionicons.glyphMap;
+  neumorphic?: boolean;
 }
 
-export function Button({ title, variant = 'primary', loading, disabled, style, ...props }: ButtonProps) {
-  const bg = variant === 'primary' ? colors.primary
-    : variant === 'secondary' ? colors.secondary
+export function Button({
+  title,
+  variant = 'primary',
+  size = 'md',
+  loading,
+  icon,
+  disabled,
+  style,
+  neumorphic,
+  ...props
+}: ButtonProps) {
+  const { colors, isDark } = useAppTheme();
+
+  const bg =
+    variant === 'primary' ? colors.primary
+    : variant === 'secondary' ? colors.surface
+    : variant === 'danger' ? colors.error
     : 'transparent';
-  const textColor = variant === 'ghost' ? colors.primary : '#FFFFFF';
+
+  const textColor =
+    variant === 'primary' || variant === 'danger' ? colors.textInverse
+    : variant === 'secondary' ? colors.primary
+    : colors.primary;
+
+  const borderColor =
+    variant === 'secondary' ? colors.border
+    : 'transparent';
+
+  const sizeStyle =
+    size === 'sm'
+      ? { paddingVertical: 6, paddingHorizontal: spacing.md, minHeight: 36 }
+    : size === 'lg'
+      ? { paddingVertical: spacing.lg + 2, paddingHorizontal: spacing.xxl, minHeight: 48 }
+      : { paddingVertical: spacing.md, paddingHorizontal: spacing.xl, minHeight: 48 };
 
   return (
     <TouchableOpacity
-      style={[styles.btn, { backgroundColor: bg, opacity: disabled || loading ? 0.5 : 1 }, style]}
+      style={[
+        styles.btn,
+        { backgroundColor: bg, borderColor, borderWidth: variant === 'secondary' ? 1 : 0 },
+        sizeStyle,
+        neumorphic && neumorphicShadows.raised(isDark),
+        { opacity: disabled || loading ? 0.5 : 1 },
+        style,
+      ]}
       disabled={disabled || loading}
+      activeOpacity={0.7}
       {...props}
     >
       {loading ? (
-        <ActivityIndicator color={textColor} />
+        <ActivityIndicator color={textColor} size="small" />
       ) : (
-        <Text style={[styles.btnText, { color: textColor }]}>{title}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm }}>
+          {icon && <Ionicons name={icon} size={size === 'sm' ? 16 : 20} color={textColor} />}
+          <Text style={[styles.btnText, { color: textColor, fontSize: size === 'sm' ? 14 : 16 }]}>{title}</Text>
+        </View>
       )}
     </TouchableOpacity>
   );
@@ -41,61 +89,154 @@ export function Button({ title, variant = 'primary', loading, disabled, style, .
 interface InputProps extends React.ComponentProps<typeof TextInput> {
   label?: string;
   error?: string;
+  leftIcon?: keyof typeof Ionicons.glyphMap;
 }
 
-export function Input({ label, error, style, ...props }: InputProps) {
+export function Input({ label, error, leftIcon, style, ...props }: InputProps) {
+  const { colors } = useAppTheme();
+
   return (
     <View style={styles.inputWrap}>
-      {label && <Text style={styles.label}>{label}</Text>}
-      <TextInput
-        style={[styles.input, error && styles.inputError, style]}
-        placeholderTextColor={colors.textSecondary}
-        {...props}
-      />
-      {error && <Text style={styles.error}>{error}</Text>}
+      {label && <Text style={[styles.label, { color: colors.text }]}>{label}</Text>}
+      <View
+        style={[
+          styles.inputContainer,
+          {
+            borderColor: error ? colors.error : colors.border,
+            backgroundColor: colors.surface,
+          },
+        ]}
+      >
+        {leftIcon && (
+          <Ionicons
+            name={leftIcon}
+            size={20}
+            color={colors.textTertiary}
+            style={styles.inputIcon}
+          />
+        )}
+        <TextInput
+          style={[
+            styles.input,
+            leftIcon ? { paddingLeft: 0 } : null,
+            { color: colors.text },
+            style,
+          ]}
+          placeholderTextColor={colors.textTertiary}
+          {...props}
+        />
+      </View>
+      {error && <Text style={[styles.error, { color: colors.error }]}>{error}</Text>}
     </View>
   );
 }
 
 // ---- Card ----
-export function Card({ children, style }: { children: React.ReactNode; style?: object }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+interface CardProps {
+  children: React.ReactNode;
+  style?: ViewStyle;
+  elevated?: boolean;
+  glass?: boolean;
+  onPress?: () => void;
+}
+
+export function Card({ children, style, elevated, glass, onPress }: CardProps) {
+  const { colors, isDark } = useAppTheme();
+
+  const content = (
+    <View
+      style={[
+        styles.card,
+        {
+          backgroundColor: glass
+            ? (isDark ? colors.glassDark : colors.glassLight)
+            : colors.surface,
+          borderColor: glass
+            ? (isDark ? colors.glassBorderDark : colors.glassBorderLight)
+            : colors.border,
+        },
+        elevated && shadows.md,
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
+
+  if (onPress) {
+    return (
+      <Pressable
+        onPress={onPress}
+        style={({ pressed }) => [{ opacity: pressed ? 0.95 : 1 }]}
+      >
+        {content}
+      </Pressable>
+    );
+  }
+
+  return content;
 }
 
 // ---- Screen ----
-export function Screen({ children, style }: { children: React.ReactNode; style?: object }) {
-  return <View style={[styles.screen, style]}>{children}</View>;
+interface ScreenProps {
+  children: React.ReactNode;
+  style?: ViewStyle;
+}
+
+// dhivagar-skill: Screen now renders an aurora substrate behind content so
+// glass surfaces (GlassCard / LiquidGlassView) have something to refract.
+export function Screen({ children, style }: ScreenProps) {
+  const { colors, isDark } = useAppTheme();
+  return (
+    <View style={[styles.screen, { backgroundColor: colors.background }, style]}>
+      <LinearGradient
+        colors={
+          isDark
+            ? ['#060D1F', '#0B1130', '#071410', '#150D1A']
+            : ['#EEF2FF', '#F5F3FF', '#ECFEFF', '#FDF2F8']
+        }
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      />
+      {children}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   btn: {
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    borderRadius: 10,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  btnText: { fontSize: 16, fontWeight: '600' },
-  inputWrap: { marginBottom: 16 },
-  label: { fontSize: 14, fontWeight: '500', color: colors.text, marginBottom: 6 },
+  btnText: { ...typography.bodyMedium },
+  inputWrap: { marginBottom: spacing.lg },
+  label: { ...typography.bodyMedium, marginBottom: spacing.xs },
+  inputContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderRadius: radius.md,
+  },
+  inputIcon: { marginLeft: spacing.md, marginRight: spacing.sm },
   input: {
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    flex: 1,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md + 2,
     fontSize: 16,
-    color: colors.text,
-    backgroundColor: colors.surface,
   },
-  inputError: { borderColor: colors.error },
-  error: { color: colors.error, fontSize: 13, marginTop: 4 },
+  error: { ...typography.caption, marginTop: spacing.xs },
   card: {
-    backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: 16,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
     borderWidth: 1,
-    borderColor: colors.border,
   },
-  screen: { flex: 1, backgroundColor: colors.background, padding: 16 },
+  screen: {
+    flex: 1,
+    padding: spacing.lg,
+  },
 });
