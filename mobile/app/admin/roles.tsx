@@ -96,7 +96,8 @@ function RolesContent() {
   };
 
   const handleSingleRoleChange = (userId: string, currentRole: string) => {
-    const next = ALL_ROLES[(ALL_ROLES.indexOf(currentRole as never) + 1) % ALL_ROLES.length];
+    const idx = (ALL_ROLES as readonly string[]).indexOf(currentRole);
+    const next = ALL_ROLES[(idx + 1) % ALL_ROLES.length];
     Alert.alert('Change Role', `Set role to "${next}"?`, [
       { text: 'Cancel' },
       {

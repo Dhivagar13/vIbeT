@@ -10,6 +10,7 @@ import { Avatar } from '../../components/Avatar';
 import { Badge } from '../../components/Badge';
 import { ListItem } from '../../components/ListItem';
 import { SectionHeader } from '../../components/SectionHeader';
+import { SegmentedControl } from '../../components/SegmentedControl';
 
 export default function ProfileTabScreen() {
   const router = useRouter();
@@ -18,6 +19,8 @@ export default function ProfileTabScreen() {
   const signOut = useAuthStore((s) => s.signOut);
   const preference = useThemeStore((s) => s.preference);
   const setPreference = useThemeStore((s) => s.setPreference);
+  const tabStyle = useThemeStore((s) => s.tabStyle);
+  const setTabStyle = useThemeStore((s) => s.setTabStyle);
 
   const roleLabel = profile?.role
     ? profile.role.charAt(0).toUpperCase() + profile.role.slice(1)
@@ -120,6 +123,15 @@ export default function ProfileTabScreen() {
                 thumbColor={colors.surface}
               />
             }
+          />
+          <SegmentedControl
+            options={[
+              { value: 'morph', label: 'Adaptive', icon: 'sparkles-outline' },
+              { value: 'pill', label: 'Pill', icon: 'ellipse-outline' },
+            ]}
+            selected={tabStyle}
+            onSelect={(value) => setTabStyle(value === 'pill' ? 'pill' : 'morph')}
+            style={{ marginTop: spacing.sm }}
           />
         </Card>
 

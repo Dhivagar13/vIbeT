@@ -8,39 +8,15 @@ import type { SharedValue } from 'react-native-reanimated';
 import type { BottomTabBarProps } from '../../lib/navigation';
 import { BottomTabBarHeightCallbackContext } from '../../lib/navigation';
 import { useAuthStore } from '../../stores/authStore';
+import { useThemeStore } from '../../stores/themeStore';
 import { useAppTheme, shadows } from '../../components/theme';
+import { FloatingPillTabBar } from '../../components/FloatingPillTabBar';
 import { useUnreadCount } from '../../hooks/notifications';
 import { usePendingDoubtsCount } from '../../hooks/doubts';
 import { useAdminPendingCount } from '../../hooks/useAdminPendingCount';
 
-type RoleMode = 'student' | 'faculty' | 'admin';
-
-type TabName = 'index' | 'learn' | 'campus' | 'create' | 'profile' | 'staff' | 'ai-tutor' | 'admin' | 'discussions' | 'notifications';
-
-type TabDef = {
-  name: TabName;
-  label: string;
-  icon: keyof typeof Ionicons.glyphMap;
-};
-
-const TAB_DEFS: Record<TabName, TabDef> = {
-  index: { name: 'index', label: 'Home', icon: 'home-outline' },
-  learn: { name: 'learn', label: 'Learn', icon: 'school-outline' },
-  campus: { name: 'campus', label: 'Campus', icon: 'people-outline' },
-  create: { name: 'create', label: 'Create', icon: 'add-circle-outline' },
-  profile: { name: 'profile', label: 'Profile', icon: 'person-outline' },
-  staff: { name: 'staff', label: 'Staff', icon: 'construct-outline' },
-  'ai-tutor': { name: 'ai-tutor', label: 'AI Tutor', icon: 'chatbubbles-outline' },
-  admin: { name: 'admin', label: 'Admin', icon: 'settings-outline' },
-  discussions: { name: 'discussions', label: 'Discussions', icon: 'help-circle-outline' },
-  notifications: { name: 'notifications', label: 'Alerts', icon: 'notifications-outline' },
-};
-
-const ROLE_TABS: Record<RoleMode, TabName[]> = {
-  student: ['index', 'learn', 'create', 'notifications', 'profile'],
-  faculty: ['index', 'learn', 'staff', 'ai-tutor', 'notifications', 'profile'],
-  admin: ['index', 'learn', 'staff', 'ai-tutor', 'admin', 'discussions', 'notifications', 'profile'],
-};
+import { TAB_DEFS, ROLE_TABS } from '../../lib/tabs';
+import type { RoleMode, TabName, TabDef } from '../../lib/tabs';
 
 const MODE_GEOMETRY: Record<
   RoleMode,
@@ -357,10 +333,13 @@ function MorphTabBar({ state, navigation, insets }: BottomTabBarProps) {
 export default function TabsLayout() {
   const { colors, isDark } = useAppTheme();
   const role = useAuthStore((s) => s.profile?.role);
+  const tabStyle = useThemeStore((s) => s.tabStyle);
 
   return (
     <Tabs
-      tabBar={(props) => <MorphTabBar {...props} />}
+      tabBar={(props) =>
+        tabStyle === 'pill' ? <FloatingPillTabBar {...props} /> : <MorphTabBar {...props} />
+      }
       screenOptions={{
         tabBarHideOnKeyboard: true,
         headerStyle: {
