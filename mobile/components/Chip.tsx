@@ -1,4 +1,4 @@
-﻿import { Text, TouchableOpacity, type ViewStyle } from 'react-native';
+import { Text, TouchableOpacity, type ViewStyle } from 'react-native';
 import { useAppTheme } from './theme';
 import { spacing, radius, typography, neumorphicShadows } from './theme';
 
@@ -16,24 +16,50 @@ export function Chip({ label, selected, onPress, style }: ChipProps) {
     <TouchableOpacity
       style={[
         {
-          backgroundColor: selected ? colors.primary : colors.surface,
-          borderColor: selected ? colors.primary : colors.border,
+          backgroundColor: selected
+            ? colors.primary
+            : isDark
+            ? 'rgba(20, 16, 38, 0.68)'
+            : 'rgba(255, 255, 255, 0.82)',
+          borderColor: selected
+            ? 'rgba(255, 255, 255, 0.22)'
+            : isDark
+            ? colors.glassBorderDark
+            : 'rgba(124, 58, 237, 0.12)',
+          borderTopColor: selected
+            ? 'rgba(255, 255, 255, 0.6)'
+            : isDark
+            ? 'rgba(255, 255, 255, 0.16)'
+            : 'rgba(255, 255, 255, 0.95)',
+          borderBottomColor: selected
+            ? 'rgba(0, 0, 0, 0.22)'
+            : isDark
+            ? 'rgba(0, 0, 0, 0.25)'
+            : 'rgba(124, 58, 237, 0.08)',
           borderWidth: 1,
-          paddingHorizontal: spacing.md,
-          paddingVertical: spacing.xs + 2,
+          paddingHorizontal: spacing.lg,
+          paddingVertical: spacing.xs + 3,
           borderRadius: radius.full,
+          shadowColor: colors.primary,
+          shadowOffset: { width: 0, height: selected ? 3 : 2 },
+          shadowOpacity: selected ? 0.38 : isDark ? 0.2 : 0.06,
+          shadowRadius: selected ? 8 : 4,
+          elevation: selected ? 3 : 1,
         },
         selected ? neumorphicShadows.pressed(isDark) : neumorphicShadows.raised(isDark),
         style,
       ]}
       onPress={onPress}
       disabled={!onPress}
-      activeOpacity={0.7}
+      activeOpacity={0.75}
     >
       <Text
         style={[
           typography.captionMedium,
-          { color: selected ? colors.textInverse : colors.text },
+          {
+            color: selected ? colors.textInverse : colors.text,
+            fontWeight: selected ? '600' : '500',
+          },
         ]}
       >
         {label}

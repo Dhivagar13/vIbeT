@@ -36,6 +36,13 @@ export function LiquidGlassView({
           borderRadius,
           backgroundColor: isDark ? colors.liquidDark : colors.liquidLight,
           borderColor: isDark ? colors.glassBorderDark : colors.glassBorderLight,
+          borderTopColor: isDark ? 'rgba(255, 255, 255, 0.28)' : 'rgba(255, 255, 255, 0.95)',
+          borderBottomColor: isDark ? 'rgba(0, 0, 0, 0.35)' : 'rgba(124, 58, 237, 0.14)',
+          shadowColor: '#7C3AED',
+          shadowOffset: { width: 0, height: 6 },
+          shadowOpacity: isDark ? 0.3 : 0.08,
+          shadowRadius: 16,
+          elevation: 3,
         },
         style,
       ]}

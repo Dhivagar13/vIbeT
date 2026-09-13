@@ -1,6 +1,6 @@
 import { View, Text, TouchableOpacity, StyleSheet, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useAppTheme } from '../app/_layout';
+import { useAppTheme } from './theme';
 import { spacing, typography } from './theme';
 import { Avatar } from './Avatar';
 

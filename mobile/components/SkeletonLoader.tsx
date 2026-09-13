@@ -1,7 +1,7 @@
 import { View, type ViewStyle, type DimensionValue } from 'react-native';
 import Animated, { useAnimatedStyle, withRepeat, withTiming, useSharedValue } from 'react-native-reanimated';
 import { useEffect } from 'react';
-import { useAppTheme } from '../app/_layout';
+import { useAppTheme } from './theme';
 import { radius } from './theme';
 
 interface SkeletonLoaderProps {

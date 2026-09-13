@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { View, StyleSheet, type ViewStyle } from 'react-native';
-import { useAppTheme } from '../app/_layout';
+import { useAppTheme } from './theme';
 import { radius, neumorphicShadows } from './theme';
 
 interface NeumorphicViewProps {
@@ -15,7 +15,7 @@ type RadiusKey = 'sm' | 'md' | 'lg' | 'xl';
 
 function resolveRadius(r?: NeumorphicViewProps['radius']): number {
   if (typeof r === 'number') return r;
-  if (!r) return radius.md;
+  if (!r) return radius.xl;
   return radius[r as RadiusKey];
 }
 
@@ -41,7 +41,7 @@ export function NeumorphicView({
         styles.neumorphic,
         {
           backgroundColor: colors.surface,
-          borderColor: colors.neumorphBorder,
+          borderColor: isDark ? colors.neumorphBorder : 'rgba(255, 255, 255, 0.95)',
           borderRadius,
         },
         shadowStyle,

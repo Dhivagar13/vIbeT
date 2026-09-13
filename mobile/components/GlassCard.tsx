@@ -1,4 +1,4 @@
-﻿import { View, StyleSheet, type ViewStyle, type StyleProp } from 'react-native';
+import { View, StyleSheet, type ViewStyle, type StyleProp } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useAppTheme, radius } from './theme';
 
@@ -14,14 +14,14 @@ type RadiusKey = 'sm' | 'md' | 'lg' | 'xl';
 
 function resolveRadius(r?: GlassCardProps['radius']): number {
   if (typeof r === 'number') return r;
-  if (!r) return radius.lg;
+  if (!r) return radius.xl;
   return radius[r as RadiusKey];
 }
 
 export function GlassCard({
   children,
   style,
-  intensity = 25,
+  intensity = 40,
   blurTint,
   radius: customRadius,
 }: GlassCardProps) {
@@ -37,11 +37,13 @@ export function GlassCard({
           borderRadius,
           backgroundColor: isDark ? colors.glassDark : colors.glassLight,
           borderColor: isDark ? colors.glassBorderDark : colors.glassBorderLight,
-          shadowColor: '#000',
+          borderTopColor: isDark ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.95)',
+          borderBottomColor: isDark ? 'rgba(0, 0, 0, 0.3)' : 'rgba(124, 58, 237, 0.12)',
+          shadowColor: isDark ? '#000000' : '#7C3AED',
           shadowOpacity: isDark ? 0.35 : 0.08,
-          shadowRadius: 12,
+          shadowRadius: 18,
           shadowOffset: { width: 0, height: 6 },
-          elevation: isDark ? 6 : 3,
+          elevation: isDark ? 5 : 2,
         },
         style,
       ]}

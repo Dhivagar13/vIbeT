@@ -1,7 +1,7 @@
 import { useAuthStore } from '../stores/authStore';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useAppTheme } from '../app/_layout';
+import { useAppTheme } from './theme';
 import { spacing, typography } from './theme';
 
 interface RequireRoleProps {

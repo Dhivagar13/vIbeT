@@ -1,7 +1,7 @@
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useAppTheme } from '../app/_layout';
-import { spacing, typography } from './theme';
+import { useAppTheme } from './theme';
+import { spacing, radius, typography, withAlpha } from './theme';
 import { Button } from './ui';
 
 interface EmptyStateProps {
@@ -13,16 +13,26 @@ interface EmptyStateProps {
 }
 
 export function EmptyState({ icon = 'file-tray-outline', title, message, actionLabel, onAction }: EmptyStateProps) {
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
 
   return (
     <View style={styles.container}>
-      <Ionicons name={icon} size={56} color={colors.textTertiary} />
+      <View
+        style={[
+          styles.iconCircle,
+          {
+            backgroundColor: withAlpha(colors.primary, isDark ? 0.18 : 0.08),
+            borderColor: withAlpha(colors.primary, isDark ? 0.25 : 0.12),
+          },
+        ]}
+      >
+        <Ionicons name={icon} size={34} color={colors.primary} />
+      </View>
       <Text style={[typography.subtitle, { color: colors.text, marginTop: spacing.lg, textAlign: 'center' }]}>
         {title}
       </Text>
       {message && (
-        <Text style={[typography.body, { color: colors.textSecondary, marginTop: spacing.sm, textAlign: 'center' }]}>
+        <Text style={[typography.body, { color: colors.textSecondary, marginTop: spacing.xs, textAlign: 'center', maxWidth: 280 }]}>
           {message}
         </Text>
       )}
@@ -44,5 +54,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.huge,
     paddingHorizontal: spacing.xxl,
+  },
+  iconCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
   },
 });
