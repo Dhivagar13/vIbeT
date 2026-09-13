@@ -35,7 +35,7 @@ Last updated: 2026-09-13
 | Finalize tab structure per role | P1 | in-progress - morphing tab bar ported (2026-08-15); verified 2026-09-13: ROLE_TABS student 5 / faculty 6 / admin 8 defs; ai-tutor + discussions have no index.tsx so faculty/admin bars silently drop them (new P1 row below) |
 | Proper deep linking | P2 | done (2026-09-13) - scheme vibet + app/linking.ts prefixes/config + DeepLinkHandler in app/_layout.tsx pushes quiz/notes/drives; cold-start relies on expo-router; on-device link QA stays in manual smoke |
 | Breadcrumb / back navigation patterns | P3 | pending |
-| Type-safe routing types | P2 | done (2026-09-13) - typedRoutes true + lib/routing.ts hrefs builders (30+); router pushes migrated 2026-09-13 (commit bca168b), 1 dynamic deep-link cast remains; follow-up P2: 48 style-prop casts remain (Card/Button style typing); note: .expo/types/router.d.ts verified correct but stale-dated, regenerates on start/export |
+| Type-safe routing types | P2 | done (2026-09-13) - typedRoutes true + lib/routing.ts hrefs builders (30+); router pushes migrated 2026-09-13 (commit bca168b), 1 dynamic deep-link cast remains; follow-up P2: 48 style-prop casts remain (Card/Button style typing); note: .expo/types/router.d.ts verified correct 2026-09-13 but timestamp stays 2026-09-06 (export does not refresh it; next dev-server start will) |
 
 ### 2D - Mock data layer
 
