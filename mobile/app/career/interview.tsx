@@ -104,7 +104,7 @@ export default function InterviewPrepScreen() {
                   <View style={styles.qTop}>
                     <Text style={[typography.captionMedium, { color: colors.textTertiary }]}>Q{idx + 1}</Text>
                     <View style={[styles.diffPill, { backgroundColor: withAlpha(DIFF_COLOR[q.difficulty], 0.12), borderColor: withAlpha(DIFF_COLOR[q.difficulty], 0.22) }]}>
-                      <Text style={[typography.small, { color: DIFF_COLOR[q.difficulty], textTransform: 'capitalize' } as never]}>{q.difficulty}</Text>
+                      <Text style={[typography.small, { color: DIFF_COLOR[q.difficulty], textTransform: 'capitalize' }]}>{q.difficulty}</Text>
                     </View>
                   </View>
                   <Text style={[typography.bodyMedium, { color: colors.text, marginTop: spacing.sm }]}>{q.question}</Text>
@@ -169,7 +169,7 @@ export default function InterviewPrepScreen() {
                 }} />
               </View>
             </Card>
-            <Card glass style={{ marginTop: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.sm } as never}>
+            <Card glass style={{ marginTop: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
               <Ionicons name="information-circle-outline" size={18} color={colors.info} />
               <Text style={[typography.caption, { color: colors.textSecondary, flex: 1 }]}>Timed scoring and AI feedback coming soon.</Text>
             </Card>

@@ -179,7 +179,7 @@ export default function AcademicAnalyticsScreen() {
           )}
         </Card>
 
-        <Card glass style={{ marginTop: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.sm } as never}>
+        <Card glass style={{ marginTop: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
           <Ionicons name="information-circle-outline" size={18} color={colors.info} />
           <Text style={[typography.caption, { color: colors.textSecondary, flex: 1 }]}>Detailed semester-wise export and faculty comments coming soon.</Text>
         </Card>

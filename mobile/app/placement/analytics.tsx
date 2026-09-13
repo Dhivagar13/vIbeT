@@ -227,7 +227,7 @@ export default function PlacementAnalyticsScreen() {
         ) : null}
 
         {attempts.length > 0 ? (
-          <Card style={{ marginTop: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.sm } as never}>
+          <Card style={{ marginTop: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
             <Ionicons name="analytics-outline" size={16} color={colors.info} />
             <Text style={[typography.caption, { color: colors.textSecondary, flex: 1 }]}>{attempts.length} quiz attempts tracked · Avg score {Math.round(attempts.reduce((s, a) => s + (a.score ?? 0), 0) / Math.max(1, attempts.length))}%</Text>
           </Card>

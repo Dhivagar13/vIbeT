@@ -26,7 +26,7 @@ function RankBadge({ rank }: { rank: number }) {
   const color = RANK_COLOR[rank] ?? colors.textTertiary;
   const icon = RANK_ICON[rank] ?? 'podium-outline';
   return (
-    <View style={{ ...styles.rankBadge, backgroundColor: withAlpha(color, 0.14), borderColor: withAlpha(color, 0.24) } as never}>
+    <View style={{ ...styles.rankBadge, backgroundColor: withAlpha(color, 0.14), borderColor: withAlpha(color, 0.24) }}>
       <Ionicons name={icon} size={14} color={color} />
       <Text style={[typography.small, { color }]}>#{rank}</Text>
     </View>
@@ -69,7 +69,7 @@ export default function LeaderboardScreen() {
         ListHeaderComponent={
           <>
             <View style={styles.header}>
-              <View style={{ ...styles.headerIcon, backgroundColor: withAlpha(colors.warning, 0.14) } as never}>
+              <View style={{ ...styles.headerIcon, backgroundColor: withAlpha(colors.warning, 0.14) }}>
                 <Ionicons name="trophy-outline" size={28} color={colors.warning} />
               </View>
               <Text style={[typography.heading, { color: colors.text, textAlign: 'center' }]}>Leaderboard</Text>
@@ -84,7 +84,7 @@ export default function LeaderboardScreen() {
           const rank = index + 1;
           const isTop = rank <= 3;
           return (
-            <Card style={{ ...styles.entryCard, ...(isTop ? { borderColor: RANK_COLOR[rank], borderWidth: 1.5 } : {}) } as never}>
+            <Card style={{ ...styles.entryCard, ...(isTop ? { borderColor: RANK_COLOR[rank], borderWidth: 1.5 } : {}) }}>
               <RankBadge rank={rank} />
               <Avatar uri={item.avatar_url} name={item.display_name} size={40} />
               <View style={{ flex: 1, marginLeft: spacing.md }}>

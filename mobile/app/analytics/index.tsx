@@ -9,8 +9,8 @@ import { useAnalytics } from '../../hooks/analytics';
 function StatCard({ label, value, icon, color }: { label: string; value: string; icon: keyof typeof Ionicons.glyphMap; color: string }) {
   const { colors } = useAppTheme();
   return (
-    <Card style={{ ...styles.statCard, flex: 1 } as never}>
-      <View style={{ ...styles.statIcon, backgroundColor: withAlpha(color, 0.12) } as never}>
+    <Card style={{ ...styles.statCard, flex: 1 }}>
+      <View style={{ ...styles.statIcon, backgroundColor: withAlpha(color, 0.12) }}>
         <Ionicons name={icon} size={18} color={color} />
       </View>
       <Text style={[typography.subtitle, { color: colors.text, marginTop: spacing.sm }]}>{value}</Text>
@@ -52,7 +52,7 @@ export default function AnalyticsScreen() {
     <Screen>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: spacing.xxl }}>
         <View style={styles.header}>
-          <View style={{ ...styles.headerIcon, backgroundColor: withAlpha(colors.info, 0.12) } as never}>
+          <View style={{ ...styles.headerIcon, backgroundColor: withAlpha(colors.info, 0.12) }}>
             <Ionicons name="analytics-outline" size={28} color={colors.info} />
           </View>
           <Text style={[typography.heading, { color: colors.text, textAlign: 'center' }]}>Analytics</Text>
@@ -82,12 +82,12 @@ export default function AnalyticsScreen() {
                       <Text style={[typography.bodyMedium, { color: colors.text }]} numberOfLines={1}>{a.quiz_title}</Text>
                       <Text style={[typography.caption, { color: colors.textTertiary }]}>{new Date(a.created_at).toLocaleDateString()}</Text>
                     </View>
-                    <View style={{ ...styles.scorePill, backgroundColor: (a.score ?? 0) >= 70 ? withAlpha(colors.success, 0.14) : withAlpha(colors.warning, 0.14), borderColor: (a.score ?? 0) >= 70 ? withAlpha(colors.success, 0.22) : withAlpha(colors.warning, 0.22) } as never}>
+                    <View style={{ ...styles.scorePill, backgroundColor: (a.score ?? 0) >= 70 ? withAlpha(colors.success, 0.14) : withAlpha(colors.warning, 0.14), borderColor: (a.score ?? 0) >= 70 ? withAlpha(colors.success, 0.22) : withAlpha(colors.warning, 0.22) }}>
                       <Text style={[typography.bodyMedium, { color: (a.score ?? 0) >= 70 ? colors.success : colors.warning }]}>{a.score ?? 0}%</Text>
                     </View>
                   </View>
-                  <View style={{ ...styles.track, backgroundColor: colors.borderLight, marginTop: spacing.sm } as never}>
-                    <View style={{ ...styles.fill, width: `${Math.min(100, a.score ?? 0)}%`, backgroundColor: (a.score ?? 0) >= 70 ? colors.success : colors.warning } as never} />
+                  <View style={{ ...styles.track, backgroundColor: colors.borderLight, marginTop: spacing.sm }}>
+                    <View style={{ ...styles.fill, width: `${Math.min(100, a.score ?? 0)}%`, backgroundColor: (a.score ?? 0) >= 70 ? colors.success : colors.warning }} />
                   </View>
                 </Card>
               ))}
@@ -95,7 +95,7 @@ export default function AnalyticsScreen() {
           </>
         )}
 
-        <Card glass style={{ marginTop: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.sm } as never}>
+        <Card glass style={{ marginTop: spacing.lg, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
           <Ionicons name="information-circle-outline" size={18} color={colors.info} />
           <Text style={[typography.caption, { color: colors.textSecondary, flex: 1 }]}>
             Detailed breakdowns by subject and time range coming soon.

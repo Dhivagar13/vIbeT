@@ -87,7 +87,7 @@ export default function ResumeTemplatesScreen() {
           </View>
         </Card>
 
-        <Card glass style={{ marginTop: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.sm } as never}>
+        <Card glass style={{ marginTop: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
           <Ionicons name="information-circle-outline" size={18} color={colors.info} />
           <Text style={[typography.caption, { color: colors.textSecondary, flex: 1 }]}>Export to PDF and share directly with placement drives.</Text>
         </Card>

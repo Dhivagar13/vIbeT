@@ -75,15 +75,15 @@ export default function AttendanceHistoryScreen() {
             </View>
 
             <View style={styles.statsRow}>
-              <Card style={[styles.statCard, { borderColor: withAlpha(colors.primary, 0.14) } as never]}>
+              <Card style={[styles.statCard, { borderColor: withAlpha(colors.primary, 0.14) }]}>
                 <Text style={[typography.subtitle, { color: colors.primary }]}>{total}</Text>
                 <Text style={[typography.caption, { color: colors.textTertiary }]}>Sessions</Text>
               </Card>
-              <Card style={[styles.statCard, { borderColor: withAlpha(colors.success, 0.14) } as never]}>
+              <Card style={[styles.statCard, { borderColor: withAlpha(colors.success, 0.14) }]}>
                 <Text style={[typography.subtitle, { color: colors.success }]}>{completed}</Text>
                 <Text style={[typography.caption, { color: colors.textTertiary }]}>Completed</Text>
               </Card>
-              <Card style={[styles.statCard, { borderColor: withAlpha(colors.info, 0.14) } as never]}>
+              <Card style={[styles.statCard, { borderColor: withAlpha(colors.info, 0.14) }]}>
                 <Text style={[typography.subtitle, { color: colors.info }]}>{pct}%</Text>
                 <Text style={[typography.caption, { color: colors.textTertiary }]}>Coverage</Text>
               </Card>

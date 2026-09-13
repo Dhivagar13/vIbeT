@@ -31,7 +31,7 @@ function RarityPill({ rarity }: { rarity: AchievementRarity }) {
   const color = RARITY_COLOR[rarity];
   return (
     <View style={[styles.rarityPill, { backgroundColor: withAlpha(color, 0.12), borderColor: withAlpha(color, 0.22) }]}>
-      <Text style={[typography.small, { color, textTransform: 'capitalize' } as never]}>{rarity}</Text>
+      <Text style={[typography.small, { color, textTransform: 'capitalize' }]}>{rarity}</Text>
     </View>
   );
 }
@@ -100,15 +100,15 @@ export default function AchievementsScreen() {
               </Text>
             </View>
             <View style={styles.statsRow}>
-              <Card style={[styles.miniStat, { borderColor: withAlpha(colors.success, 0.18) } as never]}>
+              <Card style={[styles.miniStat, { borderColor: withAlpha(colors.success, 0.18) }]}>
                 <Text style={[typography.subtitle, { color: colors.success }]}>{unlockedCount}</Text>
                 <Text style={[typography.caption, { color: colors.textTertiary }]}>Unlocked</Text>
               </Card>
-              <Card style={[styles.miniStat, { borderColor: withAlpha(colors.primary, 0.18) } as never]}>
+              <Card style={[styles.miniStat, { borderColor: withAlpha(colors.primary, 0.18) }]}>
                 <Text style={[typography.subtitle, { color: colors.primary }]}>{achievements.length - unlockedCount}</Text>
                 <Text style={[typography.caption, { color: colors.textTertiary }]}>Locked</Text>
               </Card>
-              <Card style={[styles.miniStat, { borderColor: withAlpha(colors.warning, 0.18) } as never]}>
+              <Card style={[styles.miniStat, { borderColor: withAlpha(colors.warning, 0.18) }]}>
                 <Text style={[typography.subtitle, { color: colors.warning }]}>{totalPoints}</Text>
                 <Text style={[typography.caption, { color: colors.textTertiary }]}>Points</Text>
               </Card>
@@ -124,10 +124,10 @@ export default function AchievementsScreen() {
           const rarityColor = RARITY_COLOR[item.rarity];
           const locked = !item.unlocked;
           return (
-            <Card style={[styles.card, { flex: 1, opacity: locked ? 0.92 : 1, borderColor: item.unlocked ? withAlpha(rarityColor, 0.28) : colors.border, borderWidth: 1 } as never]}>
+            <Card style={[styles.card, { flex: 1, opacity: locked ? 0.92 : 1, borderColor: item.unlocked ? withAlpha(rarityColor, 0.28) : colors.border, borderWidth: 1 }]}>
               <View style={styles.cardTop}>
                 <View style={[styles.iconBox, { backgroundColor: locked ? colors.borderLight : withAlpha(rarityColor, 0.14), borderColor: locked ? colors.border : withAlpha(rarityColor, 0.22) }]}>
-                  <Ionicons name={(locked ? 'lock-closed-outline' : item.icon) as never} size={20} color={locked ? colors.textTertiary : rarityColor} />
+                  <Ionicons name={(locked ? 'lock-closed-outline' : item.icon) as keyof typeof Ionicons.glyphMap} size={20} color={locked ? colors.textTertiary : rarityColor} />
                 </View>
                 <RarityPill rarity={item.rarity} />
               </View>
