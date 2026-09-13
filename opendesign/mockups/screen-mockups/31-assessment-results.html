@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vIbeT - Assessment Results</title>
+<link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font-family-base);background:linear-gradient(135deg,var(--screen-bg-gradient-light-start) 0%,var(--screen-bg-gradient-light-mid1) 50%,var(--screen-bg-gradient-light-mid2) 100%);min-height:100vh;display:flex;justify-content:center;padding:var(--space-xl);}
+[data-theme="dark"] body{background:linear-gradient(135deg,var(--screen-bg-gradient-dark-start) 0%,var(--screen-bg-gradient-dark-mid1) 50%,var(--screen-bg-gradient-dark-mid2) 75%,var(--screen-bg-gradient-dark-end) 100%);}
+.phone-frame{width:375px;min-height:812px;background:var(--color-background);border-radius:40px;box-shadow:var(--shadow-xl),0 0 0 1px var(--color-border);overflow:hidden;position:relative;display:flex;flex-direction:column;}
+.status-bar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-xl);font-size:14px;font-weight:600;color:var(--color-text);flex-shrink:0;}
+.status-icons{display:flex;gap:var(--space-xs);align-items:center;}
+.top-nav{display:flex;align-items:center;gap:12px;padding:var(--space-md) var(--space-xl);}
+.back-btn{width:36px;height:36px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.back-btn svg{width:18px;height:18px;stroke:var(--color-text);fill:none;stroke-width:2;}
+.nav-title{flex:1;font-size:15px;font-weight:700;color:var(--color-text);text-align:center;}
+.share-btn{width:36px;height:36px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.share-btn svg{width:16px;height:16px;stroke:var(--color-text-secondary);fill:none;stroke-width:2;}
+.scroll{flex:1;overflow-y:auto;padding:0 var(--space-xl) 22px;}
+.success-banner{text-align:center;padding:12px 0 16px;}
+.ring{width:88px;height:88px;border-radius:50%;background:#ECFDF5;border:3px solid #10B981;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;position:relative;}
+.ring::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:2px solid #10B981;opacity:0.2;}
+.ring svg{width:36px;height:36px;stroke:#059669;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
+.banner-title{font-size:18px;font-weight:800;color:var(--color-text);}
+.banner-sub{font-size:12px;color:var(--color-text-secondary);margin-top:4px;}
+.badge-row{display:flex;gap:8px;justify-content:center;margin-top:10px;}
+.mini-badge{font-size:11px;font-weight:700;padding:5px 10px;border-radius:9999px;display:flex;align-items:center;gap:4px;}
+.mini-badge.time{background:#F0F9FF;color:#0284C7;border:1px solid #BAE6FD;}
+.mini-badge.rank{background:#F3E8FF;color:#7C3AED;border:1px solid #E9D5FF;}
+.mini-badge svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;}
+.score-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:24px;padding:var(--space-xl);display:flex;gap:18px;align-items:center;margin-bottom:12px;}
+.circle-wrap{width:90px;height:90px;position:relative;flex-shrink:0;}
+.circle-wrap svg{transform:rotate(-90deg);width:90px;height:90px;}
+.circle-wrap .track{fill:none;stroke:var(--color-border);stroke-width:8;}
+.circle-wrap .fill{fill:none;stroke:#10B981;stroke-width:8;stroke-linecap:round;stroke-dasharray:226;stroke-dashoffset:54;}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-big{font-size:20px;font-weight:800;color:var(--color-text);line-height:1;}
+.score-pct{font-size:11px;font-weight:700;color:#059669;}
+.score-details{flex:1;}
+.detail-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--color-border);}
+.detail-row:last-child{border-bottom:none;}
+.detail-label{font-size:12px;color:var(--color-text-secondary);}
+.detail-value{font-size:13px;font-weight:700;color:var(--color-text);}
+.breakdown{background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:var(--space-lg);margin-bottom:12px;}
+.break-title{font-size:13px;font-weight:700;color:var(--color-text);margin-bottom:10px;}
+.break-row{display:flex;align-items:center;gap:10px;padding:7px 0;}
+.break-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.break-dot.correct{background:#10B981;}
+.break-dot.incorrect{background:#F43F5E;}
+.break-dot.skipped{background:#F59E0B;}
+.break-label{flex:1;font-size:13px;color:var(--color-text);}
+.break-count{font-size:13px;font-weight:700;color:var(--color-text);min-width:18px;text-align:right;}
+.break-track{flex:1.6;height:6px;background:var(--color-border);border-radius:9999px;overflow:hidden;}
+.break-fill{height:100%;border-radius:9999px;}
+.break-fill.correct{background:#10B981;width:73%;}
+.break-fill.incorrect{background:#F43F5E;width:20%;}
+.break-fill.skipped{background:#F59E0B;width:7%;}
+.skills-break{background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:var(--space-lg);margin-bottom:12px;}
+.skill-row{display:flex;align-items:center;gap:10px;padding:8px 0;}
+.skill-info{flex:1;min-width:0;}
+.skill-name{font-size:12px;font-weight:700;color:var(--color-text);}
+.skill-sub{font-size:11px;color:var(--color-text-tertiary);}
+.skill-score{font-size:12px;font-weight:800;color:var(--color-text);background:var(--color-background);border:1px solid var(--color-border);padding:5px 9px;border-radius:9999px;}
+.skill-bar{height:4px;background:var(--color-border);border-radius:9999px;overflow:hidden;margin-top:6px;}
+.skill-fill{height:100%;border-radius:9999px;}
+.tip-card{background:var(--color-glass-light);backdrop-filter:blur(20px);border:1px solid var(--color-glass-border-light);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;margin-bottom:14px;}
+.tip-card svg{width:18px;height:18px;stroke:var(--color-primary);fill:none;stroke-width:2;flex-shrink:0;margin-top:1px;}
+.tip-title{font-size:12px;font-weight:700;color:var(--color-text);}
+.tip-text{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4;}
+.actions{display:flex;flex-direction:column;gap:10px;}
+.btn-primary{width:100%;padding:14px;border-radius:9999px;font-size:14px;font-weight:700;background:var(--color-primary);color:#fff;border:none;cursor:pointer;font-family:var(--font-family-base);display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 6px 18px rgba(124,58,237,0.3);}
+.btn-primary svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;}
+.btn-secondary{width:100%;padding:14px;border-radius:9999px;font-size:14px;font-weight:700;background:var(--color-surface);color:var(--color-text);border:1px solid var(--color-border);cursor:pointer;font-family:var(--font-family-base);display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-secondary svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;}
+.btn-ghost{width:100%;padding:10px;border-radius:9999px;font-size:12px;font-weight:600;background:transparent;color:var(--color-text-tertiary);border:none;cursor:pointer;font-family:var(--font-family-base);}
+.theme-toggle{position:fixed;top:16px;right:16px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:9999px;padding:6px 12px;font-size:11px;font-weight:600;color:var(--color-text);cursor:pointer;box-shadow:var(--shadow-md);z-index:10;}
+</style>
+</head>
+<body>
+<button class="theme-toggle" onclick="document.documentElement.setAttribute('data-theme',document.documentElement.getAttribute('data-theme')==='light'?'dark':'light')">Toggle Theme</button>
+<div class="phone-frame">
+<div class="status-bar"><span>9:41</span><div class="status-icons"><svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+<div class="top-nav"><div class="back-btn"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div><span class="nav-title">Assessment Results</span><div class="share-btn"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div></div>
+<div class="scroll">
+<div class="success-banner"><div class="ring"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div class="banner-title">Great job, Aditi!</div><div class="banner-sub">Binary Trees & Graph Traversal - DSA Hard</div><div class="badge-row"><span class="mini-badge time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 22:14 / 30:00</span><span class="mini-badge rank"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Top 18%</span></div></div>
+<div class="score-card"><div class="circle-wrap"><svg viewBox="0 0 90 90"><circle class="track" cx="45" cy="45" r="36"/><circle class="fill" cx="45" cy="45" r="36"/></svg><div class="score-center"><span class="score-big">11/15</span><span class="score-pct">73%</span></div></div><div class="score-details"><div class="detail-row"><span class="detail-label">Time Taken</span><span class="detail-value">22:14</span></div><div class="detail-row"><span class="detail-label">Avg per Q</span><span class="detail-value">1m 29s</span></div><div class="detail-row"><span class="detail-label">Accuracy</span><span class="detail-value" style="color:#059669;">73%</span></div><div class="detail-row"><span class="detail-label">XP Earned</span><span class="detail-value" style="color:#7C3AED;">+85 XP</span></div></div></div>
+<div class="breakdown"><div class="break-title">Breakdown</div><div class="break-row"><span class="break-dot correct"></span><span class="break-label">Correct</span><span class="break-count">11</span><div class="break-track"><div class="break-fill correct"></div></div></div><div class="break-row"><span class="break-dot incorrect"></span><span class="break-label">Incorrect</span><span class="break-count">3</span><div class="break-track"><div class="break-fill incorrect"></div></div></div><div class="break-row"><span class="break-dot skipped"></span><span class="break-label">Skipped</span><span class="break-count">1</span><div class="break-track"><div class="break-fill skipped"></div></div></div></div>
+<div class="skills-break"><div class="break-title">Skill-wise Performance</div>
+<div class="skill-row"><div class="skill-info"><div class="skill-name">Tree Traversal</div><div class="skill-sub">4 questions</div><div class="skill-bar"><div class="skill-fill" style="width:100%;background:#10B981;"></div></div></div><span class="skill-score">4/4</span></div>
+<div class="skill-row"><div class="skill-info"><div class="skill-name">Graph BFS / DFS</div><div class="skill-sub">5 questions</div><div class="skill-bar"><div class="skill-fill" style="width:80%;background:#7C3AED;"></div></div></div><span class="skill-score">4/5</span></div>
+<div class="skill-row"><div class="skill-info"><div class="skill-name">Complexity Analysis</div><div class="skill-sub">3 questions</div><div class="skill-bar"><div class="skill-fill" style="width:33%;background:#F43F5E;"></div></div></div><span class="skill-score">1/3</span></div>
+<div class="skill-row"><div class="skill-info"><div class="skill-name">Tree DP</div><div class="skill-sub">3 questions</div><div class="skill-bar"><div class="skill-fill" style="width:66%;background:#F59E0B;"></div></div></div><span class="skill-score">2/3</span></div>
+</div>
+<div class="tip-card"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><div><div class="tip-title">Focus on complexity analysis</div><div class="tip-text">You missed 2 of 3 complexity questions. Review Big-O for recursive tree operations and retake to boost your DSA level to Expert.</div></div></div>
+<div class="actions"><button class="btn-primary"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Review Answers</button><button class="btn-secondary"><svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Retry Assessment</button><button class="btn-ghost">Back to Assessments</button></div>
+</div>
+</div>
+</body>
+</html>

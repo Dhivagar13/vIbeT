@@ -1,0 +1,603 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vIbeT - Learn Tab</title>
+  <link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-family-base);
+      background: linear-gradient(135deg, #FDF2F8, #FAE8FF, #F3E8FF);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    [data-theme="dark"] body {
+      background: linear-gradient(135deg, #060D1F, #0B1130, #071410);
+    }
+
+    /* ── Theme Toggle (page-level) ───────────────────────────── */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .theme-toggle:hover { background: var(--color-surface-elevated); }
+    .theme-toggle svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: var(--color-text-secondary);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    [data-theme="dark"] .icon-sun { display: block; }
+    [data-theme="dark"] .icon-moon { display: none; }
+    [data-theme="light"] .icon-sun { display: none; }
+    [data-theme="light"] .icon-moon { display: block; }
+
+    /* ── Phone Frame ─────────────────────────────────────────── */
+    .phone-frame {
+      width: 375px;
+      height: 812px;
+      border-radius: 40px;
+      overflow: hidden;
+      position: relative;
+      background: var(--color-background);
+      box-shadow:
+        0 0 0 1px rgba(0,0,0,0.08),
+        0 20px 60px rgba(0,0,0,0.15),
+        0 4px 16px rgba(0,0,0,0.08);
+    }
+    .phone-frame::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, #FDF2F8, #FAE8FF 50%, #F3E8FF);
+      pointer-events: none;
+      z-index: 0;
+    }
+    [data-theme="dark"] .phone-frame::before {
+      background: linear-gradient(160deg, #060D1F, #0B1130 50%, #071410);
+    }
+
+    /* Notch */
+    .phone-notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 150px;
+      height: 30px;
+      background: #000;
+      border-radius: 0 0 20px 20px;
+      z-index: 10;
+    }
+
+    /* ── Screen Content ──────────────────────────────────────── */
+    .screen {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Status Bar ──────────────────────────────────────────── */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 28px 0;
+      height: 48px;
+      flex-shrink: 0;
+    }
+    .status-time {
+      font-size: 15px;
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-text);
+      letter-spacing: 0.2px;
+    }
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-icons svg {
+      width: 16px;
+      height: 16px;
+      fill: var(--color-text);
+    }
+
+    /* ── Header ──────────────────────────────────────────────── */
+    .header {
+      padding: 8px var(--space-lg) 0;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-size: var(--text-title-size);
+      line-height: var(--text-title-line-height);
+      font-weight: var(--text-title-weight);
+      color: var(--color-text);
+    }
+
+    /* ── Chip Selector ───────────────────────────────────────── */
+    .chip-row {
+      display: flex;
+      gap: var(--space-sm);
+      padding: var(--space-md) var(--space-lg);
+      overflow-x: auto;
+      flex-shrink: 0;
+      scrollbar-width: none;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      padding: var(--chip-padding-v) var(--chip-padding-h);
+      border-radius: var(--chip-radius);
+      border: 1px solid var(--chip-border);
+      background: var(--chip-unselected-bg);
+      color: var(--chip-unselected-text);
+      font-size: var(--text-caption-size);
+      line-height: var(--text-caption-line-height);
+      font-weight: var(--font-weight-medium);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+    .chip:hover { opacity: 0.85; }
+    .chip.selected {
+      background: var(--chip-selected-bg);
+      color: var(--chip-selected-text);
+      border-color: var(--chip-selected-bg);
+      box-shadow: 0 2px 8px rgba(228, 0, 196, 0.25);
+    }
+    [data-theme="dark"] .chip.selected {
+      box-shadow: 0 2px 8px rgba(244, 114, 182, 0.2);
+    }
+
+    /* ── Scrollable Thread List ──────────────────────────────── */
+    .thread-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 var(--space-lg);
+      padding-bottom: 80px;
+    }
+
+    /* ── Thread Card ─────────────────────────────────────────── */
+    .thread-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: box-shadow 0.15s, transform 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .thread-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+    .thread-card.pinned {
+      border-left: 3px solid var(--color-primary);
+    }
+    .pinned-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-primary);
+      margin-bottom: var(--space-sm);
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .pinned-badge svg {
+      width: 12px;
+      height: 12px;
+      fill: var(--color-primary);
+    }
+
+    /* Category badge */
+    .category-badge {
+      display: inline-block;
+      padding: 2px var(--space-sm);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      line-height: var(--text-small-line-height);
+      letter-spacing: 0.2px;
+      text-transform: capitalize;
+      margin-bottom: var(--space-sm);
+    }
+    .category-badge.general   { background: #E0F2FE; color: #0369A1; }
+    .category-badge.academic  { background: #D1FAE5; color: #047857; }
+    .category-badge.career    { background: #FEF3C7; color: #92400E; }
+    .category-badge.placement { background: #EDE9FE; color: #6D28D9; }
+    [data-theme="dark"] .category-badge.general   { background: #0C4A6E; color: #38BDF8; }
+    [data-theme="dark"] .category-badge.academic  { background: #064E3B; color: #34D399; }
+    [data-theme="dark"] .category-badge.career    { background: #78350F; color: #FBBF24; }
+    [data-theme="dark"] .category-badge.placement { background: #4C1D95; color: #C4B5FD; }
+
+    .thread-title {
+      font-size: var(--text-body-medium-size);
+      line-height: var(--text-body-medium-line-height);
+      font-weight: var(--text-body-medium-weight);
+      color: var(--color-text);
+      margin-bottom: var(--space-xs);
+    }
+    .thread-body {
+      font-size: var(--text-caption-size);
+      line-height: var(--text-caption-line-height);
+      color: var(--color-text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: var(--space-md);
+    }
+
+    /* Meta row */
+    .thread-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .thread-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-full);
+      background: var(--avatar-default-bg);
+      color: var(--avatar-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: var(--font-weight-bold);
+      flex-shrink: 0;
+    }
+    .thread-author {
+      font-size: var(--text-caption-size);
+      font-weight: var(--font-weight-medium);
+      color: var(--color-text-secondary);
+    }
+    .thread-stats {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-left: auto;
+    }
+    .thread-stat {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--text-caption-size);
+      color: var(--color-text-tertiary);
+    }
+    .thread-stat svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ── FAB ─────────────────────────────────────────────────── */
+    .fab {
+      position: absolute;
+      bottom: 80px;
+      right: var(--space-lg);
+      width: 56px;
+      height: 56px;
+      border-radius: var(--radius-full);
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 4px 12px rgba(228, 0, 196, 0.35),
+        0 2px 4px rgba(228, 0, 196, 0.2);
+      cursor: pointer;
+      z-index: 20;
+      border: none;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    [data-theme="dark"] .fab {
+      box-shadow:
+        0 4px 12px rgba(244, 114, 182, 0.3),
+        0 2px 4px rgba(244, 114, 182, 0.15);
+    }
+    .fab:hover { transform: scale(1.05); }
+    .fab:active { transform: scale(0.95); }
+    .fab svg {
+      width: 24px;
+      height: 24px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+    }
+
+    /* ── Tab Bar ─────────────────────────────────────────────── */
+    .tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--tab-bar-height);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      background: var(--color-glass-light);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--color-glass-border-light);
+      z-index: 20;
+      padding-bottom: 4px;
+    }
+    [data-theme="dark"] .tab-bar {
+      background: var(--color-glass-dark);
+      border-top-color: var(--color-glass-border-dark);
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      flex: 1;
+      padding: var(--tab-bar-padding-top) 0 var(--tab-bar-padding-bottom);
+      transition: color 0.15s;
+    }
+    .tab-item svg {
+      width: var(--tab-icon-size);
+      height: var(--tab-icon-size);
+      fill: none;
+      stroke: var(--color-text-tertiary);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.15s;
+    }
+    .tab-item span {
+      font-size: var(--tab-label-size);
+      font-weight: var(--tab-label-weight);
+      color: var(--color-text-tertiary);
+      transition: color 0.15s;
+    }
+    .tab-item.active svg { stroke: var(--color-primary); }
+    .tab-item.active span { color: var(--color-primary); }
+  </style>
+</head>
+<body>
+
+  <!-- Theme Toggle -->
+  <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+    <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+
+  <!-- Phone Frame -->
+  <div class="phone-frame">
+    <div class="phone-notch"></div>
+
+    <div class="screen">
+
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <span class="status-time">9:41</span>
+        <div class="status-icons">
+          <!-- WiFi -->
+          <svg viewBox="0 0 16 16"><path d="M1.5 5.5C4.5 2.5 11.5 2.5 14.5 5.5"/><path d="M3.5 8.5C5.5 6.5 10.5 6.5 12.5 8.5"/><path d="M5.5 11.5C7 10 9 10 10.5 11.5"/><circle cx="8" cy="14" r="0.8"/></svg>
+          <!-- Signal -->
+          <svg viewBox="0 0 16 16"><rect x="1" y="11" width="2.5" height="4" rx="0.5"/><rect x="5" y="8" width="2.5" height="7" rx="0.5"/><rect x="9" y="5" width="2.5" height="10" rx="0.5"/><rect x="13" y="2" width="2.5" height="13" rx="0.5"/></svg>
+          <!-- Battery -->
+          <svg viewBox="0 0 24 12"><rect x="0.5" y="0.5" width="21" height="11" rx="2" stroke-width="1"/><rect x="2" y="2" width="17" height="8" rx="1"/><path d="M23 4v4" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+
+      <!-- Header -->
+      <div class="header">
+        <h1>Learn</h1>
+      </div>
+
+      <!-- Chip Selector -->
+      <div class="chip-row">
+        <button class="chip selected" onclick="selectChip(this)">Discussions</button>
+        <button class="chip" onclick="selectChip(this)">Grades</button>
+        <button class="chip" onclick="selectChip(this)">AI Tutor</button>
+        <button class="chip" onclick="selectChip(this)">Lab</button>
+      </div>
+
+      <!-- Discussion Thread List -->
+      <div class="thread-list">
+
+        <!-- Thread 1 - Pinned -->
+        <div class="thread-card pinned">
+          <div class="pinned-badge">
+            <svg viewBox="0 0 16 16"><path d="M12 2L14 4L6 12L2 14L4 10L12 2Z"/></svg>
+            Pinned
+          </div>
+          <div class="category-badge general">General</div>
+          <div class="thread-title">Campus WiFi issues in the CS building?</div>
+          <div class="thread-body">Has anyone else been experiencing dropped connections in the computer science lab? The WiFi has been unreliable for the past week, especially on the third floor where most of the servers are located.</div>
+          <div class="thread-meta">
+            <div class="thread-avatar">R</div>
+            <span class="thread-author">Riya Sharma</span>
+            <div class="thread-stats">
+              <div class="thread-stat">
+                <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                24
+              </div>
+              <div class="thread-stat">
+                <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                156
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thread 2 - Pinned -->
+        <div class="thread-card pinned">
+          <div class="pinned-badge">
+            <svg viewBox="0 0 16 16"><path d="M12 2L14 4L6 12L2 14L4 10L12 2Z"/></svg>
+            Pinned
+          </div>
+          <div class="category-badge career">Career</div>
+          <div class="thread-title">Summer internship referrals - Tech companies</div>
+          <div class="thread-body">I have a few referrals available for summer internships at top tech companies. If you have a strong CS background and are looking for backend or ML roles, drop your resume below.</div>
+          <div class="thread-meta">
+            <div class="thread-avatar">A</div>
+            <span class="thread-author">Arjun Mehta</span>
+            <div class="thread-stats">
+              <div class="thread-stat">
+                <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                42
+              </div>
+              <div class="thread-stat">
+                <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                312
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thread 3 -->
+        <div class="thread-card">
+          <div class="category-badge academic">Academic</div>
+          <div class="thread-title">Study group for Data Structures final</div>
+          <div class="thread-body">Looking to form a study group for the upcoming Data Structures exam. We plan to meet every evening this week at the library. All skill levels welcome.</div>
+          <div class="thread-meta">
+            <div class="thread-avatar">P</div>
+            <span class="thread-author">Priya Nair</span>
+            <div class="thread-stats">
+              <div class="thread-stat">
+                <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                18
+              </div>
+              <div class="thread-stat">
+                <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                89
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thread 4 -->
+        <div class="thread-card">
+          <div class="category-badge placement">Placement</div>
+          <div class="thread-title">Tips for aptitude test preparation</div>
+          <div class="thread-body">Sharing my experience from last semester's placement season. Here are the top resources and strategies that helped me crack the aptitude rounds for multiple companies.</div>
+          <div class="thread-meta">
+            <div class="thread-avatar">K</div>
+            <span class="thread-author">Karthik V</span>
+            <div class="thread-stats">
+              <div class="thread-stat">
+                <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                31
+              </div>
+              <div class="thread-stat">
+                <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                204
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thread 5 -->
+        <div class="thread-card">
+          <div class="category-badge general">General</div>
+          <div class="thread-title">Mess food review - August week 2</div>
+          <div class="thread-body">The mess committee has updated the menu this week. Breakfast options have improved with new items. Dinner still needs work but overall a step in the right direction.</div>
+          <div class="thread-meta">
+            <div class="thread-avatar">S</div>
+            <span class="thread-author">Sneha Patel</span>
+            <div class="thread-stats">
+              <div class="thread-stat">
+                <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                15
+              </div>
+              <div class="thread-stat">
+                <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                67
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- FAB -->
+      <button class="fab" aria-label="New discussion">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+
+      <!-- Tab Bar -->
+      <div class="tab-bar">
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Home</span>
+        </div>
+        <div class="tab-item active">
+          <svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>Learn</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Campus</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <span>Create</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Profile</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+    }
+
+    function selectChip(el) {
+      document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+  </script>
+</body>
+</html>

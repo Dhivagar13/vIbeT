@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vIbeT - Marks</title>
+  <link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-family-base);
+      background: linear-gradient(135deg, var(--screen-bg-gradient-light-start) 0%, var(--screen-bg-gradient-light-mid1) 50%, var(--screen-bg-gradient-light-mid2) 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: var(--space-xl);
+    }
+
+    [data-theme="dark"] body {
+      background: linear-gradient(135deg, var(--screen-bg-gradient-dark-start) 0%, var(--screen-bg-gradient-dark-mid1) 50%, var(--screen-bg-gradient-dark-mid2) 75%, var(--screen-bg-gradient-dark-end) 100%);
+    }
+
+    /* Phone Frame */
+    .phone-frame {
+      width: 375px;
+      min-height: 812px;
+      background: var(--color-background);
+      border-radius: 40px;
+      box-shadow: var(--shadow-xl), 0 0 0 1px var(--color-border);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-xl);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .status-icons {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    /* Header */
+    .header {
+      padding: var(--space-lg) var(--space-xl) var(--space-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header h1 {
+      font-size: var(--text-heading-size);
+      font-weight: var(--text-heading-weight);
+      color: var(--color-text);
+      line-height: var(--text-heading-line-height);
+    }
+
+    /* Semester Selector */
+    .semester-selector {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-xs) var(--space-md);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .semester-selector:hover {
+      border-color: var(--color-primary);
+    }
+
+    .semester-label {
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text);
+    }
+
+    .semester-selector svg {
+      width: 16px;
+      height: 16px;
+      color: var(--color-text-tertiary);
+    }
+
+    /* Scroll Area */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 var(--space-xl);
+      padding-bottom: 80px;
+    }
+
+    .scroll-area::-webkit-scrollbar { width: 0; }
+
+    /* Subject Card */
+    .subject-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .subject-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .subject-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-md);
+    }
+
+    .subject-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      background: color-mix(in oklch, var(--color-primary) 15%, transparent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .subject-icon {
+      background: color-mix(in oklch, var(--color-primary) 25%, transparent);
+    }
+
+    .subject-icon svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: var(--color-primary);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .subject-details h3 {
+      font-size: var(--text-body-medium-size);
+      font-weight: var(--text-body-medium-weight);
+      color: var(--color-text);
+    }
+
+    .subject-details p {
+      font-size: var(--text-caption-size);
+      color: var(--color-text-tertiary);
+    }
+
+    .grade-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-body-medium-size);
+      font-weight: var(--text-body-medium-weight);
+      flex-shrink: 0;
+    }
+
+    .grade-badge.A { background: var(--color-success); color: var(--color-text-inverse); }
+    .grade-badge.B { background: color-mix(in oklch, var(--color-info) 80%, transparent); color: var(--color-info); }
+    .grade-badge.C { background: color-mix(in oklch, var(--color-warning) 20%, transparent); color: var(--color-warning); }
+    .grade-badge.F { background: color-mix(in oklch, var(--color-error) 15%, transparent); color: var(--color-error); }
+
+    /* Marks Breakdown */
+    .marks-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .marks-table th,
+    .marks-table td {
+      text-align: center;
+      padding: var(--space-sm) var(--space-xs);
+      font-size: var(--text-caption-size);
+      border-bottom: 1px solid var(--color-divider);
+    }
+
+    .marks-table th {
+      font-weight: var(--font-weight-medium);
+      color: var(--color-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .marks-table td {
+      color: var(--color-text);
+    }
+
+    .marks-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .total-cell {
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-text);
+    }
+
+    .grade-cell {
+      font-weight: var(--font-weight-bold);
+    }
+
+    /* Expand Button */
+    .expand-btn {
+      width: 100%;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      cursor: pointer;
+      margin-bottom: var(--space-md);
+      transition: all 0.15s ease;
+    }
+
+    .expand-btn:hover {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+    }
+
+    .expand-btn:hover svg {
+      stroke: var(--color-text-inverse);
+    }
+
+    .expand-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: var(--color-text-tertiary);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Tab Bar */
+    .tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--color-glass-light);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--color-glass-border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 var(--space-md);
+      padding-bottom: var(--space-sm);
+    }
+
+    [data-theme="dark"] .tab-bar {
+      background: var(--color-glass-dark);
+      border-top-color: var(--color-glass-border-dark);
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-item.active { background: var(--color-primary); }
+
+    .tab-item svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: var(--color-text-tertiary);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tab-item.active svg { stroke: var(--color-text-inverse); }
+
+    .tab-item span {
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-text-tertiary);
+    }
+
+    .tab-item.active span { color: var(--color-text-inverse); }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      position: fixed;
+      top: var(--space-xl);
+      right: var(--space-xl);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      font-size: var(--text-caption-size);
+      color: var(--color-text);
+      box-shadow: var(--shadow-md);
+      font-family: var(--font-family-base);
+      z-index: 100;
+    }
+
+    .theme-toggle:hover { box-shadow: var(--shadow-lg); }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+
+  <div class="phone-frame">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+      <h1>Marks - Semester 5</h1>
+      <div class="semester-selector">
+        <span class="semester-label">Semester 5</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+
+    <!-- Scroll Area -->
+    <div class="scroll-area">
+
+      <!-- Subject Card 1 - Data Structures -->
+      <div class="subject-card">
+        <div class="subject-row">
+          <div style="display: flex; align-items: center; gap: var(--space-md);">
+            <div class="subject-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 2C7.58 2 4 5.58 4 10c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/><path d="M12 2v20M2 12h20"/></svg>
+            </div>
+            <div class="subject-details">
+              <h3>Data Structures</h3>
+              <p>Prof. Sharma</p>
+            </div>
+          </div>
+          <span class="grade-badge A">A</span>
+        </div>
+        <table class="marks-table">
+          <thead>
+            <tr>
+              <th>CA1</th>
+              <th>CA2</th>
+              <th>Internal</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>42</td>
+              <td>44</td>
+              <td>46</td>
+              <td class="total-cell">132/150</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="expand-btn">
+          <span>View all assessments</span>
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+
+      <!-- Subject Card 2 - Database Systems -->
+      <div class="subject-card">
+        <div class="subject-row">
+          <div style="display: flex; align-items: center; gap: var(--space-md);">
+            <div class="subject-icon">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div class="subject-details">
+              <h3>Database Systems</h3>
+              <p>Dr. Gupta</p>
+            </div>
+          </div>
+          <span class="grade-badge B">B</span>
+        </div>
+        <table class="marks-table">
+          <thead>
+            <tr>
+              <th>CA1</th>
+              <th>CA2</th>
+              <th>Internal</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>38</td>
+              <td>35</td>
+              <td>40</td>
+              <td class="total-cell">113/150</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="expand-btn">
+          <span>View all assessments</span>
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+
+      <!-- Subject Card 3 - Operating Systems -->
+      <div class="subject-card">
+        <div class="subject-row">
+          <div style="display: flex; align-items: center; gap: var(--space-md);">
+            <div class="subject-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2v20M2 12h20"/></svg>
+            </div>
+            <div class="subject-details">
+              <h3>Operating Systems</h3>
+              <p>Prof. Joshi</p>
+            </div>
+          </div>
+          <span class="grade-badge A">A</span>
+        </div>
+        <table class="marks-table">
+          <thead>
+            <tr>
+              <th>CA1</th>
+              <th>CA2</th>
+              <th>Internal</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>45</td>
+              <td>43</td>
+              <td>47</td>
+              <td class="total-cell">135/150</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="expand-btn">
+          <span>View all assessments</span>
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+
+      <!-- Subject Card 4 - Computer Networks -->
+      <div class="subject-card">
+        <div class="subject-row">
+          <div style="display: flex; align-items: center; gap: var(--space-md);">
+            <div class="subject-icon">
+              <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11z"/><circle cx="12" cy="12" r="3"/></svg>
+            </div>
+            <div class="subject-details">
+              <h3>Computer Networks</h3>
+              <p>Dr. Kumar</p>
+            </div>
+          </div>
+          <span class="grade-badge B">B</span>
+        </div>
+        <table class="marks-table">
+          <thead>
+            <tr>
+              <th>CA1</th>
+              <th>CA2</th>
+              <th>Internal</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>36</td>
+              <td>39</td>
+              <td>38</td>
+              <td class="total-cell">113/150</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="expand-btn">
+          <span>View all assessments</span>
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>Home</span>
+      </div>
+      <div class="tab-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+        <span>Learn</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>Campus</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="16"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        <span>Create</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Profile</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+    }
+  </script>
+</body>
+</html>

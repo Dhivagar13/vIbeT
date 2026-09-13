@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vIbeT - Discussion Detail</title>
+  <link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-family-base);
+      background: linear-gradient(135deg, var(--screen-bg-gradient-light-start) 0%, var(--screen-bg-gradient-light-mid1) 50%, var(--screen-bg-gradient-light-mid2) 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: var(--space-xl);
+    }
+
+    [data-theme="dark"] body {
+      background: linear-gradient(135deg, var(--screen-bg-gradient-dark-start) 0%, var(--screen-bg-gradient-dark-mid1) 50%, var(--screen-bg-gradient-dark-mid2) 75%, var(--screen-bg-gradient-dark-end) 100%);
+    }
+
+    /* ---------------------------------------------------------------
+       THEME TOGGLE
+       --------------------------------------------------------------- */
+    .theme-toggle {
+      position: fixed;
+      top: var(--space-xl);
+      right: var(--space-xl);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      font-size: var(--text-caption-size);
+      color: var(--color-text);
+      box-shadow: var(--shadow-md);
+      font-family: var(--font-family-base);
+      z-index: 100;
+      transition: box-shadow 0.15s ease;
+    }
+    .theme-toggle:hover { box-shadow: var(--shadow-lg); }
+
+    /* ---------------------------------------------------------------
+       PHONE FRAME
+       --------------------------------------------------------------- */
+    .phone-frame {
+      width: 375px;
+      min-height: 812px;
+      background: var(--color-background);
+      border-radius: 40px;
+      box-shadow: var(--shadow-xl), 0 0 0 1px var(--color-border);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-xl);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text);
+      flex-shrink: 0;
+    }
+    .status-icons {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    /* ---------------------------------------------------------------
+       HEADER
+       --------------------------------------------------------------- */
+    .header {
+      padding: var(--space-sm) var(--space-xl) var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .header h1 {
+      font-size: var(--text-heading-size);
+      font-weight: var(--text-heading-weight);
+      color: var(--color-text);
+      line-height: var(--text-heading-line-height);
+    }
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--color-text);
+      transition: background 0.15s ease;
+    }
+    .back-btn:hover { background: var(--color-border-light); }
+    .back-btn svg { width: 18px; height: 18px; }
+
+    /* ---------------------------------------------------------------
+       CATEGORY BADGE
+       --------------------------------------------------------------- */
+    .category-badge {
+      margin: 0 var(--space-xl) var(--space-md);
+      display: inline-block;
+      padding: 2px var(--space-sm);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-primary);
+      background: color-mix(in oklch, var(--color-primary) 15%, transparent);
+    }
+    [data-theme="dark"] .category-badge {
+      background: color-mix(in oklch, var(--color-primary) 25%, transparent);
+    }
+
+    /* ---------------------------------------------------------------
+       THREAD CONTENT
+       --------------------------------------------------------------- */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 var(--space-xl);
+      padding-bottom: 88px;
+    }
+    .scroll-area::-webkit-scrollbar { width: 0; }
+
+    .thread-title {
+      font-size: var(--text-heading-size);
+      font-weight: var(--text-heading-weight);
+      color: var(--color-text);
+      line-height: var(--text-heading-line-height);
+      margin-bottom: var(--space-sm);
+    }
+
+    .thread-author-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .thread-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: var(--font-weight-bold);
+      flex-shrink: 0;
+    }
+    .thread-author-name {
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text);
+    }
+    .thread-author-time {
+      font-size: var(--text-caption-size);
+      color: var(--color-text-tertiary);
+    }
+
+    .thread-body {
+      font-size: var(--text-body-size);
+      color: var(--color-text);
+      line-height: 1.6;
+      margin-bottom: var(--space-lg);
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+      display: flex;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .action-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .action-btn:hover {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      border-color: var(--color-primary);
+    }
+    .action-btn svg { width: 16px; height: 16px; }
+
+    /* ---------------------------------------------------------------
+       REPLIES SECTION
+       --------------------------------------------------------------- */
+    .replies-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-md);
+    }
+    .replies-title {
+      font-size: var(--text-body-medium-size);
+      font-weight: var(--text-body-medium-weight);
+      color: var(--color-text);
+    }
+    .replies-count {
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      background: var(--color-primary-light);
+      color: var(--color-primary);
+    }
+    [data-theme="dark"] .replies-count {
+      background: var(--color-primary-dark-light);
+      color: var(--color-primary);
+    }
+
+    /* Reply Card */
+    .reply-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+      border-left: 3px solid var(--color-border);
+    }
+    .reply-card.faculty-reply {
+      border-left-color: var(--color-success);
+    }
+
+    .reply-author-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .reply-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: var(--font-weight-bold);
+      color: var(--color-text-inverse);
+      flex-shrink: 0;
+    }
+    .reply-avatar.faculty { background: var(--color-success); }
+    .reply-avatar.student { background: var(--color-info); }
+
+    .reply-author-info {
+      display: flex;
+      flex-direction: column;
+    }
+    .reply-author-name {
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text);
+    }
+    .faculty-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: var(--color-success-light);
+      color: var(--color-success);
+      margin-top: 2px;
+      align-self: flex-start;
+    }
+    [data-theme="dark"] .faculty-badge {
+      background: var(--color-success-dark-light);
+      color: var(--color-success);
+    }
+    .reply-time {
+      font-size: var(--text-small-size);
+      color: var(--color-text-tertiary);
+    }
+
+    .reply-text {
+      font-size: var(--text-body-size);
+      color: var(--color-text);
+      line-height: 1.6;
+    }
+
+    .reply-vote {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+    }
+    .vote-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px var(--space-sm);
+      border-radius: var(--radius-full);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      cursor: pointer;
+      font-size: var(--text-caption-size);
+      color: var(--color-text-secondary);
+      transition: all 0.15s ease;
+    }
+    .vote-btn:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+    .vote-btn.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--color-text-inverse);
+    }
+    .vote-btn svg { width: 14px; height: 14px; }
+
+    /* ---------------------------------------------------------------
+       REPLY INPUT BAR
+       --------------------------------------------------------------- */
+    .reply-input-bar {
+      position: absolute;
+      bottom: 64px;
+      left: 0;
+      right: 0;
+      background: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      padding: var(--space-md) var(--space-xl);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .reply-input {
+      flex: 1;
+      padding: 10px var(--space-md);
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+      background: var(--color-background);
+      font-size: var(--text-body-size);
+      color: var(--color-text);
+      outline: none;
+      font-family: var(--font-family-base);
+      transition: border-color 0.15s ease;
+    }
+    .reply-input::placeholder { color: var(--color-text-tertiary); }
+    .reply-input:focus { border-color: var(--color-primary); }
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+    .send-btn:hover { transform: scale(1.05); }
+    .send-btn svg { width: 18px; height: 18px; }
+
+    /* ---------------------------------------------------------------
+       TAB BAR
+       --------------------------------------------------------------- */
+    .tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--color-glass-light);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--color-glass-border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 var(--space-md);
+      padding-bottom: var(--space-sm);
+      z-index: 10;
+    }
+    [data-theme="dark"] .tab-bar {
+      background: var(--color-glass-dark);
+      border-top-color: var(--color-glass-border-dark);
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-item.active {
+      background: var(--color-primary);
+    }
+    .tab-item svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: var(--color-text-tertiary);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .tab-item.active svg {
+      stroke: var(--color-text-inverse);
+    }
+    .tab-item span {
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-text-tertiary);
+    }
+    .tab-item.active span {
+      color: var(--color-text-inverse);
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+
+  <div class="phone-frame">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M3.5 11h1v10H3.5V11zm15 0h1v10h-1V11zM9 5l3 3 3-3h-6zm0 14v-6h6v6h-6z"/></svg>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+      <div class="header-left">
+        <button class="back-btn" title="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <h1>Discussion</h1>
+      </div>
+    </div>
+
+    <!-- Scroll Area -->
+    <div class="scroll-area">
+
+      <!-- Category Badge -->
+      <div class="category-badge">Academic</div>
+
+      <!-- Thread Title -->
+      <h1 class="thread-title">How does deadlock detection work in OS?</h1>
+
+      <!-- Author Info -->
+      <div class="thread-author-row">
+        <div class="thread-avatar">AK</div>
+        <div class="thread-author-info">
+          <span class="thread-author-name">Arun Kumar</span>
+          <span class="thread-author-time">Asked 2 hours ago</span>
+        </div>
+      </div>
+
+      <!-- Thread Body -->
+      <p class="thread-body">I'm confused about the Banker's algorithm and how the safety algorithm determines whether the system is in a safe state. Can someone explain with a simple example? I've read the textbook chapter twice but the resource allocation graph still doesn't click for me.</p>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <button class="action-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Reply
+        </button>
+        <button class="action-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          Bookmark
+        </button>
+        <button class="action-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16.08V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v11m0 0l6 6 6-6z"/></svg>
+          Share
+        </button>
+      </div>
+
+      <!-- Replies Section -->
+      <div class="replies-header">
+        <span class="replies-title">Replies</span>
+        <span class="replies-count">3</span>
+      </div>
+
+      <!-- Reply 1 - Faculty -->
+      <div class="reply-card faculty-reply">
+        <div class="reply-author-row">
+          <div class="reply-avatar faculty">PS</div>
+          <div class="reply-author-info">
+            <div class="reply-author-name">
+              Prof. Sharma
+              <span class="faculty-badge">Faculty</span>
+            </div>
+            <span class="reply-time">1h ago</span>
+          </div>
+        </div>
+        <p class="reply-text">Think of the Banker's algorithm like a bank that never runs out of cash. It simulates giving each process its max resources, then checks if at least one sequence exists where every process can finish. If yes, the state is safe. Start with the Available vector and subtract each process's Need. If Need &lt; Available, that process can complete and release its Allocation back.</p>
+        <div class="reply-vote">
+          <button class="vote-btn active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+            12
+          </button>
+          <button class="vote-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15l5-3-5-3z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Reply 2 - Student -->
+      <div class="reply-card">
+        <div class="reply-author-row">
+          <div class="reply-avatar student">MG</div>
+          <div class="reply-author-info">
+            <span class="reply-author-name">Meera Gupta</span>
+            <span class="reply-time">45m ago</span>
+          </div>
+        </div>
+        <p class="reply-text">I'd add: try tracing through a small example with 3 processes and 3 resource types. Write down the Allocation, Max, and Available matrices, then compute Need = Max - Allocation. Run the safety algorithm step by step on paper.</p>
+        <div class="reply-vote">
+          <button class="vote-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+            5
+          </button>
+          <button class="vote-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15l5-3-5-3z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Reply 3 - Student -->
+      <div class="reply-card">
+        <div class="reply-author-row">
+          <div class="reply-avatar student">RK</div>
+          <div class="reply-author-info">
+            <span class="reply-author-name">Rahul Verma</span>
+            <span class="reply-time">20m ago</span>
+          </div>
+        </div>
+        <p class="reply-text">There's a great visual simulator online - search for "Banker's Algorithm Simulator". It lets you input the matrices and shows each step of the safety check with color coding. Helped me a lot during exam prep.</p>
+        <div class="reply-vote">
+          <button class="vote-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+            2
+          </button>
+          <button class="vote-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 15l5-3-5-3z"/></svg>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Reply Input Bar -->
+    <div class="reply-input-bar">
+      <input class="reply-input" type="text" placeholder="Write a reply...">
+      <button class="send-btn" title="Send reply">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </div>
+      <div class="tab-item active">
+        <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        <span>Learn</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Campus</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Create</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profile</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+    }
+  </script>
+</body>
+</html>

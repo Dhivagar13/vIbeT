@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vIbeT - New Discussion</title>
+  <link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-family-base);
+      background: linear-gradient(135deg, var(--screen-bg-gradient-light-start) 0%, var(--screen-bg-gradient-light-mid1) 50%, var(--screen-bg-gradient-light-mid2) 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: var(--space-xl);
+    }
+
+    [data-theme="dark"] body {
+      background: linear-gradient(135deg, var(--screen-bg-gradient-dark-start) 0%, var(--screen-bg-gradient-dark-mid1) 50%, var(--screen-bg-gradient-dark-mid2) 75%, var(--screen-bg-gradient-dark-end) 100%);
+    }
+
+    /* ---------------------------------------------------------------
+       THEME TOGGLE
+       --------------------------------------------------------------- */
+    .theme-toggle {
+      position: fixed;
+      top: var(--space-xl);
+      right: var(--space-xl);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      font-size: var(--text-caption-size);
+      color: var(--color-text);
+      box-shadow: var(--shadow-md);
+      font-family: var(--font-family-base);
+      z-index: 100;
+      transition: box-shadow 0.15s ease;
+    }
+    .theme-toggle:hover { box-shadow: var(--shadow-lg); }
+
+    /* ---------------------------------------------------------------
+       PHONE FRAME
+       --------------------------------------------------------------- */
+    .phone-frame {
+      width: 375px;
+      min-height: 812px;
+      background: var(--color-background);
+      border-radius: 40px;
+      box-shadow: var(--shadow-xl), 0 0 0 1px var(--color-border);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-xl);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text);
+      flex-shrink: 0;
+    }
+    .status-icons {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    /* ---------------------------------------------------------------
+       HEADER
+       --------------------------------------------------------------- */
+    .header {
+      padding: var(--space-sm) var(--space-xl) var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .header h1 {
+      font-size: var(--text-heading-size);
+      font-weight: var(--text-heading-weight);
+      color: var(--color-text);
+      line-height: var(--text-heading-line-height);
+    }
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--color-text);
+      transition: background 0.15s ease;
+    }
+    .back-btn:hover { background: var(--color-border-light); }
+    .back-btn svg { width: 18px; height: 18px; }
+
+    /* ---------------------------------------------------------------
+       CATEGORY CHIP SELECTOR
+       --------------------------------------------------------------- */
+    .chips-container {
+      padding: 0 var(--space-xl);
+      margin-bottom: var(--space-md);
+      display: flex;
+      gap: var(--space-sm);
+      overflow-x: auto;
+    }
+    .chips-container::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 7px var(--space-md);
+      border-radius: var(--radius-full);
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+    .chip.selected {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+    }
+    .chip.unselected {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid var(--color-border);
+    }
+
+    /* ---------------------------------------------------------------
+       FORM
+       --------------------------------------------------------------- */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 var(--space-xl);
+      padding-bottom: var(--space-xxl);
+    }
+    .scroll-area::-webkit-scrollbar { width: 0; }
+
+    .form-label {
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Input Field */
+    .input-field {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-sm) var(--space-md);
+      margin-bottom: var(--space-md);
+      transition: border-color 0.2s ease;
+    }
+    .input-field:focus-within {
+      border-color: var(--color-primary);
+    }
+    .input-field .input-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .input-field .input-icon svg {
+      width: 20px;
+      height: 20px;
+      color: var(--color-text-tertiary);
+    }
+    .input-field input {
+      flex: 1;
+      border: none;
+      background: none;
+      font-size: var(--text-body-size);
+      color: var(--color-text);
+      outline: none;
+      font-family: var(--font-family-base);
+    }
+    .input-field input::placeholder { color: var(--color-text-tertiary); }
+
+    /* Textarea Field */
+    .textarea-field {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-sm) var(--space-md);
+      margin-bottom: var(--space-md);
+      transition: border-color 0.2s ease;
+    }
+    .textarea-field:focus-within {
+      border-color: var(--color-primary);
+    }
+    .textarea-field textarea {
+      width: 100%;
+      min-height: 120px;
+      border: none;
+      background: none;
+      font-size: var(--text-body-size);
+      color: var(--color-text);
+      outline: none;
+      font-family: var(--font-family-base);
+      resize: none;
+    }
+    .textarea-field textarea::placeholder { color: var(--color-text-tertiary); }
+
+    /* Tags Input */
+    .tags-input-container {
+      margin-bottom: var(--space-md);
+    }
+    .tags-label {
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text);
+      margin-bottom: var(--space-xs);
+    }
+    .tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+    }
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: color-mix(in oklch, var(--color-info) 15%, transparent);
+      color: var(--color-info);
+      padding: 4px var(--space-sm);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-caption-size);
+      font-weight: var(--font-weight-medium);
+    }
+    .tag-chip .remove-tag {
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      color: var(--color-info);
+      transition: opacity 0.15s ease;
+    }
+    .tag-chip .remove-tag:hover { opacity: 0.7; }
+    .tag-chip .remove-tag svg { width: 12px; height: 12px; }
+    .tags-wrap input {
+      flex: 1;
+      min-width: 80px;
+      border: none;
+      background: none;
+      font-size: var(--text-body-size);
+      color: var(--color-text);
+      outline: none;
+      font-family: var(--font-family-base);
+    }
+    .tags-wrap input::placeholder { color: var(--color-text-tertiary); }
+
+    /* Anonymous Toggle (Glass Style) */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: color-mix(in oklch, var(--color-primary) 8%, transparent);
+      border: 1px solid var(--color-glass-border-light);
+      border-radius: var(--radius-lg);
+      padding: var(--space-sm) var(--space-md);
+      margin-bottom: var(--space-md);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    [data-theme="dark"] .toggle-row {
+      border-color: var(--color-glass-border-dark);
+    }
+    .toggle-label {
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text);
+    }
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+    .toggle-switch input { display: none; }
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: var(--color-border);
+      border-radius: var(--radius-full);
+      transition: background 0.2s ease;
+    }
+    .toggle-slider:before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background: var(--color-text-inverse);
+      border-radius: var(--radius-full);
+      transition: transform 0.2s ease;
+    }
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--color-primary);
+    }
+    .toggle-switch input:checked + .toggle-slider:before {
+      transform: translateX(20px);
+    }
+
+    /* Preview Toggle */
+    .preview-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-sm) var(--space-md);
+      margin-bottom: var(--space-md);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .preview-toggle:hover {
+      border-color: var(--color-primary);
+    }
+    .preview-label {
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text);
+    }
+    .preview-toggle .preview-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .preview-toggle .preview-icon svg {
+      width: 16px;
+      height: 16px;
+      color: var(--color-text-tertiary);
+    }
+    .preview-toggle.active .preview-icon svg {
+      color: var(--color-primary);
+    }
+
+    /* Post Button */
+    .btn-post {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border: none;
+      border-radius: var(--radius-md);
+      padding: var(--btn-md-padding-v) var(--btn-lg-padding-h);
+      min-height: var(--btn-md-min-height);
+      font-size: var(--text-body-size);
+      font-weight: var(--text-body-medium-weight);
+      cursor: pointer;
+      font-family: var(--font-family-base);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      transition: opacity 0.2s ease, transform 0.1s ease;
+      width: 100%;
+      margin-bottom: var(--space-xl);
+    }
+    .btn-post:hover { opacity: 0.9; }
+    .btn-post:active { transform: scale(0.98); }
+    .btn-post svg { width: 18px; height: 18px; }
+
+    /* ---------------------------------------------------------------
+       TAB BAR
+       --------------------------------------------------------------- */
+    .tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--color-glass-light);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--color-glass-border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 var(--space-md);
+      padding-bottom: var(--space-sm);
+      z-index: 10;
+    }
+    [data-theme="dark"] .tab-bar {
+      background: var(--color-glass-dark);
+      border-top-color: var(--color-glass-border-dark);
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-item.active {
+      background: var(--color-primary);
+    }
+    .tab-item svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: var(--color-text-tertiary);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .tab-item.active svg {
+      stroke: var(--color-text-inverse);
+    }
+    .tab-item span {
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-text-tertiary);
+    }
+    .tab-item.active span {
+      color: var(--color-text-inverse);
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+
+  <div class="phone-frame">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M3.5 11h1v10H3.5V11zm15 0h1v10h-1V11zM9 5l3 3 3-3h-6zm0 14v-6h6v6h-6z"/></svg>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+      <div class="header-left">
+        <button class="back-btn" title="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <h1>New Discussion</h1>
+      </div>
+    </div>
+
+    <!-- Scrollable Content -->
+    <div class="scroll-area">
+
+      <!-- Category Chips -->
+      <div class="chips-container">
+        <div class="chip unselected">General</div>
+        <div class="chip selected">Academic</div>
+        <div class="chip unselected">Career</div>
+        <div class="chip unselected">Placement</div>
+      </div>
+
+      <!-- Title Input -->
+      <div class="input-field">
+        <div class="input-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0l-6 6m6-6l6 6"/></svg>
+        </div>
+        <input type="text" placeholder="Thread title" />
+      </div>
+
+      <!-- Body Textarea -->
+      <div class="textarea-field">
+        <textarea placeholder="Write your discussion details..." rows="6"></textarea>
+      </div>
+
+      <!-- Tags Input -->
+      <div class="tags-input-container">
+        <div class="tags-label">Tags</div>
+        <div class="tags-wrap">
+          <span class="tag-chip">
+            Operating Systems
+            <button class="remove-tag" title="Remove tag">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </span>
+          <span class="tag-chip">
+            Deadlock
+            <button class="remove-tag" title="Remove tag">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </span>
+          <span class="tag-chip">
+            Banker's Algorithm
+            <button class="remove-tag" title="Remove tag">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </span>
+          <input type="text" placeholder="Add a tag..." />
+        </div>
+      </div>
+
+      <!-- Anonymous Toggle -->
+      <div class="toggle-row">
+        <span class="toggle-label">Post anonymously</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="anonymous-toggle" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <!-- Preview Toggle -->
+      <div class="preview-toggle" onclick="togglePreview(this)">
+        <span class="preview-label">Preview</span>
+        <span class="preview-icon">
+          <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="icon-text" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l16 0c0 0 0 0 0 0v10c0 0 0 0 0 0H4c0 0 0 0 0 0Z"/><path d="M9 7V4a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v3"/></svg>
+        </span>
+      </div>
+
+      <!-- Post Button -->
+      <button class="btn-post">
+        <span>Post Discussion</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10.5V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.5M16 2l6 6v0M16 2h0l-6 6M16 2l-1.5 7.5 7.5 1.5-7.5 1.5L10 16l6 6-1.5 7.5 7.5-6L22 16l-1.5-7.5L22 2z"/></svg>
+      </button>
+
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </div>
+      <div class="tab-item active">
+        <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        <span>Learn</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Campus</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Create</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profile</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+    }
+
+    function togglePreview(btn) {
+      btn.classList.toggle('active');
+      const eye = btn.querySelector('.icon-eye');
+      const textIcon = btn.querySelector('.icon-text');
+      if (btn.classList.contains('active')) {
+        eye.style.display = 'none';
+        textIcon.style.display = 'block';
+      } else {
+        eye.style.display = 'block';
+        textIcon.style.display = 'none';
+      }
+    }
+  </script>
+</body>
+</html>

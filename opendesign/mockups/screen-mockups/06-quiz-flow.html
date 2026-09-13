@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vIbeT - Quiz Flow (Phase 2)</title>
+  <link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-family-base);
+      background: linear-gradient(135deg, #FDF2F8 0%, #FAE8FF 50%, #F3E8FF 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: var(--space-xl);
+      gap: var(--space-xl);
+    }
+
+    [data-theme="dark"] body {
+      background: linear-gradient(135deg, #060D1F 0%, #0B1130 50%, #071410 100%);
+    }
+
+    /* Phone Frame */
+    .phone-frame {
+      width: 375px;
+      min-height: 812px;
+      background: var(--color-background);
+      border-radius: 40px;
+      box-shadow: var(--shadow-xl), 0 0 0 1px var(--color-border);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .phone-frame .screen { display: none; flex-direction: column; min-height: 812px; }
+    .phone-frame .screen.active { display: flex; }
+
+    /* Screen Label */
+    .screen-label {
+      text-align: center;
+      padding: var(--space-sm) 0;
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-xl);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .status-icons {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    /* Timer badge */
+    .status-bar .timer {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--color-warning);
+      color: #fff;
+      padding: 2px var(--space-sm);
+      border-radius: var(--radius-full);
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+    }
+
+    .status-bar .timer svg { width: 12px; height: 12px; }
+
+    /* Header */
+    .header {
+      padding: var(--space-lg) var(--space-xl) var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header h1 {
+      font-size: var(--text-heading-size);
+      font-weight: var(--text-heading-weight);
+      color: var(--color-text);
+      line-height: var(--text-heading-line-height);
+    }
+
+    .header-back {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--color-text);
+      font-size: var(--text-body-size);
+      font-weight: var(--text-body-medium-weight);
+      font-family: var(--font-family-base);
+    }
+
+    .header-back svg { width: 20px; height: 20px; }
+
+    /* Segmented Control */
+    .segmented {
+      display: flex;
+      margin: 0 var(--space-xl) var(--space-lg);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--segmented-radius);
+      padding: var(--segmented-padding);
+      gap: var(--segmented-gap);
+    }
+
+    .segmented-option {
+      flex: 1;
+      padding: var(--segmented-option-padding-v) var(--space-sm);
+      border-radius: var(--segmented-option-radius);
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: var(--segmented-inactive-text);
+      background: transparent;
+      border: none;
+      font-family: var(--font-family-base);
+    }
+
+    .segmented-option.active {
+      background: var(--segmented-active-bg);
+      color: var(--segmented-active-text);
+    }
+
+    /* ================================================================
+       SCREEN 1: Quiz List
+       ================================================================ */
+    .quiz-list {
+      flex: 1;
+      padding: 0 var(--space-xl);
+      overflow-y: auto;
+      padding-bottom: 80px;
+    }
+
+    .quiz-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--card-radius);
+      padding: var(--card-padding);
+      margin-bottom: var(--space-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quiz-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 4px; height: 100%;
+      border-radius: 4px 0 0 4px;
+    }
+
+    .quiz-card.subject-dsa::before { background: var(--color-primary); }
+    .quiz-card.subject-os::before { background: var(--color-accent); }
+    .quiz-card.subject-dbms::before { background: var(--color-success); }
+    .quiz-card.subject-cn::before { background: var(--color-info); }
+
+    .quiz-subject {
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--color-primary);
+      margin-bottom: var(--space-xs);
+    }
+
+    .quiz-card.subject-os .quiz-subject { color: var(--color-accent); }
+    .quiz-card.subject-dbms .quiz-subject { color: var(--color-success); }
+    .quiz-card.subject-cn .quiz-subject { color: var(--color-info); }
+
+    .quiz-title {
+      font-size: var(--text-body-size);
+      font-weight: var(--text-body-medium-weight);
+      color: var(--color-text);
+      line-height: var(--text-body-line-height);
+      margin-bottom: var(--space-sm);
+    }
+
+    .quiz-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .quiz-meta-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px var(--space-sm);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-caption-size);
+      font-weight: var(--text-caption-medium-weight);
+    }
+
+    .quiz-meta-badge svg { width: 12px; height: 12px; }
+
+    .quiz-meta-badge.time {
+      background: var(--color-warning-light);
+      color: var(--color-warning);
+    }
+
+    .quiz-meta-badge.count {
+      background: var(--color-info-light);
+      color: var(--color-info);
+    }
+
+    .quiz-card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .quiz-due {
+      font-size: var(--text-caption-size);
+      color: var(--color-text-tertiary);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .quiz-due svg { width: 14px; height: 14px; }
+    .quiz-due.overdue { color: var(--color-error); }
+
+    .btn-start {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border: none;
+      border-radius: var(--radius-md);
+      padding: var(--btn-sm-padding-v) var(--btn-sm-padding-h);
+      min-height: var(--btn-sm-min-height);
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: var(--font-family-base);
+    }
+
+    .btn-start:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-start.completed {
+      background: var(--color-surface);
+      color: var(--color-success);
+      border: 1px solid var(--color-success);
+    }
+
+    /* ================================================================
+       SCREEN 2: Active Quiz
+       ================================================================ */
+    .quiz-progress {
+      padding: 0 var(--space-xl);
+      margin-bottom: var(--space-md);
+    }
+
+    .progress-bar-container {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 6px;
+      background: var(--color-border);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--color-primary);
+      border-radius: var(--radius-full);
+    }
+
+    .progress-text {
+      font-size: var(--text-caption-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text-secondary);
+      white-space: nowrap;
+    }
+
+    .question-card {
+      margin: 0 var(--space-xl);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--card-radius);
+      padding: var(--space-xl);
+      margin-bottom: var(--space-lg);
+    }
+
+    .question-number {
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-primary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: var(--space-sm);
+    }
+
+    .question-text {
+      font-size: var(--text-subtitle-size);
+      font-weight: var(--text-subtitle-weight);
+      color: var(--color-text);
+      line-height: var(--text-subtitle-line-height);
+    }
+
+    .answer-options {
+      padding: 0 var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      flex: 1;
+    }
+
+    .answer-option {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-md) var(--space-lg);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .answer-option:hover {
+      border-color: var(--color-primary-light);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .answer-option.selected {
+      border-color: var(--color-primary);
+      background: color-mix(in oklch, var(--color-primary) 8%, var(--color-surface));
+    }
+
+    .answer-letter {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: var(--color-surface);
+      border: 2px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text-secondary);
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .answer-option.selected .answer-letter {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--color-text-inverse);
+    }
+
+    .answer-text {
+      font-size: var(--text-body-size);
+      font-weight: var(--text-body-weight);
+      color: var(--color-text);
+      line-height: var(--text-body-line-height);
+    }
+
+    .quiz-nav {
+      padding: var(--space-lg) var(--space-xl);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-top: auto;
+      padding-bottom: var(--space-xxl);
+    }
+
+    .btn-previous {
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-text);
+      border: 1px solid var(--btn-secondary-border);
+      border-radius: var(--radius-md);
+      padding: var(--btn-md-padding-v) var(--btn-lg-padding-h);
+      min-height: var(--btn-md-min-height);
+      font-size: var(--text-body-size);
+      font-weight: var(--text-body-medium-weight);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: all 0.2s ease;
+      font-family: var(--font-family-base);
+    }
+
+    .btn-previous svg { width: 18px; height: 18px; }
+
+    .btn-next {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border: none;
+      border-radius: var(--radius-md);
+      padding: var(--btn-md-padding-v) var(--btn-lg-padding-h);
+      min-height: var(--btn-md-min-height);
+      font-size: var(--text-body-size);
+      font-weight: var(--text-body-medium-weight);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex: 1;
+      justify-content: center;
+      transition: all 0.2s ease;
+      font-family: var(--font-family-base);
+    }
+
+    .btn-next svg { width: 18px; height: 18px; }
+
+    /* ================================================================
+       SCREEN 3: Quiz Results
+       ================================================================ */
+    .results-content {
+      flex: 1;
+      padding: 0 var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding-bottom: var(--space-xxl);
+    }
+
+    .results-success-banner {
+      text-align: center;
+      padding: var(--space-xl) 0 var(--space-lg);
+    }
+
+    .success-icon-ring {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: var(--color-success-light);
+      border: 3px solid var(--color-success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto var(--space-lg);
+      position: relative;
+    }
+
+    .success-icon-ring svg {
+      width: 36px; height: 36px;
+      color: var(--color-success);
+      stroke-dasharray: 50;
+      stroke-dashoffset: 50;
+      animation: drawCheck 0.6s ease-out 0.3s forwards;
+    }
+
+    @keyframes drawCheck { to { stroke-dashoffset: 0; } }
+
+    .success-icon-ring::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid var(--color-success);
+      opacity: 0;
+      animation: pulseRing 1.5s ease-out 0.8s infinite;
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.4; }
+      100% { transform: scale(1.3); opacity: 0; }
+    }
+
+    .results-title {
+      font-size: var(--text-subtitle-size);
+      font-weight: var(--text-subtitle-weight);
+      color: var(--color-text);
+      margin-bottom: var(--space-xs);
+    }
+
+    .results-subtitle {
+      font-size: var(--text-caption-size);
+      color: var(--color-text-secondary);
+    }
+
+    .score-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--card-radius);
+      padding: var(--space-xl);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xl);
+      margin-bottom: var(--space-lg);
+    }
+
+    .circular-progress {
+      width: 90px; height: 90px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .circular-progress svg {
+      transform: rotate(-90deg);
+      width: 90px; height: 90px;
+    }
+
+    .circular-progress .track {
+      fill: none;
+      stroke: var(--color-border);
+      stroke-width: 8;
+    }
+
+    .circular-progress .fill {
+      fill: none;
+      stroke: var(--color-success);
+      stroke-width: 8;
+      stroke-linecap: round;
+      stroke-dasharray: 226;
+      stroke-dashoffset: 45;
+      animation: progressFill 1s ease-out 0.5s forwards;
+    }
+
+    @keyframes progressFill {
+      from { stroke-dashoffset: 226; }
+      to { stroke-dashoffset: 45; }
+    }
+
+    .circular-progress .score-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .score-label .score-big {
+      font-size: var(--text-subtitle-size);
+      font-weight: var(--text-heading-weight);
+      color: var(--color-text);
+      line-height: 1;
+    }
+
+    .score-label .score-percent {
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-success);
+    }
+
+    .score-details { flex: 1; }
+
+    .score-details .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-xs) 0;
+    }
+
+    .score-details .detail-label {
+      font-size: var(--text-caption-size);
+      color: var(--color-text-secondary);
+    }
+
+    .score-details .detail-value {
+      font-size: var(--text-body-medium-size);
+      font-weight: var(--text-body-medium-weight);
+      color: var(--color-text);
+    }
+
+    .breakdown-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--card-radius);
+      padding: var(--card-padding);
+      margin-bottom: var(--space-lg);
+    }
+
+    .breakdown-title {
+      font-size: var(--text-body-medium-size);
+      font-weight: var(--text-body-medium-weight);
+      color: var(--color-text);
+      margin-bottom: var(--space-md);
+    }
+
+    .breakdown-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+    }
+
+    .breakdown-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .breakdown-dot.correct { background: var(--color-success); }
+    .breakdown-dot.incorrect { background: var(--color-error); }
+    .breakdown-dot.skipped { background: var(--color-warning); }
+
+    .breakdown-label {
+      flex: 1;
+      font-size: var(--text-body-size);
+      color: var(--color-text);
+    }
+
+    .breakdown-count {
+      font-size: var(--text-body-medium-size);
+      font-weight: var(--text-body-medium-weight);
+      color: var(--color-text);
+      min-width: 24px;
+      text-align: right;
+    }
+
+    .breakdown-bar-track {
+      flex: 2;
+      height: 6px;
+      background: var(--color-border);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+
+    .breakdown-bar-fill {
+      height: 100%;
+      border-radius: var(--radius-full);
+    }
+
+    .breakdown-bar-fill.correct { background: var(--color-success); width: 80%; }
+    .breakdown-bar-fill.incorrect { background: var(--color-error); width: 10%; }
+    .breakdown-bar-fill.skipped { background: var(--color-warning); width: 10%; }
+
+    .results-actions {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      margin-top: auto;
+    }
+
+    .btn-review {
+      background: var(--btn-secondary-bg);
+      color: var(--btn-secondary-text);
+      border: 1px solid var(--btn-secondary-border);
+      border-radius: var(--radius-md);
+      padding: var(--btn-md-padding-v) var(--btn-lg-padding-h);
+      min-height: var(--btn-md-min-height);
+      font-size: var(--text-body-size);
+      font-weight: var(--text-body-medium-weight);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      transition: all 0.2s ease;
+      font-family: var(--font-family-base);
+    }
+
+    .btn-review svg { width: 18px; height: 18px; }
+
+    .btn-back-quizzes {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border: none;
+      border-radius: var(--radius-md);
+      padding: var(--btn-md-padding-v) var(--btn-lg-padding-h);
+      min-height: var(--btn-md-min-height);
+      font-size: var(--text-body-size);
+      font-weight: var(--text-body-medium-weight);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      transition: all 0.2s ease;
+      font-family: var(--font-family-base);
+    }
+
+    .btn-back-quizzes:hover { opacity: 0.9; }
+
+    /* Tab Bar */
+    .tab-bar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 64px;
+      background: var(--color-glass-light);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--color-glass-border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 var(--space-md);
+      padding-bottom: var(--space-sm);
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-item.active { background: var(--color-primary); }
+
+    .tab-item svg {
+      width: 22px; height: 22px;
+      color: var(--color-text-tertiary);
+    }
+
+    .tab-item.active svg { color: var(--color-text-inverse); }
+
+    .tab-item span {
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-text-tertiary);
+    }
+
+    .tab-item.active span { color: var(--color-text-inverse); }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      position: fixed;
+      top: var(--space-xl);
+      right: var(--space-xl);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      font-size: var(--text-caption-size);
+      color: var(--color-text);
+      box-shadow: var(--shadow-md);
+      font-family: var(--font-family-base);
+      z-index: 100;
+    }
+
+    .theme-toggle:hover { box-shadow: var(--shadow-lg); }
+
+    /* Screen Nav Tabs (outside phone) */
+    .screen-nav {
+      display: flex;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+      justify-content: center;
+    }
+
+    .screen-nav-btn {
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: var(--font-family-base);
+    }
+
+    .screen-nav-btn.active {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      border-color: var(--color-primary);
+    }
+
+    /* Wrapper for vertical layout */
+    .frame-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+
+  <div class="frame-wrapper">
+    <!-- Screen Navigation Tabs -->
+    <div class="screen-nav">
+      <button class="screen-nav-btn active" onclick="showScreen(1)">Quiz List</button>
+      <button class="screen-nav-btn" onclick="showScreen(2)">Active Quiz</button>
+      <button class="screen-nav-btn" onclick="showScreen(3)">Results</button>
+    </div>
+
+    <div class="phone-frame">
+
+      <!-- SCREEN 1: Quiz List -->
+      <div class="screen active" id="screen-1">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+          </div>
+        </div>
+
+        <div class="header">
+          <h1>Quizzes</h1>
+        </div>
+
+        <div class="segmented">
+          <button class="segmented-option active">Upcoming</button>
+          <button class="segmented-option">Completed</button>
+        </div>
+
+        <div class="quiz-list">
+          <!-- Quiz 1: DSA -->
+          <div class="quiz-card subject-dsa">
+            <div class="quiz-subject">Data Structures &amp; Algorithms</div>
+            <div class="quiz-title">Binary Trees &amp; Traversal Methods</div>
+            <div class="quiz-meta">
+              <span class="quiz-meta-badge time">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                30 min
+              </span>
+              <span class="quiz-meta-badge count">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                15 questions
+              </span>
+            </div>
+            <div class="quiz-card-bottom">
+              <span class="quiz-due">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Due Aug 15, 2026
+              </span>
+              <button class="btn-start">Start</button>
+            </div>
+          </div>
+
+          <!-- Quiz 2: OS (overdue) -->
+          <div class="quiz-card subject-os">
+            <div class="quiz-subject">Operating Systems</div>
+            <div class="quiz-title">Process Scheduling &amp; Deadlocks</div>
+            <div class="quiz-meta">
+              <span class="quiz-meta-badge time">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                20 min
+              </span>
+              <span class="quiz-meta-badge count">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                10 questions
+              </span>
+            </div>
+            <div class="quiz-card-bottom">
+              <span class="quiz-due overdue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                Overdue - Aug 8
+              </span>
+              <button class="btn-start">Start</button>
+            </div>
+          </div>
+
+          <!-- Quiz 3: DBMS -->
+          <div class="quiz-card subject-dbms">
+            <div class="quiz-subject">Database Management Systems</div>
+            <div class="quiz-title">SQL Joins &amp; Normalization</div>
+            <div class="quiz-meta">
+              <span class="quiz-meta-badge time">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                25 min
+              </span>
+              <span class="quiz-meta-badge count">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                12 questions
+              </span>
+            </div>
+            <div class="quiz-card-bottom">
+              <span class="quiz-due">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Due Aug 18, 2026
+              </span>
+              <button class="btn-start">Start</button>
+            </div>
+          </div>
+
+          <!-- Quiz 4: CN (completed) -->
+          <div class="quiz-card subject-cn">
+            <div class="quiz-subject">Computer Networks</div>
+            <div class="quiz-title">TCP/IP &amp; OSI Model Layers</div>
+            <div class="quiz-meta">
+              <span class="quiz-meta-badge time">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                15 min
+              </span>
+              <span class="quiz-meta-badge count">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                10 questions
+              </span>
+            </div>
+            <div class="quiz-card-bottom">
+              <span class="quiz-due">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Completed Aug 5
+              </span>
+              <button class="btn-start completed">8/10</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab Bar -->
+        <div class="tab-bar">
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Home</span>
+          </div>
+          <div class="tab-item active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Quizzes</span>
+          </div>
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            <span>Learn</span>
+          </div>
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Campus</span>
+          </div>
+          <div class="tab-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Profile</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCREEN 2: Active Quiz -->
+      <div class="screen" id="screen-2">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="timer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            15:32
+          </div>
+          <div class="status-icons">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+          </div>
+        </div>
+
+        <div class="header">
+          <button class="header-back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Quiz
+          </button>
+          <span style="font-size: var(--text-caption-medium-size); font-weight: var(--text-caption-medium-weight); color: var(--color-text-secondary);">DSA</span>
+        </div>
+
+        <div class="quiz-progress">
+          <div class="progress-bar-container">
+            <div class="progress-bar">
+              <div class="progress-bar-fill" style="width: 30%;"></div>
+            </div>
+            <span class="progress-text">3 / 10</span>
+          </div>
+        </div>
+
+        <div class="question-card">
+          <div class="question-number">Question 3 of 10</div>
+          <div class="question-text">What is the time complexity of binary search?</div>
+        </div>
+
+        <div class="answer-options">
+          <div class="answer-option selected">
+            <div class="answer-letter">A</div>
+            <div class="answer-text">O(n)</div>
+          </div>
+          <div class="answer-option">
+            <div class="answer-letter">B</div>
+            <div class="answer-text">O(log n)</div>
+          </div>
+          <div class="answer-option">
+            <div class="answer-letter">C</div>
+            <div class="answer-text">O(n log n)</div>
+          </div>
+          <div class="answer-option">
+            <div class="answer-letter">D</div>
+            <div class="answer-text">O(n^2)</div>
+          </div>
+        </div>
+
+        <div class="quiz-nav">
+          <button class="btn-previous">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+            Previous
+          </button>
+          <button class="btn-next">
+            Next
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- SCREEN 3: Quiz Results -->
+      <div class="screen" id="screen-3">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="status-icons">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+          </div>
+        </div>
+
+        <div class="header">
+          <button class="header-back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h1 style="font-size: var(--text-subtitle-size);">Quiz Complete</h1>
+          <div style="width: 20px;"></div>
+        </div>
+
+        <div class="results-content">
+          <div class="results-success-banner">
+            <div class="success-icon-ring">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="results-title">Great job!</div>
+            <div class="results-subtitle">Binary Trees &amp; Traversal Methods</div>
+          </div>
+
+          <div class="score-card">
+            <div class="circular-progress">
+              <svg viewBox="0 0 90 90">
+                <circle class="track" cx="45" cy="45" r="36"/>
+                <circle class="fill" cx="45" cy="45" r="36"/>
+              </svg>
+              <div class="score-label">
+                <span class="score-big">8/10</span>
+                <span class="score-percent">80%</span>
+              </div>
+            </div>
+            <div class="score-details">
+              <div class="detail-row">
+                <span class="detail-label">Time Taken</span>
+                <span class="detail-value">12:45</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Total Questions</span>
+                <span class="detail-value">10</span>
+              </div>
+              <div class="detail-row">
+                <span class="detail-label">Score</span>
+                <span class="detail-value" style="color: var(--color-success);">80%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="breakdown-card">
+            <div class="breakdown-title">Breakdown</div>
+            <div class="breakdown-row">
+              <div class="breakdown-dot correct"></div>
+              <span class="breakdown-label">Correct</span>
+              <span class="breakdown-count">8</span>
+              <div class="breakdown-bar-track">
+                <div class="breakdown-bar-fill correct"></div>
+              </div>
+            </div>
+            <div class="breakdown-row">
+              <div class="breakdown-dot incorrect"></div>
+              <span class="breakdown-label">Incorrect</span>
+              <span class="breakdown-count">1</span>
+              <div class="breakdown-bar-track">
+                <div class="breakdown-bar-fill incorrect"></div>
+              </div>
+            </div>
+            <div class="breakdown-row">
+              <div class="breakdown-dot skipped"></div>
+              <span class="breakdown-label">Skipped</span>
+              <span class="breakdown-count">1</span>
+              <div class="breakdown-bar-track">
+                <div class="breakdown-bar-fill skipped"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="results-actions">
+            <button class="btn-review">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              Review Answers
+            </button>
+            <button class="btn-back-quizzes">
+              Back to Quizzes
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+    }
+
+    function showScreen(n) {
+      document.querySelectorAll('.screen').forEach(function(s) {
+        s.classList.remove('active');
+      });
+      document.getElementById('screen-' + n).classList.add('active');
+
+      document.querySelectorAll('.screen-nav-btn').forEach(function(btn, i) {
+        btn.classList.toggle('active', i === n - 1);
+      });
+    }
+  </script>
+</body>
+</html>

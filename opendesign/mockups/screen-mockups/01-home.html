@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vIbeT - Home Screen</title>
+  <link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: var(--font-family-base);
+      background: linear-gradient(135deg, #FDF2F8 0%, #FAE8FF 50%, #F3E8FF 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: var(--space-xl);
+    }
+
+    .phone-frame {
+      width: 375px;
+      min-height: 812px;
+      background: var(--color-background);
+      border-radius: 40px;
+      box-shadow: var(--shadow-xl), 0 0 0 1px var(--color-border);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-xl);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .status-icons {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    /* Header */
+    .header {
+      padding: var(--space-lg) var(--space-xl);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .greeting h1 {
+      font-size: var(--text-heading-size);
+      font-weight: var(--text-heading-weight);
+      color: var(--color-text);
+      line-height: var(--text-heading-line-height);
+    }
+
+    .greeting p {
+      font-size: var(--text-body-size);
+      color: var(--color-text-secondary);
+      margin-top: var(--space-xs);
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 24px;
+      background: var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-inverse);
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    /* Search Bar */
+    .search-container {
+      padding: 0 var(--space-xl);
+      margin-bottom: var(--space-lg);
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .search-bar svg {
+      width: 20px;
+      height: 20px;
+      color: var(--color-text-tertiary);
+    }
+
+    .search-bar input {
+      flex: 1;
+      border: none;
+      background: none;
+      font-size: var(--text-body-size);
+      color: var(--color-text);
+      outline: none;
+    }
+
+    .search-bar input::placeholder {
+      color: var(--color-text-tertiary);
+    }
+
+    /* Category Chips */
+    .chips-container {
+      padding: 0 var(--space-xl);
+      margin-bottom: var(--space-lg);
+      display: flex;
+      gap: var(--space-sm);
+      overflow-x: auto;
+    }
+
+    .chip {
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--radius-full);
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip.selected {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+    }
+
+    .chip.unselected {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid var(--color-border);
+    }
+
+    /* Feed */
+    .feed {
+      flex: 1;
+      padding: 0 var(--space-xl);
+      overflow-y: auto;
+    }
+
+    .feed-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+      border-left: 3px solid var(--color-primary);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .feed-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .feed-card.note { border-left-color: var(--color-primary); }
+    .feed-card.paper { border-left-color: var(--color-warning); }
+    .feed-card.announcement { border-left-color: var(--color-success); }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: var(--space-sm);
+    }
+
+    .card-title {
+      font-size: var(--text-body-size);
+      font-weight: var(--text-body-medium-weight);
+      color: var(--color-text);
+      flex: 1;
+      margin-right: var(--space-sm);
+    }
+
+    .badge {
+      padding: 2px var(--space-sm);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-text-inverse);
+    }
+
+    .badge.note { background: var(--color-primary); }
+    .badge.paper { background: var(--color-warning); }
+    .badge.announcement { background: var(--color-success); }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: var(--space-sm);
+    }
+
+    .author {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .author-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 10px;
+      background: var(--color-primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--color-text-inverse);
+      font-weight: 600;
+    }
+
+    .author-name {
+      font-size: var(--text-caption-size);
+      color: var(--color-text-secondary);
+    }
+
+    .card-date {
+      font-size: var(--text-caption-size);
+      color: var(--color-text-tertiary);
+    }
+
+    /* Tab Bar */
+    .tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--color-glass-light);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--color-glass-border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 var(--space-md);
+      padding-bottom: var(--space-sm);
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-item.active {
+      background: var(--color-primary);
+    }
+
+    .tab-item svg {
+      width: 22px;
+      height: 22px;
+      color: var(--color-text-tertiary);
+    }
+
+    .tab-item.active svg {
+      color: var(--color-text-inverse);
+    }
+
+    .tab-item span {
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-text-tertiary);
+    }
+
+    .tab-item.active span {
+      color: var(--color-text-inverse);
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      position: fixed;
+      top: var(--space-xl);
+      right: var(--space-xl);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      font-size: var(--text-caption-size);
+      color: var(--color-text);
+      box-shadow: var(--shadow-md);
+    }
+
+    .theme-toggle:hover {
+      box-shadow: var(--shadow-lg);
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+  
+  <div class="phone-frame">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+      <div class="greeting">
+        <h1>Good morning</h1>
+        <p>John</p>
+      </div>
+      <div class="avatar">JD</div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-container">
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/>
+          <path d="M21 21l-4.35-4.35"/>
+        </svg>
+        <input type="text" placeholder="Search notes, papers...">
+      </div>
+    </div>
+
+    <!-- Category Chips -->
+    <div class="chips-container">
+      <div class="chip selected">All</div>
+      <div class="chip unselected">Notes</div>
+      <div class="chip unselected">Papers</div>
+      <div class="chip unselected">Announcements</div>
+    </div>
+
+    <!-- Feed -->
+    <div class="feed">
+      <div class="feed-card note">
+        <div class="card-header">
+          <span class="card-title">Data Structures - Week 1 Notes</span>
+          <span class="badge note">note</span>
+        </div>
+        <div class="card-meta">
+          <div class="author">
+            <div class="author-avatar">PS</div>
+            <span class="author-name">Prof. Sharma</span>
+          </div>
+          <span class="card-date">Aug 10, 2026</span>
+        </div>
+      </div>
+
+      <div class="feed-card paper">
+        <div class="card-header">
+          <span class="card-title">Mid-Term Question Paper 2025</span>
+          <span class="badge paper">paper</span>
+        </div>
+        <div class="card-meta">
+          <div class="author">
+            <div class="author-avatar">RK</div>
+            <span class="author-name">Dr. Kumar</span>
+          </div>
+          <span class="card-date">Aug 8, 2026</span>
+        </div>
+      </div>
+
+      <div class="feed-card announcement">
+        <div class="card-header">
+          <span class="card-title">Holiday Notice - Aug 15</span>
+          <span class="badge announcement">announcement</span>
+        </div>
+        <div class="card-meta">
+          <div class="author">
+            <div class="author-avatar">AD</div>
+            <span class="author-name">Admin</span>
+          </div>
+          <span class="card-date">Aug 7, 2026</span>
+        </div>
+      </div>
+
+      <div class="feed-card note">
+        <div class="card-header">
+          <span class="card-title">Operating Systems - Process Management</span>
+          <span class="badge note">note</span>
+        </div>
+        <div class="card-meta">
+          <div class="author">
+            <div class="author-avatar">VJ</div>
+            <span class="author-name">Prof. Joshi</span>
+          </div>
+          <span class="card-date">Aug 5, 2026</span>
+        </div>
+      </div>
+
+      <div class="feed-card paper">
+        <div class="card-header">
+          <span class="card-title">Database Systems - Assignment 2</span>
+          <span class="badge paper">paper</span>
+        </div>
+        <div class="card-meta">
+          <div class="author">
+            <div class="author-avatar">MG</div>
+            <span class="author-name">Dr. Gupta</span>
+          </div>
+          <span class="card-date">Aug 3, 2026</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>Home</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+        <span>Learn</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>Campus</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="16"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        <span>Create</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Profile</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+    }
+  </script>
+</body>
+</html>

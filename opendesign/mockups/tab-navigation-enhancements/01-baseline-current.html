@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=390, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>vIbeT — Tab Navigation Baseline (Current)</title>
+<link rel="preload" as="style" href="../../../design-systems/vibet-product/tokens/colors_and_type.css">
+<link rel="stylesheet" href="../../../design-systems/vibet-product/tokens/colors_and_type.css">
+<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --phone-width: 390px; --phone-height: 844px; --frame-radius: 46px; --bezel: 6px; }
+html { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+body {
+  font-family: var(--font-family-base);
+  background: var(--color-background);
+  color: var(--color-text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-xxxl) var(--space-lg) var(--space-huge);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+/* Stage header & controls */
+.stage-header { width: 100%; max-width: var(--phone-width); display: flex; flex-direction: column; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xl); }
+.stage-title { font: var(--h2); color: var(--color-text); text-align: center; }
+.stage-sub { font: var(--caption); color: var(--color-text-secondary); text-align: center; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-md); }
+.role-group { display: flex; gap: 4px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-full); padding: 4px; }
+.role-btn { font: var(--caption-medium); color: var(--color-text-secondary); background: transparent; border: none; border-radius: var(--radius-full); padding: var(--space-sm) 16px; cursor: pointer; transition: background-color 0.15s ease, color 0.15s ease; }
+.role-btn:hover { color: var(--color-text); }
+.role-btn[aria-pressed="true"] { color: var(--color-text-inverse); background: var(--color-primary); }
+.role-btn[aria-pressed="true"][data-role="student"] { background: var(--color-role-student); }
+.role-btn[aria-pressed="true"][data-role="faculty"] { background: var(--color-role-faculty); }
+.role-btn[aria-pressed="true"][data-role="admin"] { background: var(--color-role-admin); }
+.role-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.theme-toggle { display: flex; align-items: center; gap: var(--space-sm); font: var(--caption-medium); color: var(--color-text-secondary); cursor: pointer; user-select: none; }
+.theme-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.switch { width: 44px; height: 26px; border-radius: 13px; background: var(--color-border); position: relative; flex-shrink: 0; transition: background-color 0.2s ease; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--color-surface); box-shadow: var(--shadow-md); transition: transform 0.2s ease; }
+.theme-toggle input:checked + .switch { background: var(--color-primary); }
+.theme-toggle input:checked + .switch::after { transform: translateX(18px); }
+.theme-toggle:focus-within .switch { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+/* Phone frame */
+.phone-frame { position: relative; width: var(--phone-width); height: var(--phone-height); background: #0b0b10; border-radius: var(--frame-radius); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 48px rgba(0, 0, 0, 0.35), 0 8px 16px rgba(0, 0, 0, 0.15); flex-shrink: 0; }
+.screen {
+  position: absolute; inset: var(--bezel);
+  border-radius: calc(var(--frame-radius) - var(--bezel));
+  overflow: hidden; isolation: isolate;
+  background: linear-gradient(135deg, var(--screen-bg-gradient-light-start), var(--screen-bg-gradient-light-mid1), var(--screen-bg-gradient-light-mid2), var(--screen-bg-gradient-light-end));
+  transition: background 0.3s ease;
+}
+html[data-theme="dark"] .screen { background: linear-gradient(135deg, var(--screen-bg-gradient-dark-start), var(--screen-bg-gradient-dark-mid1), var(--screen-bg-gradient-dark-mid2), var(--screen-bg-gradient-dark-end)); }
+/* Status bar */
+.status-bar { position: absolute; top: 0; left: 0; right: 0; height: 54px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 var(--space-xxxl) var(--space-sm); color: var(--color-text); z-index: 5; }
+.status-time { font: 600 15px var(--font-family-base); letter-spacing: 0.02em; }
+.status-icons { display: flex; align-items: center; gap: 6px; }
+.signal { display: flex; align-items: flex-end; gap: 2px; }
+.signal span { width: 3px; background: currentColor; border-radius: 1px; }
+.signal span:nth-child(1) { height: 4px; }
+.signal span:nth-child(2) { height: 6px; }
+.signal span:nth-child(3) { height: 8px; }
+.signal span:nth-child(4) { height: 10px; }
+.battery { width: 22px; height: 11px; border: 1.5px solid currentColor; border-radius: 3px; position: relative; }
+.battery::before { content: ''; position: absolute; top: 1.5px; left: 1.5px; bottom: 1.5px; width: 55%; background: currentColor; border-radius: 1px; }
+.battery::after { content: ''; position: absolute; right: -3.5px; top: 3px; width: 2px; height: 4px; background: currentColor; border-radius: 1px; }
+.island { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); width: 118px; height: 34px; border-radius: 17px; background: #000; z-index: 6; }
+/* Screen content */
+.screen-content { position: absolute; inset: 0; padding: 54px var(--space-lg) 76px; display: flex; flex-direction: column; align-items: center; text-align: center; overflow: hidden; }
+.screen-title { font: var(--h3); color: var(--color-text); margin-top: var(--space-xxl); }
+.screen-sub { font: var(--body); color: var(--color-text-secondary); max-width: 280px; margin-top: var(--space-sm); }
+.screen-meta { font: var(--small); color: var(--color-text-tertiary); background: var(--color-glass-light); border: 1px solid var(--color-glass-border-light); border-radius: var(--radius-full); padding: var(--space-xs) var(--space-md); margin-top: var(--space-md); }
+.placeholder-stack { position: absolute; left: var(--space-lg); right: var(--space-lg); bottom: 0; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.placeholder { height: 64px; border-radius: var(--radius-lg); border: 1px dashed var(--color-border); display: flex; align-items: center; justify-content: center; font: 11px var(--font-family-mono); letter-spacing: 0.08em; color: var(--color-text-tertiary); }
+.ph-1 { background: color-mix(in srgb, var(--color-primary) 14%, var(--color-surface)); }
+.ph-2 { background: color-mix(in srgb, var(--color-info) 12%, var(--color-surface)); }
+.ph-3 { background: color-mix(in srgb, var(--color-success) 12%, var(--color-surface)); }
+/* Tab bar (glassmorphism, matches (tabs)/_layout.tsx) */
+.tab-bar {
+  --tab-bar-bg: var(--color-glass-light);
+  --tab-bar-border: var(--color-glass-border-light);
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: var(--tab-bar-height);
+  display: flex; align-items: stretch;
+  padding-top: var(--tab-bar-padding-top);
+  padding-bottom: var(--tab-bar-padding-bottom);
+  background: var(--tab-bar-bg);
+  backdrop-filter: blur(calc(var(--glass-blur-intensity) * 1px));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur-intensity) * 1px));
+  border-top: var(--tab-bar-border-width) solid var(--tab-bar-border);
+  z-index: 10;
+}
+html[data-theme="dark"] .tab-bar { --tab-bar-bg: var(--color-glass-dark); --tab-bar-border: var(--color-glass-border-dark); }
+.tab-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: none; border: none; color: var(--color-text-tertiary); cursor: pointer;
+  border-radius: var(--radius-md); -webkit-tap-highlight-color: transparent;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+.tab-item ion-icon { font-size: var(--tab-icon-size); --ionicon-stroke-width: 2.5px; }
+.tab-item.active { color: var(--color-primary); transform: translateY(-1px); }
+.tab-item.active ion-icon { --ionicon-stroke-width: 3px; }
+.tab-label { font-size: var(--tab-label-size); font-weight: var(--tab-label-weight); margin-top: -2px; white-space: nowrap; }
+.tab-item:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }
+/* iPhone home indicator */
+.home-indicator { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: rgba(0, 0, 0, 0.7); z-index: 11; pointer-events: none; }
+html[data-theme="dark"] .home-indicator { background: rgba(255, 255, 255, 0.7); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+@media (max-width: 430px) {
+  :root { --phone-width: 100vw; --phone-height: 100vh; }
+  body { padding: 0; }
+  .stage-header { position: sticky; top: 0; z-index: 50; background: var(--color-background); border-bottom: 1px solid var(--color-border); padding: var(--space-lg); margin-bottom: 0; }
+  .phone-frame { border-radius: 0; box-shadow: none; }
+  .screen { inset: 0; border-radius: 0; }
+}
+</style>
+</head>
+<body>
+<header class="stage-header">
+  <h1 class="stage-title">Tab Navigation — Baseline</h1>
+  <p class="stage-sub">Current behavior: 5 primary tabs + role tab (Admin / Staff). Glass tab bar, 56px.</p>
+  <div class="controls">
+    <div class="role-group" role="group" aria-label="User role">
+      <button class="role-btn" data-role="student" aria-pressed="true">Student</button>
+      <button class="role-btn" data-role="faculty" aria-pressed="false">Faculty</button>
+      <button class="role-btn" data-role="admin" aria-pressed="false">Admin</button>
+    </div>
+    <label class="theme-toggle" for="theme-toggle">
+      <input type="checkbox" id="theme-toggle" aria-label="Toggle dark theme">
+      <span class="switch" aria-hidden="true"></span>
+      <span>Dark</span>
+    </label>
+  </div>
+</header>
+<div class="phone-frame" role="application" aria-label="vIbeT mobile app preview">
+  <div class="screen">
+    <div class="status-bar" aria-hidden="true">
+      <span class="status-time">9:41</span>
+      <span class="status-icons">
+        <span class="signal"><span></span><span></span><span></span><span></span></span>
+        <span class="battery"></span>
+      </span>
+    </div>
+    <div class="island" aria-hidden="true"></div>
+    <main class="screen-content">
+      <h2 class="screen-title" id="screen-title">Home</h2>
+      <p class="screen-sub" id="screen-sub">Your feed, announcements, and quick actions.</p>
+      <div class="screen-meta" id="screen-meta">Active: Home · 5 tabs · role: student</div>
+      <div class="placeholder-stack" aria-hidden="true">
+        <div class="placeholder ph-1">POST CARD</div>
+        <div class="placeholder ph-2">EVENT CARD</div>
+        <div class="placeholder ph-3">COURSE CARD</div>
+      </div>
+    </main>
+    <nav class="tab-bar" id="tab-bar" role="tablist" aria-label="Main navigation"></nav>
+    <div class="home-indicator" aria-hidden="true"></div>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var TABS = [
+    { id: 'home', label: 'Home', icon: 'home-outline', roles: ['student', 'faculty', 'admin'] },
+    { id: 'learn', label: 'Learn', icon: 'school-outline', roles: ['student', 'faculty', 'admin'] },
+    { id: 'campus', label: 'Campus', icon: 'people-outline', roles: ['student', 'faculty', 'admin'] },
+    { id: 'create', label: 'Create', icon: 'add-circle-outline', roles: ['student', 'faculty', 'admin'] },
+    { id: 'profile', label: 'Profile', icon: 'person-outline', roles: ['student', 'faculty', 'admin'] },
+    { id: 'admin', label: 'Admin', icon: 'settings-outline', roles: ['admin'] },
+    { id: 'staff', label: 'Staff', icon: 'construct-outline', roles: ['faculty'] }
+  ];
+  var SCREENS = {
+    home: 'Your feed, announcements, and quick actions.',
+    learn: 'Courses, modules, and learning progress.',
+    campus: 'Campus map, events, clubs, and people.',
+    create: 'Create posts, events, and content.',
+    profile: 'Your profile, settings, and achievements.',
+    admin: 'Administration: users, moderation, analytics.',
+    staff: 'Faculty tools: classes, grading, announcements.'
+  };
+  var role = 'student';
+  var activeTab = 'home';
+  var html = document.documentElement;
+  var tabBar = document.getElementById('tab-bar');
+  var titleEl = document.getElementById('screen-title');
+  var subEl = document.getElementById('screen-sub');
+  var metaEl = document.getElementById('screen-meta');
+  var themeToggle = document.getElementById('theme-toggle');
+
+  function visibleTabs() {
+    return TABS.filter(function (t) { return t.roles.indexOf(role) !== -1; });
+  }
+  function renderTabs() {
+    tabBar.innerHTML = '';
+    visibleTabs().forEach(function (tab) {
+      var btn = document.createElement('button');
+      btn.className = 'tab-item' + (tab.id === activeTab ? ' active' : '');
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(tab.id === activeTab));
+      btn.setAttribute('aria-label', tab.label);
+      btn.innerHTML = '<ion-icon name="' + tab.icon + '" aria-hidden="true"></ion-icon>' +
+        '<span class="tab-label">' + tab.label + '</span>';
+      btn.addEventListener('click', function () { selectTab(tab.id); });
+      tabBar.appendChild(btn);
+    });
+    updateMeta();
+  }
+  function selectTab(id) {
+    activeTab = id;
+    var label = TABS.find(function (t) { return t.id === id; }).label;
+    tabBar.querySelectorAll('.tab-item').forEach(function (btn) {
+      var isActive = btn.querySelector('.tab-label').textContent === label;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-selected', String(isActive));
+    });
+    titleEl.textContent = label;
+    subEl.textContent = SCREENS[id];
+    updateMeta();
+  }
+  function updateMeta() {
+    var tab = TABS.find(function (t) { return t.id === activeTab; });
+    metaEl.textContent = 'Active: ' + tab.label + ' · ' + visibleTabs().length + ' tabs · role: ' + role;
+  }
+  function setRole(r) {
+    role = r;
+    document.querySelectorAll('.role-btn').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(btn.getAttribute('data-role') === r));
+    });
+    if (TABS.find(function (t) { return t.id === activeTab && t.roles.indexOf(r) !== -1; }) === undefined) {
+      activeTab = 'home';
+    }
+    renderTabs();
+  }
+  function setTheme(dark) {
+    html.setAttribute('data-theme', dark ? 'dark' : 'light');
+  }
+  document.querySelectorAll('.role-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () { setRole(btn.getAttribute('data-role')); });
+  });
+  themeToggle.addEventListener('change', function () { setTheme(themeToggle.checked); });
+  renderTabs();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vIbeT - Grades View</title>
+  <link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-family-base);
+      background: linear-gradient(135deg, var(--screen-bg-gradient-light-start) 0%, var(--screen-bg-gradient-light-mid1) 50%, var(--screen-bg-gradient-light-mid2) 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: var(--space-xl);
+    }
+
+    [data-theme="dark"] body {
+      background: linear-gradient(135deg, var(--screen-bg-gradient-dark-start) 0%, var(--screen-bg-gradient-dark-mid1) 50%, var(--screen-bg-gradient-dark-mid2) 75%, var(--screen-bg-gradient-dark-end) 100%);
+    }
+
+    /* ---------------------------------------------------------------
+       THEME TOGGLE
+       --------------------------------------------------------------- */
+    .theme-toggle {
+      position: fixed;
+      top: var(--space-xl);
+      right: var(--space-xl);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      font-size: var(--text-caption-size);
+      color: var(--color-text);
+      box-shadow: var(--shadow-md);
+      font-family: var(--font-family-base);
+      z-index: 100;
+      transition: box-shadow 0.15s ease;
+    }
+    .theme-toggle:hover { box-shadow: var(--shadow-lg); }
+
+    /* ---------------------------------------------------------------
+       PHONE FRAME
+       --------------------------------------------------------------- */
+    .phone-frame {
+      width: 375px;
+      min-height: 812px;
+      background: var(--color-background);
+      border-radius: 40px;
+      box-shadow: var(--shadow-xl), 0 0 0 1px var(--color-border);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-xl);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text);
+      flex-shrink: 0;
+    }
+    .status-icons {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    /* ---------------------------------------------------------------
+       HEADER
+       --------------------------------------------------------------- */
+    .header {
+      padding: var(--space-lg) var(--space-xl) var(--space-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      font-size: var(--text-heading-size);
+      font-weight: var(--text-heading-weight);
+      color: var(--color-text);
+      line-height: var(--text-heading-line-height);
+    }
+
+    /* Semester Selector */
+    .semester-selector {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-xs) var(--space-md);
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .semester-selector:hover { border-color: var(--color-primary); }
+    .semester-label {
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text);
+    }
+    .semester-selector svg {
+      width: 16px;
+      height: 16px;
+      color: var(--color-text-tertiary);
+    }
+
+    /* ---------------------------------------------------------------
+       GPA DISPLAY
+       --------------------------------------------------------------- */
+    .gpa-section {
+      padding: 0 var(--space-xl);
+      padding-bottom: var(--space-md);
+      flex-shrink: 0;
+    }
+
+    .gpa-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+    }
+    .gpa-main {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .gpa-value {
+      font-size: var(--text-title-size);
+      font-weight: var(--text-title-weight);
+      color: var(--color-primary);
+    }
+    .gpa-trend {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .gpa-trend svg {
+      width: 20px;
+      height: 20px;
+      color: var(--color-success);
+    }
+    .gpa-trend-label {
+      font-size: var(--text-caption-size);
+      font-weight: var(--font-weight-medium);
+      color: var(--color-success);
+    }
+    .gpa-context {
+      font-size: var(--text-caption-size);
+      color: var(--color-text-tertiary);
+    }
+
+    /* Mini Chart */
+    .mini-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 60px;
+      gap: 3px;
+      margin-top: var(--space-sm);
+    }
+    .chart-bar {
+      flex: 1;
+      background: var(--color-primary);
+      border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+      min-height: 4px;
+      transition: height 0.3s ease;
+    }
+    .chart-bar.active { background: var(--color-primary); }
+
+    /* ---------------------------------------------------------------
+       GRADES TABLE
+       --------------------------------------------------------------- */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 var(--space-xl);
+      padding-bottom: 80px;
+    }
+    .scroll-area::-webkit-scrollbar { width: 0; }
+
+    .grades-table-container {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+      overflow-x: auto;
+    }
+
+    .grades-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-body-size);
+    }
+    .grades-table th {
+      text-align: left;
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text-secondary);
+      padding: var(--space-sm) var(--space-xs);
+      border-bottom: 1px solid var(--color-divider);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .grades-table td {
+      padding: var(--space-sm) var(--space-xs);
+      border-bottom: 1px solid var(--color-divider);
+      color: var(--color-text);
+      line-height: var(--text-body-line-height);
+    }
+    .grades-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Grade Letter Badge */
+    .grade-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-body-medium-size);
+      font-weight: var(--text-subtitle-weight);
+      color: var(--color-text-inverse);
+    }
+    .grade-letter.A { background: var(--color-success); }
+    .grade-letter.B { background: var(--color-info); }
+    .grade-letter.C { background: var(--color-warning); }
+    .grade-letter.D { background: var(--color-error); }
+    .grade-letter.F { background: var(--color-error); }
+
+    .grade-remarks {
+      font-size: var(--text-caption-size);
+      color: var(--color-text-secondary);
+    }
+
+    /* GPA Summary */
+    .gpa-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: color-mix(in oklch, var(--color-primary) 6%, transparent);
+      border-radius: var(--radius-md);
+      padding: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .gpa-summary-label {
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text-secondary);
+    }
+    .gpa-summary-value {
+      font-size: var(--text-subtitle-size);
+      font-weight: var(--text-subtitle-weight);
+      color: var(--color-primary);
+    }
+
+    /* Cumulative GPA */
+    .cumulative-gpa {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+    .cumulative-label {
+      font-size: var(--text-caption-size);
+      color: var(--color-text-secondary);
+    }
+    .cumulative-value {
+      font-size: var(--text-title-size);
+      font-weight: var(--text-title-weight);
+      color: var(--color-primary);
+    }
+
+    /* Export / Print Buttons */
+    .action-buttons {
+      display: flex;
+      gap: var(--space-md);
+      padding-bottom: var(--space-xl);
+    }
+    .action-btn {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+      background: var(--color-surface);
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .action-btn:hover {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      border-color: var(--color-primary);
+    }
+    .action-btn.svg-icon {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* ---------------------------------------------------------------
+       TAB BAR
+       --------------------------------------------------------------- */
+    .tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--color-glass-light);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--color-glass-border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 var(--space-md);
+      padding-bottom: var(--space-sm);
+      z-index: 10;
+    }
+    [data-theme="dark"] .tab-bar {
+      background: var(--color-glass-dark);
+      border-top-color: var(--color-glass-border-dark);
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-item.active {
+      background: var(--color-primary);
+    }
+    .tab-item svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: var(--color-text-tertiary);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .tab-item.active svg {
+      stroke: var(--color-text-inverse);
+    }
+    .tab-item span {
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-text-tertiary);
+    }
+    .tab-item.active span {
+      color: var(--color-text-inverse);
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+
+  <div class="phone-frame">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M3.5 11h1v10H3.5V11zm15 0h1v10h-1V11zM9 5l3 3 3-3h-6zm0 14v-6h6v6h-6z"/></svg>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+      <h1>Grades</h1>
+      <div class="semester-selector">
+        <span class="semester-label">Semester 5</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </div>
+
+    <!-- GPA Display Section -->
+    <div class="gpa-section">
+      <div class="gpa-display">
+        <div class="gpa-main">
+          <span class="gpa-value">3.72</span>
+          <div class="gpa-trend">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span class="gpa-trend-label">+0.32 from last sem</span>
+          </div>
+        </div>
+        <span class="gpa-context">Semester GPA</span>
+      </div>
+    </div>
+
+    <!-- Scroll Area -->
+    <div class="scroll-area">
+
+      <!-- GPA Trend Mini Chart -->
+      <div class="gpa-display" style="margin-bottom: var(--space-lg);">
+        <div style="width: 100%;">
+          <div style="display: flex; justify-content: space-between; font-size: var(--text-caption-size); color: var(--color-text-tertiary); margin-bottom: var(--space-xs);">
+            <span>GPA Trend</span>
+            <span>3.72 CGPA</span>
+          </div>
+          <div class="mini-chart">
+            <div class="chart-bar" style="height: 50%;"></div>
+            <div class="chart-bar" style="height: 65%;"></div>
+            <div class="chart-bar" style="height: 75%;"></div>
+            <div class="chart-bar" style="height: 70%;"></div>
+            <div class="chart-bar active" style="height: 85%;"></div>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: var(--text-small-size); color: var(--color-text-tertiary); margin-top: var(--space-xs);">
+            <span>S1: 3.40</span>
+            <span>S2: 3.55</span>
+            <span>S3: 3.72</span>
+            <span>S4: 3.68</span>
+            <span>S5: 3.72</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grades Table -->
+      <div class="grades-table-container">
+        <table class="grades-table">
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Credits</th>
+              <th>Grade</th>
+              <th>Points</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Data Structures</strong></td>
+              <td>4</td>
+              <td><span class="grade-letter A">A</span></td>
+              <td>3.7</td>
+              <td><span class="grade-remarks">Excellent</span></td>
+            </tr>
+            <tr>
+              <td>Database Systems</td>
+              <td>3</td>
+              <td><span class="grade-letter B">B</span></td>
+              <td>3.3</td>
+              <td><span class="grade-remarks">Good</span></td>
+            </tr>
+            <tr>
+              <td>Operating Systems</td>
+              <td>4</td>
+              <td><span class="grade-letter A">A</span></td>
+              <td>3.7</td>
+              <td><span class="grade-remarks">Excellent</span></td>
+            </tr>
+            <tr>
+              <td>Algorithms</td>
+              <td>3</td>
+              <td><span class="grade-letter A">A</span></td>
+              <td>3.7</td>
+              <td><span class="grade-remarks">Excellent</span></td>
+            </tr>
+            <tr>
+              <td>Computer Networks</td>
+              <td>3</td>
+              <td><span class="grade-letter B">B</span></td>
+              <td>3.0</td>
+              <td><span class="grade-remarks">Good</span></td>
+            </tr>
+            <tr>
+              <td>Software Engineering</td>
+              <td>2</td>
+              <td><span class="grade-letter A">A</span></td>
+              <td>3.7</td>
+              <td><span class="grade-remarks">Excellent</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Semester GPA Summary -->
+      <div class="gpa-summary-row">
+        <span class="gpa-summary-label">Semester GPA</span>
+        <span class="gpa-summary-value">3.72</span>
+      </div>
+
+      <!-- Cumulative GPA -->
+      <div class="cumulative-gpa">
+        <span class="cumulative-label">Cumulative GPA</span>
+        <span class="cumulative-value">3.65</span>
+      </div>
+
+      <!-- Export / Print Buttons -->
+      <div class="action-buttons">
+        <button class="action-btn">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/></svg>
+          Export
+        </button>
+        <button class="action-btn">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18h12v4a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/></svg>
+          Print
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Home</span>
+      </div>
+      <div class="tab-item active">
+        <svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        <span>Learn</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span>Campus</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        <span>Create</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Profile</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vIbeT - Notifications</title>
+  <link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-family-base);
+      background: linear-gradient(135deg, #FDF2F8 0%, #FAE8FF 50%, #F3E8FF 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: var(--space-xl);
+    }
+
+    .phone-frame {
+      width: 375px;
+      min-height: 812px;
+      background: var(--color-background);
+      border-radius: 40px;
+      box-shadow: var(--shadow-xl), 0 0 0 1px var(--color-border);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-xl);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .status-icons {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    /* Header */
+    .header {
+      padding: var(--space-lg) var(--space-xl) var(--space-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header h1 {
+      font-size: var(--text-heading-size);
+      font-weight: var(--text-heading-weight);
+      color: var(--color-text);
+      line-height: var(--text-heading-line-height);
+    }
+
+    .mark-all-read {
+      background: none;
+      border: none;
+      color: var(--color-primary);
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      cursor: pointer;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-sm);
+      transition: background 0.15s ease;
+    }
+
+    .mark-all-read:hover {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+    }
+
+    /* Unread Count */
+    .unread-summary {
+      padding: var(--space-xs) var(--space-xl) var(--space-sm);
+      font-size: var(--text-caption-size);
+      color: var(--color-text-secondary);
+    }
+
+    .unread-summary strong {
+      color: var(--color-primary);
+      font-weight: var(--font-weight-semibold);
+    }
+
+    /* Filter Chips */
+    .chips-container {
+      padding: 0 var(--space-xl);
+      margin-bottom: var(--space-md);
+      display: flex;
+      gap: var(--space-sm);
+      overflow-x: auto;
+    }
+
+    .chips-container::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 10px var(--space-md);
+      border-radius: var(--radius-full);
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip.selected {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+    }
+
+    .chip.unselected {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid var(--color-border);
+    }
+
+    /* Notification List */
+    .notification-list {
+      flex: 1;
+      padding: 0 var(--space-lg);
+      overflow-y: auto;
+    }
+
+    .notification-item {
+      display: flex;
+      gap: var(--space-md);
+      padding: var(--space-md) var(--space-md);
+      margin-bottom: var(--space-xs);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+
+    .notification-item:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .notification-item.unread {
+      border-left: 3px solid var(--color-primary);
+      background: var(--color-surface);
+    }
+
+    .notification-item.unread.accent-success {
+      border-left-color: var(--color-success);
+    }
+
+    .notification-item.unread.accent-warning {
+      border-left-color: var(--color-warning);
+    }
+
+    .notification-item.unread.accent-info {
+      border-left-color: var(--color-info);
+    }
+
+    .notification-item.read {
+      border-left: 3px solid transparent;
+    }
+
+    /* Notification Icon */
+    .notif-icon {
+      width: 40px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .notif-icon svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .notif-icon.primary {
+      background: rgba(228, 0, 196, 0.1);
+      color: var(--color-primary);
+    }
+
+    .notif-icon.success {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--color-success);
+    }
+
+    .notif-icon.warning {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--color-warning);
+    }
+
+    .notif-icon.info {
+      background: rgba(14, 165, 233, 0.1);
+      color: var(--color-info);
+    }
+
+    /* Unread Dot */
+    .unread-dot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 8px;
+      height: 8px;
+      background: var(--color-primary);
+      border-radius: 50%;
+      border: 2px solid var(--color-surface);
+    }
+
+    /* Notification Content */
+    .notif-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .notif-title {
+      font-size: var(--text-body-size);
+      font-weight: var(--text-body-medium-weight);
+      color: var(--color-text);
+      margin-bottom: 2px;
+      line-height: 1.3;
+    }
+
+    .notification-item.unread .notif-title {
+      font-weight: var(--font-weight-bold);
+    }
+
+    .notif-body {
+      font-size: var(--text-caption-size);
+      color: var(--color-text-secondary);
+      line-height: var(--text-caption-line-height);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: var(--space-xs);
+    }
+
+    .notif-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .notif-timestamp {
+      font-size: var(--text-small-size);
+      color: var(--color-text-tertiary);
+      font-weight: var(--font-weight-medium);
+    }
+
+    .notif-type {
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      padding: 2px var(--space-sm);
+      border-radius: var(--radius-sm);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .notif-type.academic {
+      background: rgba(228, 0, 196, 0.08);
+      color: var(--color-primary);
+    }
+
+    .notif-type.social {
+      background: rgba(16, 185, 129, 0.08);
+      color: var(--color-success);
+    }
+
+    .notif-type.system {
+      background: rgba(14, 165, 233, 0.08);
+      color: var(--color-info);
+    }
+
+    /* Section Divider */
+    .section-label {
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Tab Bar */
+    .tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--color-glass-light);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--color-glass-border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 var(--space-md);
+      padding-bottom: var(--space-sm);
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .tab-item.active {
+      background: var(--color-primary);
+    }
+
+    .tab-item svg {
+      width: 22px;
+      height: 22px;
+      color: var(--color-text-tertiary);
+    }
+
+    .tab-item.active svg {
+      color: var(--color-text-inverse);
+    }
+
+    .tab-item span {
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-text-tertiary);
+    }
+
+    .tab-item.active span {
+      color: var(--color-text-inverse);
+    }
+
+    .tab-badge {
+      position: absolute;
+      top: 0;
+      right: 2px;
+      min-width: 16px;
+      height: 16px;
+      background: var(--color-error);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      position: fixed;
+      top: var(--space-xl);
+      right: var(--space-xl);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      font-size: var(--text-caption-size);
+      color: var(--color-text);
+      box-shadow: var(--shadow-md);
+      transition: box-shadow 0.15s ease;
+    }
+
+    .theme-toggle:hover {
+      box-shadow: var(--shadow-lg);
+    }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+
+  <div class="phone-frame">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+      <h1>Notifications</h1>
+      <button class="mark-all-read">Mark all read</button>
+    </div>
+
+    <!-- Unread Summary -->
+    <div class="unread-summary">
+      <strong>3</strong> unread notifications
+    </div>
+
+    <!-- Filter Chips -->
+    <div class="chips-container">
+      <div class="chip selected">All</div>
+      <div class="chip unselected">Academic</div>
+      <div class="chip unselected">Social</div>
+      <div class="chip unselected">System</div>
+    </div>
+
+    <!-- Notification List -->
+    <div class="notification-list">
+      <!-- Section: Unread -->
+      <div class="section-label">Unread</div>
+
+      <!-- 1. New Announcement — primary accent, unread with dot -->
+      <div class="notification-item unread">
+        <div class="notif-icon primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 11 18-5v12L3 13v-2z"/>
+            <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
+          </svg>
+          <div class="unread-dot"></div>
+        </div>
+        <div class="notif-content">
+          <div class="notif-title">New Announcement from Admin</div>
+          <div class="notif-body">Campus placement drive scheduled for September 5th. All eligible students must register by August 25th.</div>
+          <div class="notif-footer">
+            <span class="notif-timestamp">12 min ago</span>
+            <span class="notif-type academic">Academic</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Quiz Reminder — warning accent, unread -->
+      <div class="notification-item unread accent-warning">
+        <div class="notif-icon warning">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </div>
+        <div class="notif-content">
+          <div class="notif-title">Quiz Due Tomorrow</div>
+          <div class="notif-body">Data Structures weekly quiz - Topic: Binary Trees. Time limit: 30 minutes. Starts at 10:00 AM.</div>
+          <div class="notif-footer">
+            <span class="notif-timestamp">1 hour ago</span>
+            <span class="notif-type academic">Academic</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Grade Published — info accent, unread -->
+      <div class="notification-item unread accent-info">
+        <div class="notif-icon info">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+          </svg>
+        </div>
+        <div class="notif-content">
+          <div class="notif-title">Grade Published: OS Mid-Term</div>
+          <div class="notif-body">Your Operating Systems mid-term results are now available. Tap to view your score and feedback.</div>
+          <div class="notif-footer">
+            <span class="notif-timestamp">3 hours ago</span>
+            <span class="notif-type academic">Academic</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Earlier -->
+      <div class="section-label">Earlier</div>
+
+      <!-- 4. Doubt Answered — success accent, read -->
+      <div class="notification-item read">
+        <div class="notif-icon success">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <div class="notif-content">
+          <div class="notif-title">Your doubt was answered</div>
+          <div class="notif-body">Prof. Sharma replied to your question on "Thread synchronization in Java". Check the solution now.</div>
+          <div class="notif-footer">
+            <span class="notif-timestamp">Yesterday</span>
+            <span class="notif-type social">Social</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. New Note Uploaded — primary accent, read -->
+      <div class="notification-item read">
+        <div class="notif-icon primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+            <polyline points="10 9 9 9 8 9"/>
+          </svg>
+        </div>
+        <div class="notif-content">
+          <div class="notif-title">New note uploaded</div>
+          <div class="notif-body">Prof. Joshi uploaded "DBMS - Normalization & Functional Dependencies" notes for Unit 3.</div>
+          <div class="notif-footer">
+            <span class="notif-timestamp">2 days ago</span>
+            <span class="notif-type academic">Academic</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Mentoring Request Accepted — success accent, read -->
+      <div class="notification-item read">
+        <div class="notif-icon success">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div class="notif-content">
+          <div class="notif-title">Mentoring request accepted</div>
+          <div class="notif-body">Dr. Gupta accepted your mentoring request for "Career guidance in Data Science". Session starts next Monday.</div>
+          <div class="notif-footer">
+            <span class="notif-timestamp">3 days ago</span>
+            <span class="notif-type social">Social</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>Home</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+        <span>Learn</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>Campus</span>
+      </div>
+      <div class="tab-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span>Alerts</span>
+        <div class="tab-badge">3</div>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Profile</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+    }
+  </script>
+</body>
+</html>

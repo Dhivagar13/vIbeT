@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vIbeT - Timetable</title>
+  <link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-family-base);
+      background: linear-gradient(135deg, var(--screen-bg-gradient-light-start) 0%, var(--screen-bg-gradient-light-mid1) 50%, var(--screen-bg-gradient-light-mid2) 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: var(--space-xl);
+    }
+
+    [data-theme="dark"] body {
+      background: linear-gradient(135deg, var(--screen-bg-gradient-dark-start) 0%, var(--screen-bg-gradient-dark-mid1) 50%, var(--screen-bg-gradient-dark-mid2) 75%, var(--screen-bg-gradient-dark-end) 100%);
+    }
+
+    /* Phone Frame */
+    .phone-frame {
+      width: 375px;
+      min-height: 812px;
+      background: var(--color-background);
+      border-radius: 40px;
+      box-shadow: var(--shadow-xl), 0 0 0 1px var(--color-border);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-xl);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .status-icons {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    /* Header */
+    .header {
+      padding: var(--space-lg) var(--space-xl) var(--space-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header h1 {
+      font-size: var(--text-heading-size);
+      font-weight: var(--text-heading-weight);
+      color: var(--color-text);
+      line-height: var(--text-heading-line-height);
+    }
+
+    .week-nav {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .week-nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-full);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--color-text);
+      transition: all 0.15s ease;
+    }
+
+    .week-nav-btn:hover {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+    }
+
+    .week-nav-btn svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .today-btn {
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text-secondary);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-xs) var(--space-md);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .today-btn:hover {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      border-color: var(--color-primary);
+    }
+
+    /* Day Tabs */
+    .day-tabs {
+      display: flex;
+      gap: var(--space-xs);
+      padding: 0 var(--space-xl);
+      margin-bottom: var(--space-md);
+      overflow-x: auto;
+    }
+
+    .day-tabs::-webkit-scrollbar { display: none; }
+
+    .day-tab {
+      flex: 1;
+      min-width: 60px;
+      text-align: center;
+      padding: var(--space-sm) var(--space-sm);
+      border-radius: var(--radius-lg);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .day-tab.active {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      border-color: var(--color-primary);
+    }
+
+    .day-tab .day-name {
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+    }
+
+    .day-tab .day-date {
+      font-size: var(--text-small-size);
+      opacity: 0.7;
+    }
+
+    .day-tab.active .day-date { opacity: 1; }
+
+    /* Scroll Content */
+    .scroll-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 var(--space-xl);
+      padding-bottom: 80px;
+    }
+
+    .scroll-content::-webkit-scrollbar { width: 0; }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--text-caption-size);
+      color: var(--color-text-secondary);
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--radius-full);
+    }
+
+    .legend-dot.lecture { background: var(--color-primary); }
+    .legend-dot.lab { background: var(--color-info); }
+    .legend-dot.tutorial { background: var(--color-warning); }
+    .legend-dot.break { background: var(--color-text-tertiary); }
+
+    /* Schedule Grid */
+    .schedule-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .schedule-slot {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .schedule-slot.current {
+      border-color: var(--color-primary);
+      background: color-mix(in oklch, var(--color-primary) 5%, transparent);
+    }
+
+    .slot-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .slot-time {
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text-tertiary);
+      min-width: 80px;
+    }
+
+    .slot-type {
+      padding: 2px var(--space-sm);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-text-inverse);
+    }
+
+    .slot-type.lecture { background: var(--color-primary); }
+    .slot-type.lab { background: var(--color-info); }
+    .slot-type.tutorial { background: var(--color-warning); }
+    .slot-type.break-slot { background: var(--color-text-tertiary); }
+
+    .slot-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .slot-subject {
+      font-size: var(--text-body-medium-size);
+      font-weight: var(--text-body-medium-weight);
+      color: var(--color-text);
+    }
+
+    .slot-faculty {
+      font-size: var(--text-caption-size);
+      color: var(--color-text-secondary);
+    }
+
+    .slot-location {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--text-caption-size);
+      color: var(--color-text-tertiary);
+    }
+
+    .slot-location svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .slot-divider {
+      height: 1px;
+      background: var(--color-divider);
+      width: 100%;
+      margin: 2px 0;
+    }
+
+    /* Tab Bar */
+    .tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--color-glass-light);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--color-glass-border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 var(--space-md);
+      padding-bottom: var(--space-sm);
+    }
+
+    [data-theme="dark"] .tab-bar {
+      background: var(--color-glass-dark);
+      border-top-color: var(--color-glass-border-dark);
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-item.active { background: var(--color-primary); }
+
+    .tab-item svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: var(--color-text-tertiary);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tab-item.active svg { stroke: var(--color-text-inverse); }
+
+    .tab-item span {
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-text-tertiary);
+    }
+
+    .tab-item.active span { color: var(--color-text-inverse); }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      position: fixed;
+      top: var(--space-xl);
+      right: var(--space-xl);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      font-size: var(--text-caption-size);
+      color: var(--color-text);
+      box-shadow: var(--shadow-md);
+      font-family: var(--font-family-base);
+      z-index: 100;
+    }
+
+    .theme-toggle:hover { box-shadow: var(--shadow-lg); }
+  </style>
+</head>
+<body>
+  <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+
+  <div class="phone-frame">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="status-icons">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+      <h1>Timetable</h1>
+      <div class="week-nav">
+        <button class="week-nav-btn" title="Previous week">
+          <svg viewBox="0 0 24 24"><polyline points="15 19 9 12 15 5"/></svg>
+        </button>
+        <button class="today-btn">Today</button>
+        <button class="week-nav-btn" title="Next week">
+          <svg viewBox="0 0 24 24"><polyline points="9 5 15 12 9 19"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Day Tabs -->
+    <div class="day-tabs">
+      <div class="day-tab">
+        <div class="day-name">Mon</div>
+        <div class="day-date">Aug 11</div>
+      </div>
+      <div class="day-tab active">
+        <div class="day-name">Tue</div>
+        <div class="day-date">Aug 12</div>
+      </div>
+      <div class="day-tab">
+        <div class="day-name">Wed</div>
+        <div class="day-date">Aug 13</div>
+      </div>
+      <div class="day-tab">
+        <div class="day-name">Thu</div>
+        <div class="day-date">Aug 14</div>
+      </div>
+      <div class="day-tab">
+        <div class="day-name">Fri</div>
+        <div class="day-date">Aug 15</div>
+      </div>
+    </div>
+
+    <!-- Scroll Content -->
+    <div class="scroll-content">
+      <!-- Legend -->
+      <div class="legend">
+        <div class="legend-item">
+          <span class="legend-dot lecture"></span>
+          <span>Lecture</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot lab"></span>
+          <span>Lab</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot tutorial"></span>
+          <span>Tutorial</span>
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot break"></span>
+          <span>Break</span>
+        </div>
+      </div>
+
+      <!-- Schedule Grid -->
+      <div class="schedule-grid">
+
+        <!-- Slot 1 - 8:00 AM (Break) -->
+        <div class="schedule-slot break-slot">
+          <div class="slot-header">
+            <span class="slot-time">8:00 - 8:30</span>
+            <span class="slot-type break-slot">Break</span>
+          </div>
+          <div class="slot-content">
+            <span class="slot-subject">Breakfast</span>
+            <span class="slot-faculty">Campus Cafeteria</span>
+          </div>
+        </div>
+
+        <!-- Slot 2 - 8:30 AM (Lecture) - Current -->
+        <div class="schedule-slot current">
+          <div class="slot-header">
+            <span class="slot-time">8:30 - 9:30</span>
+            <span class="slot-type lecture">Lecture</span>
+          </div>
+          <div class="slot-content">
+            <span class="slot-subject">Data Structures</span>
+            <span class="slot-faculty">Prof. Sharma</span>
+          </div>
+          <div class="slot-divider"></div>
+          <div class="slot-location">
+            <svg viewBox="0 0 24 24"><path d="M21 10v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><path dM15 2h5v5"/><path d="M15 8l5-5"/></svg>
+            <span>CS Building, Room 201</span>
+          </div>
+        </div>
+
+        <!-- Slot 3 - 9:30 AM (Lecture) -->
+        <div class="schedule-slot">
+          <div class="slot-header">
+            <span class="slot-time">9:30 - 10:30</span>
+            <span class="slot-type lecture">Lecture</span>
+          </div>
+          <div class="slot-content">
+            <span class="slot-subject">Database Systems</span>
+            <span class="slot-faculty">Dr. Gupta</span>
+          </div>
+          <div class="slot-divider"></div>
+          <div class="slot-location">
+            <svg viewBox="0 0 24 24"><path d="M21 10v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><path dM15 2h5v5"/><path d="M15 8l5-5"/></svg>
+            <span>CS Building, Room 105</span>
+          </div>
+        </div>
+
+        <!-- Slot 4 - 10:30 AM (Break) -->
+        <div class="schedule-slot break-slot">
+          <div class="slot-header">
+            <span class="slot-time">10:30 - 11:00</span>
+            <span class="slot-type break-slot">Break</span>
+          </div>
+          <div class="slot-content">
+            <span class="slot-subject">Coffee Break</span>
+          </div>
+        </div>
+
+        <!-- Slot 5 - 11:00 AM (Lab) -->
+        <div class="schedule-slot">
+          <div class="slot-header">
+            <span class="slot-time">11:00 - 13:00</span>
+            <span class="slot-type lab">Lab</span>
+          </div>
+          <div class="slot-content">
+            <span class="slot-subject">Operating Systems Lab</span>
+            <span class="slot-faculty">Prof. Joshi</span>
+          </div>
+          <div class="slot-divider"></div>
+          <div class="slot-location">
+            <svg viewBox="0 0 24 24"><path d="M21 10v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><path dM15 2h5v5"/><path d="M15 8l5-5"/></svg>
+            <span>Lab Block, Room 3</span>
+          </div>
+        </div>
+
+        <!-- Slot 6 - 13:00 PM (Break) -->
+        <div class="schedule-slot break-slot">
+          <div class="slot-header">
+            <span class="slot-time">13:00 - 14:00</span>
+            <span class="slot-type break-slot">Break</span>
+          </div>
+          <div class="slot-content">
+            <span class="slot-subject">Lunch</span>
+            <span class="slot-faculty">Campus Cafeteria</span>
+          </div>
+        </div>
+
+        <!-- Slot 7 - 14:00 PM (Tutorial) -->
+        <div class="schedule-slot">
+          <div class="slot-header">
+            <span class="slot-time">14:00 - 15:00</span>
+            <span class="slot-type tutorial">Tutorial</span>
+          </div>
+          <div class="slot-content">
+            <span class="slot-subject">Computer Networks</span>
+            <span class="slot-faculty">Dr. Kumar</span>
+          </div>
+          <div class="slot-divider"></div>
+          <div class="slot-location">
+            <svg viewBox="0 0 24 24"><path d="M21 10v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><path dM15 2h5v5"/><path d="M15 8l5-5"/></svg>
+            <span>CS Building, Room 208</span>
+          </div>
+        </div>
+
+        <!-- Slot 8 - 15:00 PM (Lecture) -->
+        <div class="schedule-slot">
+          <div class="slot-header">
+            <span class="slot-time">15:00 - 16:00</span>
+            <span class="slot-type lecture">Lecture</span>
+          </div>
+          <div class="slot-content">
+            <span class="slot-subject">Machine Learning</span>
+            <span class="slot-faculty">Dr. Patel</span>
+          </div>
+          <div class="slot-divider"></div>
+          <div class="slot-location">
+            <svg viewBox="0 0 24 24"><path d="M21 10v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7"/><path dM15 2h5v5"/><path d="M15 8l5-5"/></svg>
+            <span>CS Building, Room 305</span>
+          </div>
+        </div>
+
+        <!-- Slot 9 - 16:00 PM (Free) -->
+        <div class="schedule-slot break-slot">
+          <div class="slot-header">
+            <span class="slot-time">16:00 - 17:00</span>
+            <span class="slot-type break-slot">Free</span>
+          </div>
+          <div class="slot-content">
+            <span class="slot-subject">Self Study / Library</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>Home</span>
+      </div>
+      <div class="tab-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+        <span>Learn</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>Campus</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="16"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        <span>Create</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Profile</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+    }
+  </script>
+</body>
+</html>

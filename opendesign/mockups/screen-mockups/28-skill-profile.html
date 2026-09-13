@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vIbeT - Skill Profile</title>
+<link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font-family-base);background:linear-gradient(135deg,var(--screen-bg-gradient-light-start) 0%,var(--screen-bg-gradient-light-mid1) 50%,var(--screen-bg-gradient-light-mid2) 100%);min-height:100vh;display:flex;justify-content:center;padding:var(--space-xl);}
+[data-theme="dark"] body{background:linear-gradient(135deg,var(--screen-bg-gradient-dark-start) 0%,var(--screen-bg-gradient-dark-mid1) 50%,var(--screen-bg-gradient-dark-mid2) 75%,var(--screen-bg-gradient-dark-end) 100%);}
+.phone-frame{width:375px;min-height:812px;background:var(--color-background);border-radius:40px;box-shadow:var(--shadow-xl),0 0 0 1px var(--color-border);overflow:hidden;position:relative;display:flex;flex-direction:column;}
+.status-bar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-xl);font-size:14px;font-weight:600;color:var(--color-text);flex-shrink:0;}
+.status-icons{display:flex;gap:var(--space-xs);align-items:center;}
+.top-nav{display:flex;align-items:center;gap:12px;padding:var(--space-md) var(--space-xl);}
+.back-btn{width:36px;height:36px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.back-btn svg{width:18px;height:18px;stroke:var(--color-text);fill:none;stroke-width:2;}
+.nav-title{flex:1;font-size:15px;font-weight:700;color:var(--color-text);text-align:center;}
+.action-btn{width:36px;height:36px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.action-btn svg{width:16px;height:16px;stroke:var(--color-text-secondary);fill:none;stroke-width:2;}
+.scroll{flex:1;overflow-y:auto;padding:0 var(--space-xl) 84px;}
+.hero-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:28px;padding:var(--space-xl);margin-bottom:var(--space-lg);text-align:center;position:relative;overflow:hidden;}
+.hero-card::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(124,58,237,0.08),transparent 60%);}
+.radar-wrap{position:relative;z-index:1;display:flex;justify-content:center;margin-bottom:14px;}
+.radar{width:160px;height:160px;}
+.score-badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#7C3AED,#A78BFA);color:#fff;padding:6px 14px;border-radius:9999px;font-size:11px;font-weight:700;position:relative;z-index:1;}
+.score-badge strong{font-size:13px;}
+.skill-overall{display:flex;justify-content:center;gap:18px;margin-top:14px;position:relative;z-index:1;}
+.overall-item{text-align:center;}
+.overall-value{font-size:18px;font-weight:800;color:var(--color-text);}
+.overall-label{font-size:10px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--color-text-tertiary);margin-top:2px;}
+.level-legend{display:flex;gap:6px;justify-content:center;margin-top:12px;flex-wrap:wrap;position:relative;z-index:1;}
+.legend-dot{width:8px;height:8px;border-radius:50%;}
+.legend-item{font-size:10px;font-weight:600;color:var(--color-text-secondary);display:flex;align-items:center;gap:5px;background:var(--color-background);border:1px solid var(--color-border);padding:4px 8px;border-radius:9999px;}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.section-title{font-size:13px;font-weight:700;letter-spacing:0.4px;text-transform:uppercase;color:var(--color-text-tertiary);}
+.section-link{font-size:12px;font-weight:600;color:var(--color-primary);cursor:pointer;}
+.skill-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:center;}
+.skill-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.skill-icon.violet{background:color-mix(in oklch,var(--color-primary) 12%,transparent);color:var(--color-primary);}
+.skill-icon.success{background:color-mix(in oklch,var(--color-success) 12%,transparent);color:var(--color-success);}
+.skill-icon.info{background:color-mix(in oklch,var(--color-info) 12%,transparent);color:var(--color-info);}
+.skill-icon.warning{background:color-mix(in oklch,var(--color-warning) 12%,transparent);color:var(--color-warning);}
+.skill-icon.accent{background:color-mix(in oklch,#C084FC 14%,transparent);color:#A855F7;}
+.skill-icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;}
+.skill-main{flex:1;min-width:0;}
+.skill-name{font-size:13px;font-weight:700;color:var(--color-text);}
+.skill-meta{font-size:11px;color:var(--color-text-secondary);margin-top:2px;}
+.skill-bar{height:6px;background:var(--color-border);border-radius:9999px;overflow:hidden;margin-top:8px;}
+.skill-fill{height:100%;border-radius:9999px;}
+.level-pill{font-size:10px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;padding:5px 10px;border-radius:9999px;flex-shrink:0;}
+.level-pill.expert{background:#F3E8FF;color:#7C3AED;border:1px solid #E9D5FF;}
+.level-pill.advanced{background:#ECFDF5;color:#059669;border:1px solid #A7F3D0;}
+.level-pill.intermediate{background:#F0F9FF;color:#0284C7;border:1px solid #BAE6FD;}
+.level-pill.beginner{background:#FFFBEB;color:#D97706;border:1px solid #FDE68A;}
+.strength-card{background:linear-gradient(135deg,#7C3AED 0%,#A78BFA 100%);border-radius:20px;padding:var(--space-lg);display:flex;align-items:center;gap:14px;margin-top:4px;color:#fff;}
+.strength-icon{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.strength-icon svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2;}
+.strength-title{font-size:13px;font-weight:700;}
+.strength-sub{font-size:11px;opacity:0.85;margin-top:2px;line-height:1.4;}
+.tab-bar{position:absolute;bottom:0;left:0;right:0;height:64px;background:var(--color-glass-light);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--color-glass-border-light);display:flex;align-items:center;justify-content:space-around;padding:0 var(--space-md) 6px;}
+[data-theme="dark"] .tab-bar{background:var(--color-glass-dark);border-top-color:var(--color-glass-border-dark);}
+.tab-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 12px;border-radius:12px;cursor:pointer;}
+.tab-item.active{background:var(--color-primary);}
+.tab-item svg{width:20px;height:20px;stroke:var(--color-text-tertiary);fill:none;stroke-width:2;}
+.tab-item.active svg{stroke:#fff;}
+.tab-item span{font-size:10px;font-weight:700;color:var(--color-text-tertiary);}
+.tab-item.active span{color:#fff;}
+.theme-toggle{position:fixed;top:16px;right:16px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:9999px;padding:6px 12px;font-size:11px;font-weight:600;color:var(--color-text);cursor:pointer;box-shadow:var(--shadow-md);z-index:10;}
+</style>
+</head>
+<body>
+<button class="theme-toggle" onclick="document.documentElement.setAttribute('data-theme',document.documentElement.getAttribute('data-theme')==='light'?'dark':'light')">Toggle Theme</button>
+<div class="phone-frame">
+<div class="status-bar"><span>9:41</span><div class="status-icons"><svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+<div class="top-nav"><div class="back-btn"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div><span class="nav-title">Skill Profile</span><div class="action-btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 9 15a1.65 1.65 0 0 0-1-1.51V13a2 2 0 0 1 4 0v.49c.38.22.72.55 1 1.01z"/></svg></div></div>
+<div class="scroll">
+<div class="hero-card">
+<div class="radar-wrap">
+<svg class="radar" viewBox="0 0 160 160">
+<polygon points="80,16 146,56 146,124 80,154 14,124 14,56" fill="none" stroke="#E9D5FF" stroke-width="1.2"/>
+<polygon points="80,36 125,62 125,112 80,134 35,112 35,62" fill="none" stroke="#E9D5FF" stroke-width="1"/>
+<polygon points="80,56 106,72 106,100 80,114 54,100 54,72" fill="none" stroke="#E9D5FF" stroke-width="1"/>
+<line x1="80" y1="16" x2="80" y2="154" stroke="#E9D5FF" stroke-width="0.8"/>
+<line x1="14" y1="56" x2="146" y2="124" stroke="#E9D5FF" stroke-width="0.8"/>
+<line x1="146" y1="56" x2="14" y2="124" stroke="#E9D5FF" stroke-width="0.8"/>
+<polygon points="80,28 132,60 118,118 72,142 28,108 38,48" fill="rgba(124,58,237,0.18)" stroke="#7C3AED" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="80" cy="28" r="4" fill="#7C3AED" stroke="#fff" stroke-width="2"/>
+<circle cx="132" cy="60" r="4" fill="#7C3AED" stroke="#fff" stroke-width="2"/>
+<circle cx="118" cy="118" r="4" fill="#10B981" stroke="#fff" stroke-width="2"/>
+<circle cx="72" cy="142" r="4" fill="#F59E0B" stroke="#fff" stroke-width="2"/>
+<circle cx="28" cy="108" r="4" fill="#0EA5E9" stroke="#fff" stroke-width="2"/>
+<circle cx="38" cy="48" r="4" fill="#C084FC" stroke="#fff" stroke-width="2"/>
+</svg>
+</div>
+<div class="score-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> Skill Score <strong>74 / 100</strong></div>
+<div class="skill-overall"><div class="overall-item"><div class="overall-value">6</div><div class="overall-label">Skills Tracked</div></div><div class="overall-item"><div class="overall-value">2</div><div class="overall-label">Expert</div></div><div class="overall-item"><div class="overall-value">3</div><div class="overall-label">Assessments Done</div></div></div>
+<div class="level-legend"><span class="legend-item"><span class="legend-dot" style="background:#7C3AED;"></span> DSA</span><span class="legend-item"><span class="legend-dot" style="background:#0EA5E9;"></span> System Design</span><span class="legend-item"><span class="legend-dot" style="background:#10B981;"></span> DBMS</span><span class="legend-item"><span class="legend-dot" style="background:#F59E0B;"></span> Aptitude</span></div>
+</div>
+<div class="section-head"><span class="section-title">Skills by Level</span><span class="section-link">Edit</span></div>
+<div class="skill-card"><div class="skill-icon violet"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><div class="skill-main"><div class="skill-name">Data Structures & Algorithms</div><div class="skill-meta">6 assessments - Avg 82%</div><div class="skill-bar"><div class="skill-fill" style="width:88%;background:#7C3AED;"></div></div></div><span class="level-pill expert">Expert</span></div>
+<div class="skill-card"><div class="skill-icon info"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M7 12h10"/><path d="M12 7v10"/></svg></div><div class="skill-main"><div class="skill-name">System Design</div><div class="skill-meta">3 assessments - Avg 71%</div><div class="skill-bar"><div class="skill-fill" style="width:68%;background:#0EA5E9;"></div></div></div><span class="level-pill advanced">Advanced</span></div>
+<div class="skill-card"><div class="skill-icon success"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div><div class="skill-main"><div class="skill-name">Database Management</div><div class="skill-meta">4 assessments - Avg 76%</div><div class="skill-bar"><div class="skill-fill" style="width:74%;background:#10B981;"></div></div></div><span class="level-pill advanced">Advanced</span></div>
+<div class="skill-card"><div class="skill-icon accent"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></div><div class="skill-main"><div class="skill-name">Operating Systems</div><div class="skill-meta">2 assessments - Avg 64%</div><div class="skill-bar"><div class="skill-fill" style="width:58%;background:#A855F7;"></div></div></div><span class="level-pill intermediate">Intermediate</span></div>
+<div class="skill-card"><div class="skill-icon warning"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="skill-main"><div class="skill-name">Aptitude & Reasoning</div><div class="skill-meta">5 assessments - Avg 52%</div><div class="skill-bar"><div class="skill-fill" style="width:42%;background:#F59E0B;"></div></div></div><span class="level-pill beginner">Beginner</span></div>
+<div class="skill-card"><div class="skill-icon violet"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div class="skill-main"><div class="skill-name">Computer Networks</div><div class="skill-meta">1 assessment - Avg 68%</div><div class="skill-bar"><div class="skill-fill" style="width:60%;background:#7C3AED;"></div></div></div><span class="level-pill intermediate">Intermediate</span></div>
+<div class="strength-card"><div class="strength-icon"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><div><div class="strength-title">Strongest area - DSA is your superpower</div><div class="strength-sub">Keep solving 2 hard problems weekly to stay expert level and unlock advanced placement drives.</div></div></div>
+</div>
+<div class="tab-bar">
+<div class="tab-item"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></div>
+<div class="tab-item"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><span>Learn</span></div>
+<div class="tab-item active"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Skills</span></div>
+<div class="tab-item"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></div>
+</div>
+</div>
+</body>
+</html>
