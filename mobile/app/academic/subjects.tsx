@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Text, View, StyleSheet, RefreshControl, ScrollView, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
+import { hrefs } from '../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSubjects } from '../../hooks/subjects';
@@ -108,7 +109,7 @@ export default function AcademicSubjectsScreen() {
         renderItem={({ item, index }) => (
           <Animated.View entering={FadeInDown.delay(50 + index * 55).duration(380)} style={{ flex: 1 }}>
             <Pressable
-              onPress={() => router.push({ pathname: '/academic/notes' as never, params: { subjectId: item.id, subjectName: item.name } } as never)}
+              onPress={() => router.push(hrefs.notesFiltered(item.id, item.name))}
               style={({ pressed }) => [{ opacity: pressed ? 0.96 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
             >
               <GlassCard style={styles.card}>

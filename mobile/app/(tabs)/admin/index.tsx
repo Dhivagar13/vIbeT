@@ -1,5 +1,6 @@
 import { View, Text, ScrollView, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
+import { hrefs } from '../../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import { useAdminStats } from '../../../hooks/admin';
 import { RequireRole } from '../../../components/RequireRole';
@@ -137,14 +138,14 @@ function DashboardContent() {
             title="Roles"
             variant="secondary"
             icon="shield-checkmark"
-            onPress={() => router.push('/admin/roles' as never)}
+            onPress={() => router.push(hrefs.adminRoles())}
             style={styles.actionBtn}
           />
           <Button
             title="Settings"
             variant="secondary"
             icon="settings"
-            onPress={() => router.push('/admin/settings' as never)}
+            onPress={() => router.push(hrefs.adminSettings())}
             style={styles.actionBtn}
           />
         </View>

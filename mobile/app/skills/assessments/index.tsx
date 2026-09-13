@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Text, View, StyleSheet, Pressable, RefreshControl } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import { hrefs } from '../../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Card } from '../../../components/ui';
 import { Chip } from '../../../components/Chip';
@@ -82,7 +83,7 @@ export default function AssessmentsListScreen() {
         renderItem={({ item }) => {
           const color = LEVEL_COLOR[item.level] ?? colors.primary;
           return (
-            <Pressable onPress={() => router.push(`/skills/assessments/${item.id}` as never)}>
+            <Pressable onPress={() => router.push(hrefs.assessmentDetail(item.id))}>
               <Card style={styles.card}>
                 <View style={styles.row}>
                   <View style={[styles.iconBox, { backgroundColor: withAlpha(color, 0.12) }]}>

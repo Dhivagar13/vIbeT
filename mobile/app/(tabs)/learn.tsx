@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import type { Href } from 'expo-router';
 import { Screen } from '../../components/ui';
 import { SearchBar } from '../../components/SearchBar';
 import { GlassCard } from '../../components/GlassCard';
@@ -58,7 +59,7 @@ interface HubTool {
   title: string;
   description: string;
   icon: keyof typeof Ionicons.glyphMap;
-  route: string;
+  route: Href;
   category: 'academic' | 'career' | 'campus';
   colorKey: keyof ThemeColors;
 }
@@ -243,9 +244,9 @@ export default function LearnScreen() {
     });
   }, [searchQuery, selectedCategory]);
 
-  const handleOpenTool = (route: string) => {
+  const handleOpenTool = (route: Href) => {
     setShowHub(false);
-    router.push(route as never);
+    router.push(route);
   };
 
   const renderSection = () => {

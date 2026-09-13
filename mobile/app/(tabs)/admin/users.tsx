@@ -9,6 +9,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { hrefs } from '../../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import { useAdminUsers, useUpdateUserRole, useDepartments } from '../../../hooks/admin';
 import { adminExtendedApi } from '../../../lib/api';
@@ -204,7 +205,7 @@ function UsersContent() {
             : colors.info;
 
           return (
-            <Card style={styles.userCard} onPress={() => router.push(`/admin/users/${item.id}` as never)}>
+            <Card style={styles.userCard} onPress={() => router.push(hrefs.adminUser(item.id))}>
               <View style={styles.userRow}>
                 <Avatar name={item.full_name || item.username} size={40} />
                 <View style={styles.userInfo}>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Text, View, RefreshControl, StyleSheet, Pressable } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { hrefs } from '../../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useNotes } from '../../../hooks/academic';
@@ -116,7 +117,7 @@ export default function AcademicNotesScreen() {
         }
         renderItem={({ item, index }) => (
           <Animated.View entering={FadeInDown.delay(60 + index * 55).duration(380)}>
-            <Pressable onPress={() => router.push(`/academic/notes/${item.id}` as never)} style={({ pressed }) => ({ opacity: pressed ? 0.97 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}>
+            <Pressable onPress={() => router.push(hrefs.note(item.id))} style={({ pressed }) => ({ opacity: pressed ? 0.97 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}>
               <GlassCard style={styles.card}>
                 <View style={styles.headerRow}>
                   <View style={[styles.fileIcon, { backgroundColor: withAlpha(colors.info, isDark ? 0.18 : 0.1), borderColor: withAlpha(colors.info, isDark ? 0.22 : 0.14) }]}>

@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, RefreshControl, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
+import type { Href } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { staffApi, doubtsApi } from '../../../lib/api';
 import { useAuthStore } from '../../../stores/authStore';
@@ -71,7 +72,7 @@ export function StaffDashboardSection({ onSwitchToCreate }: StaffDashboardSectio
 
   const displayName = profile?.full_name?.split(' ')[0] || profile?.username || 'Professor';
 
-  const quickActions = [
+  const quickActions: { label: string; icon: keyof typeof Ionicons.glyphMap; route: Href }[] = [
     { label: 'Announcements', icon: 'megaphone-outline' as const, route: '/(tabs)/staff/announcements' },
     { label: 'Notes & Papers', icon: 'document-text-outline' as const, route: '/(tabs)/staff/content' },
     { label: 'Assignments', icon: 'clipboard-outline' as const, route: '/staff/assignments' },
@@ -246,7 +247,7 @@ export function StaffDashboardSection({ onSwitchToCreate }: StaffDashboardSectio
             key={action.label}
             glass
             style={styles.actionCard}
-            onPress={() => router.push(action.route as never)}
+            onPress={() => router.push(action.route)}
           >
             <View style={[styles.actionIconWrap, { backgroundColor: withAlpha(colors.primary, 0.12) }]}>
               <Ionicons name={action.icon} size={26} color={colors.primary} />

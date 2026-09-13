@@ -1,6 +1,7 @@
 import { useMemo, useState, useEffect } from 'react';
 import { FlatList, Text, View, StyleSheet, RefreshControl, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
+import { hrefs } from '../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { useSharedValue, useAnimatedStyle, withDelay, withTiming, interpolate } from 'react-native-reanimated';
 import { Screen } from '../../components/ui';
@@ -46,7 +47,7 @@ function SkillCard({ skill, index }: { skill: SkillRecord; index: number }) {
 
   return (
     <AnimatedEntry index={index}>
-      <Pressable onPress={() => router.push(`/skills/assessments?skillId=${skill.id}` as never)} style={({ pressed }) => ({ opacity: pressed ? 0.96 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}>
+      <Pressable onPress={() => router.push(hrefs.assessmentsForSkill(skill.id))} style={({ pressed }) => ({ opacity: pressed ? 0.96 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}>
         <GlassCard style={styles.skillCard}>
           <View style={styles.skillHeader}>
             <View style={[styles.iconBox, { backgroundColor: withAlpha(color, isDark ? 0.2 : 0.12), borderColor: withAlpha(color, isDark ? 0.28 : 0.18), borderWidth: 1 }]}>
@@ -168,10 +169,10 @@ export default function SkillsScreen() {
             </Text>
             <SectionHeader title="Quick Access" />
             <View style={styles.quickGrid}>
-              <QuickAction index={0} icon="clipboard-outline" label="Assessments" onPress={() => router.push('/skills/assessments' as never)} />
-              <QuickAction index={1} icon="analytics-outline" label="Results" onPress={() => router.push('/skills/results' as never)} />
-              <QuickAction index={2} icon="map-outline" label="Learning Path" onPress={() => router.push('/skills/learning-path' as never)} />
-              <QuickAction index={3} icon="construct-outline" label="Projects" onPress={() => router.push('/skills/projects' as never)} />
+              <QuickAction index={0} icon="clipboard-outline" label="Assessments" onPress={() => router.push(hrefs.assessments())} />
+              <QuickAction index={1} icon="analytics-outline" label="Results" onPress={() => router.push(hrefs.results())} />
+              <QuickAction index={2} icon="map-outline" label="Learning Path" onPress={() => router.push(hrefs.learningPath())} />
+              <QuickAction index={3} icon="construct-outline" label="Projects" onPress={() => router.push(hrefs.projects())} />
             </View>
             <SectionHeader title="Categories" />
             <FlatList

@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, RefreshControl } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { hrefs } from '../../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Card, Button } from '../../../components/ui';
 import { Badge } from '../../../components/Badge';
@@ -122,12 +123,12 @@ export default function SkillProjectDetailScreen() {
             variant="secondary"
             size="sm"
             style={{ marginTop: spacing.md }}
-            onPress={() => router.push(project.skill_id ? (`/skills/assessments?skillId=${project.skill_id}` as never) : '/skills/assessments' as never)}
+            onPress={() => router.push(project.skill_id ? hrefs.assessmentsForSkill(project.skill_id) : hrefs.assessments())}
           />
         </Card>
 
         <View style={styles.actions}>
-          <Button title="Start Project" icon="play-outline" onPress={() => router.push('/skills' as never)} />
+          <Button title="Start Project" icon="play-outline" onPress={() => router.push(hrefs.skills())} />
           <Button title="Back to Projects" variant="ghost" onPress={() => router.back()} />
         </View>
       </ScrollView>

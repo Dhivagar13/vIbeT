@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Platform } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { hrefs } from '../lib/routing';
 import { GlassCard } from './GlassCard';
 import { SearchBar } from './SearchBar';
 import { Avatar } from './Avatar';
@@ -125,7 +126,7 @@ export function TopBar({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Notifications, ${unreadCount} unread`}
-            onPress={() => router.push('/(tabs)/notifications' as never)}
+            onPress={() => router.push(hrefs.notificationsTab())}
             style={({ pressed }) => [
               styles.iconButton,
               {
@@ -161,7 +162,7 @@ export function TopBar({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Profile, ${avatarLabel}`}
-            onPress={() => router.push('/(tabs)/profile' as never)}
+            onPress={() => router.push(hrefs.profileTab())}
             style={({ pressed }) => [{ opacity: pressed ? 0.88 : 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm }]}
           >
             <View style={styles.profileTextWrap}>

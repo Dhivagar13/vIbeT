@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { FlatList, Text, View, StyleSheet, Pressable, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
+import { hrefs } from '../../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Card } from '../../../components/ui';
 import { Badge } from '../../../components/Badge';
@@ -79,7 +80,7 @@ export default function SkillResultsScreen() {
         renderItem={({ item }) => {
           const color = item.score >= 70 ? colors.success : item.score >= 40 ? colors.warning : colors.error;
           return (
-            <Pressable onPress={() => router.push(`/skills/results/${item.id}` as never)}>
+            <Pressable onPress={() => router.push(hrefs.resultDetail(item.id))}>
               <Card style={styles.card}>
                 <View style={styles.row}>
                   <View style={[styles.scoreBox, { backgroundColor: withAlpha(color, 0.12), borderColor: withAlpha(color, 0.22) }]}>
@@ -101,7 +102,7 @@ export default function SkillResultsScreen() {
             </Pressable>
           );
         }}
-        ListEmptyComponent={<EmptyState icon="analytics-outline" title="No results yet" message="Complete an assessment to see your results here" actionLabel="Browse Assessments" onAction={() => router.push('/skills/assessments' as never)} />}
+        ListEmptyComponent={<EmptyState icon="analytics-outline" title="No results yet" message="Complete an assessment to see your results here" actionLabel="Browse Assessments" onAction={() => router.push(hrefs.assessments())} />}
         contentContainerStyle={results.length === 0 ? { flex: 1 } : { paddingBottom: spacing.xl, gap: spacing.md }}
       />
     </Screen>

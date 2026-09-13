@@ -1,6 +1,7 @@
 import { View, FlatList, Text, RefreshControl, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { hrefs } from '../../../lib/routing';
 import { Card } from '../../ui';
 import { Avatar } from '../../Avatar';
 import { Badge } from '../../Badge';
@@ -35,7 +36,7 @@ export function LearnLabSection() {
   };
 
   const renderSession = ({ item }: { item: LabSession }) => (
-    <TouchableOpacity activeOpacity={0.7} onPress={() => router.push(`/academic/lab/${item.id}` as never)}>
+    <TouchableOpacity activeOpacity={0.7} onPress={() => router.push(hrefs.lab(item.id))}>
       <Card glass style={{ ...styles.labCard, borderColor: colors.border }}>
         <View style={styles.labCardHeader}>
           <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>

@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, Pressable, Dimensions } from 'react-native';
 import { useRouter } from 'expo-router';
+import { hrefs } from '../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAppTheme, typography, spacing, radius, withAlpha } from '../../components/theme';
@@ -45,7 +46,7 @@ export default function OnboardingScreen() {
       await AsyncStorage.setItem('vibet-has-onboarded', 'true');
     } catch {
     }
-    router.replace('/(auth)/login' as never);
+    router.replace(hrefs.authLogin());
   }, [router]);
 
   const skip = useCallback(async () => {
@@ -53,7 +54,7 @@ export default function OnboardingScreen() {
       await AsyncStorage.setItem('vibet-has-onboarded', 'true');
     } catch {
     }
-    router.replace('/(auth)/login' as never);
+    router.replace(hrefs.authLogin());
   }, [router]);
 
   const next = () => {

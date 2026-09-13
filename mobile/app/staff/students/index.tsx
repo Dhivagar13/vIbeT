@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { View, Text, StyleSheet, FlatList, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
+import { hrefs } from '../../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import { useFacultyStudents } from '../../../hooks/faculty';
 import { useDepartments } from '../../../hooks/admin';
@@ -76,7 +77,7 @@ function FacultyStudentsContent() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ gap: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.xxl }}
         renderItem={({ item }) => (
-          <Pressable onPress={() => router.push(`/staff/students/${item.id}` as never)} style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}>
+          <Pressable onPress={() => router.push(hrefs.staffStudent(item.id))} style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}>
             <Card style={styles.rowCard}>
               <Avatar uri={item.avatar_url} name={item.full_name || item.username} size={44} />
               <View style={{ flex: 1, gap: 2 }}>

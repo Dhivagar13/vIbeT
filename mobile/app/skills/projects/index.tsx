@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Text, View, StyleSheet, RefreshControl, Pressable } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { hrefs } from '../../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Card } from '../../../components/ui';
 import { Chip } from '../../../components/Chip';
@@ -82,7 +83,7 @@ export default function SkillProjectsScreen() {
         renderItem={({ item }) => {
           const color = DIFF_COLOR[item.difficulty] ?? colors.primary;
           return (
-            <Pressable onPress={() => router.push(`/skills/projects/${item.id}` as never)}>
+            <Pressable onPress={() => router.push(hrefs.projectDetail(item.id))}>
               <Card style={styles.card}>
               <View style={styles.row}>
                 <View style={[styles.iconBox, { backgroundColor: withAlpha(color, 0.12) }]}>

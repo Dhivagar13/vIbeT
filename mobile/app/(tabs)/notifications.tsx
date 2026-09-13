@@ -9,6 +9,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { hrefs } from '../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen } from '../../components/ui';
 import { EmptyState } from '../../components/EmptyState';
@@ -121,7 +122,7 @@ export default function NotificationsScreen() {
       if (!notification.is_read) {
         markRead(notification.id);
       }
-      router.push(`/notifications/${notification.id}` as never);
+      router.push(hrefs.notification(notification.id));
     },
     [markRead, router],
   );

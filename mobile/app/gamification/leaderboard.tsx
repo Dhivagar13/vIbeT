@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet, FlatList, RefreshControl, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
+import { hrefs } from '../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Card, Button } from '../../components/ui';
 import { EmptyState } from '../../components/EmptyState';
@@ -75,7 +76,7 @@ export default function LeaderboardScreen() {
               <Text style={[typography.caption, { color: colors.textSecondary, textAlign: 'center', marginTop: spacing.xs }]}>
                 Ranked by average quiz score
               </Text>
-              <Button title="View Achievements" variant="secondary" size="sm" icon="trophy-outline" style={{ marginTop: spacing.md }} onPress={() => router.push('/gamification/achievements' as never)} />
+              <Button title="View Achievements" variant="secondary" size="sm" icon="trophy-outline" style={{ marginTop: spacing.md }} onPress={() => router.push(hrefs.achievements())} />
             </View>
           </>
         }

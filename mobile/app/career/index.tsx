@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Linking, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
+import { hrefs } from '../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { useSharedValue, useAnimatedStyle, withDelay, withTiming, interpolate } from 'react-native-reanimated';
 import { Screen, Button } from '../../components/ui';
@@ -114,7 +115,7 @@ export default function CareerScreen() {
                   <View style={[styles.statusDot, { backgroundColor: colors.warning }]} />
                   <Text style={[typography.small, { color: colors.warning, fontSize: 11 }]}>Coming Soon</Text>
                 </View>
-                <Button title="Open Builder Preview" variant="secondary" icon="open-outline" style={{ marginTop: spacing.lg }} onPress={() => router.push('/career/resume-templates' as never)} />
+                <Button title="Open Builder Preview" variant="secondary" icon="open-outline" style={{ marginTop: spacing.lg }} onPress={() => router.push(hrefs.resumeTemplates())} />
               </GlassCard>
             </AnimatedEntry>
 
@@ -122,7 +123,7 @@ export default function CareerScreen() {
             <AnimatedEntry index={1}>
               <GlassCard style={styles.quickCard}>
                 <ListItem title="Import from Profile" subtitle="Use name, education and skills" onPress={() => Alert.alert('Import', 'Profile import will be available soon')} />
-                <ListItem title="Choose Template" subtitle="Modern, Classic, Minimal" onPress={() => router.push('/career/resume-templates' as never)} />
+                <ListItem title="Choose Template" subtitle="Modern, Classic, Minimal" onPress={() => router.push(hrefs.resumeTemplates())} />
                 <ListItem title="Export PDF" subtitle="Download or share directly" onPress={() => Alert.alert('Export', 'PDF export coming soon')} style={{ borderBottomWidth: 0 }} />
               </GlassCard>
             </AnimatedEntry>
@@ -134,7 +135,7 @@ export default function CareerScreen() {
             <SectionHeader title="Interview Prep" />
             <View style={{ gap: spacing.md }}>
               {[
-                { key: 'mock', title: 'Mock Interviews', subtitle: 'Practice with role-specific question banks and AI feedback.', icon: 'chatbubbles-outline' as const, color: colors.success, btn: 'Start Mock', variant: 'secondary' as const, action: () => router.push('/career/interview' as never) },
+                { key: 'mock', title: 'Mock Interviews', subtitle: 'Practice with role-specific question banks and AI feedback.', icon: 'chatbubbles-outline' as const, color: colors.success, btn: 'Start Mock', variant: 'secondary' as const, action: () => router.push(hrefs.interview()) },
                 { key: 'qb', title: 'Question Banks', subtitle: null, icon: 'library-outline' as const, color: colors.info, btn: null, variant: null, action: null },
                 { key: 'video', title: 'Video Resources', subtitle: 'Curated playlists from campus placement cell.', icon: 'videocam-outline' as const, color: colors.primary, btn: 'Browse Videos', variant: 'ghost' as const, action: () => Linking.openURL('https://example.com/interview-prep') },
               ].map((card, idx) => (
@@ -152,9 +153,9 @@ export default function CareerScreen() {
                     {card.key === 'video' ? <Text style={[typography.caption, { color: colors.textSecondary, marginTop: spacing.sm }]}>Curated playlists from campus placement cell.</Text> : null}
                     {card.key === 'qb' ? (
                       <View style={{ marginTop: spacing.sm, gap: spacing.sm }}>
-                        <ListItem title="DSA - Top 100" subtitle="Arrays, DP, Graphs" onPress={() => router.push('/career/interview' as never)} />
-                        <ListItem title="HR & Behavioral" subtitle="STAR, leadership, culture fit" onPress={() => router.push('/career/interview' as never)} />
-                        <ListItem title="System Design" subtitle="LLD and HLD essentials" onPress={() => router.push('/career/interview' as never)} style={{ borderBottomWidth: 0 }} />
+                        <ListItem title="DSA - Top 100" subtitle="Arrays, DP, Graphs" onPress={() => router.push(hrefs.interview())} />
+                        <ListItem title="HR & Behavioral" subtitle="STAR, leadership, culture fit" onPress={() => router.push(hrefs.interview())} />
+                        <ListItem title="System Design" subtitle="LLD and HLD essentials" onPress={() => router.push(hrefs.interview())} style={{ borderBottomWidth: 0 }} />
                       </View>
                     ) : card.btn ? (
                       <Button title={card.btn} size="sm" variant={card.variant as any} style={{ marginTop: spacing.md }} onPress={card.action as any} />

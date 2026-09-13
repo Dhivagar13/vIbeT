@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Text, View, StyleSheet, ScrollView, Alert, Pressable } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { hrefs } from '../../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Card, Button } from '../../../components/ui';
 import { Badge } from '../../../components/Badge';
@@ -117,8 +118,8 @@ export default function AssessmentActiveScreen() {
             <Text style={[typography.title, { color: colors.text, textAlign: 'center', marginTop: spacing.sm }]}>{resultScore}%</Text>
             <Text style={[typography.caption, { color: colors.textSecondary, textAlign: 'center' }]}>{Object.values(answers).filter((v) => v !== undefined).length}/{assessment.questions.length} answered</Text>
             <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xl, alignSelf: 'stretch' }}>
-              <Button title="View Results" icon="analytics-outline" onPress={() => router.replace('/skills/results' as never)} style={{ flex: 1 }} />
-              <Button title="Done" variant="secondary" onPress={() => router.replace('/skills' as never)} style={{ flex: 1 }} />
+              <Button title="View Results" icon="analytics-outline" onPress={() => router.replace(hrefs.results())} style={{ flex: 1 }} />
+              <Button title="Done" variant="secondary" onPress={() => router.replace(hrefs.skills())} style={{ flex: 1 }} />
             </View>
           </Card>
         </ScrollView>

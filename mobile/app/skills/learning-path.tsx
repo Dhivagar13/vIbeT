@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { FlatList, Text, View, StyleSheet, Pressable, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
+import { hrefs } from '../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Card } from '../../components/ui';
 import { Badge } from '../../components/Badge';
@@ -140,11 +141,11 @@ export default function LearningPathScreen() {
               </View>
 
               <View style={styles.actions}>
-                <Pressable style={[styles.actionBtn, { backgroundColor: colors.primary }]} onPress={() => router.push(`/skills/assessments?skillId=${item.skillId}` as never)}>
+                <Pressable style={[styles.actionBtn, { backgroundColor: colors.primary }]} onPress={() => router.push(hrefs.assessmentsForSkill(item.skillId))}>
                   <Text style={[typography.captionMedium, { color: colors.textInverse }]}>Practice</Text>
                   <Ionicons name="arrow-forward" size={14} color={colors.textInverse} />
                 </Pressable>
-                <Pressable style={[styles.actionBtn, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }]} onPress={() => router.push(`/skills/projects?skillId=${item.skillId}` as never)}>
+                <Pressable style={[styles.actionBtn, { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }]} onPress={() => router.push(hrefs.projectsForSkill(item.skillId))}>
                   <Text style={[typography.captionMedium, { color: colors.text }]}>Projects</Text>
                   <Ionicons name="construct-outline" size={14} color={colors.text} />
                 </Pressable>

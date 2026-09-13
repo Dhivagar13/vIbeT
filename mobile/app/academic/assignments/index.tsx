@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { FlatList, Text, View, RefreshControl, StyleSheet, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
+import { hrefs } from '../../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import { useAssignments } from '../../../hooks/assignments';
 import { useSubjects } from '../../../hooks/subjects';
@@ -106,7 +107,7 @@ export default function AssignmentsScreen() {
           const badge = dueBadge(item.due_date, colors);
           const isOverdue = badge.label === 'Overdue';
           return (
-            <Pressable onPress={() => router.push(`/academic/assignments/${item.id}` as never)} style={({ pressed }) => ({ opacity: pressed ? 0.96 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}>
+            <Pressable onPress={() => router.push(hrefs.assignment(item.id))} style={({ pressed }) => ({ opacity: pressed ? 0.96 : 1, transform: [{ scale: pressed ? 0.99 : 1 }] })}>
               <GlassCard style={[styles.card, isOverdue ? { borderLeftWidth: 3, borderLeftColor: colors.error } : null]}>
                 <View style={styles.headerRow}>
                   <View style={[styles.fileIcon, { backgroundColor: withAlpha(isOverdue ? colors.error : colors.warning, isDark ? 0.2 : 0.12), borderColor: withAlpha(isOverdue ? colors.error : colors.warning, isDark ? 0.25 : 0.18), borderWidth: 1 }]}>

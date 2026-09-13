@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Text, View, StyleSheet, ScrollView, Alert } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { hrefs } from '../../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import { Screen, Card, Button } from '../../../components/ui';
 import { Badge } from '../../../components/Badge';
@@ -102,8 +103,8 @@ export default function SkillResultDetailScreen() {
         })}
 
         <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg, marginBottom: spacing.xl }}>
-          <Button title="All Results" variant="secondary" onPress={() => router.replace('/skills/results' as never)} style={{ flex: 1 }} />
-          <Button title="Retake" icon="refresh" onPress={() => router.replace(`/skills/assessments/${result.assessment_id}` as never)} style={{ flex: 1 }} />
+          <Button title="All Results" variant="secondary" onPress={() => router.replace(hrefs.results())} style={{ flex: 1 }} />
+          <Button title="Retake" icon="refresh" onPress={() => router.replace(hrefs.assessmentDetail(result.assessment_id))} style={{ flex: 1 }} />
         </View>
       </ScrollView>
     </Screen>

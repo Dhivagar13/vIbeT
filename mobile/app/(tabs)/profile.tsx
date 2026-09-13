@@ -1,5 +1,6 @@
 import { ScrollView, StyleSheet, View, Text, Switch, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
+import { hrefs } from '../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../stores/authStore';
 import { useThemeStore } from '../../stores/themeStore';
@@ -128,32 +129,32 @@ export default function ProfileTabScreen() {
           <ListItem
             title="Skills Assessment"
             subtitle="Track technical and soft skills"
-            onPress={() => router.push('/skills' as never)}
+            onPress={() => router.push(hrefs.skills())}
           />
           <ListItem
             title="Career Paths"
             subtitle="Resume templates and mock interview prep"
-            onPress={() => router.push('/career' as never)}
+            onPress={() => router.push(hrefs.career())}
           />
           <ListItem
             title="Quiz Analytics"
             subtitle="Performance scores and accuracy"
-            onPress={() => router.push('/analytics' as never)}
+            onPress={() => router.push(hrefs.analytics())}
           />
           <ListItem
             title="Leaderboard"
             subtitle="Rank by quiz scores and streaks"
-            onPress={() => router.push('/gamification/leaderboard' as never)}
+            onPress={() => router.push(hrefs.leaderboard())}
           />
           <ListItem
             title="Achievements"
             subtitle="Badges, milestone points and trophies"
-            onPress={() => router.push('/gamification/achievements' as never)}
+            onPress={() => router.push(hrefs.achievements())}
           />
           <ListItem
             title="Onboarding Tour"
             subtitle="Replay welcome walkthrough"
-            onPress={() => router.push('/onboarding' as never)}
+            onPress={() => router.push(hrefs.onboarding())}
             style={{ borderBottomWidth: 0 }}
           />
         </Card>
@@ -164,7 +165,7 @@ export default function ProfileTabScreen() {
           <ListItem
             title="Notification Preferences"
             subtitle="Course, system and chat alerts"
-            onPress={() => router.push('/settings/notification-preferences' as never)}
+            onPress={() => router.push(hrefs.notificationPreferences())}
             style={{ borderBottomWidth: 0 }}
           />
         </Card>
@@ -175,12 +176,12 @@ export default function ProfileTabScreen() {
           <ListItem
             title="Privacy Policy"
             subtitle="Data protection and privacy guidelines"
-            onPress={() => router.push('/settings/privacy' as never)}
+            onPress={() => router.push(hrefs.privacy())}
           />
           <ListItem
             title="About vIbeT"
             subtitle="Version 1.0.0, architecture and team"
-            onPress={() => router.push('/settings/about' as never)}
+            onPress={() => router.push(hrefs.about())}
             style={{ borderBottomWidth: 0 }}
           />
         </Card>

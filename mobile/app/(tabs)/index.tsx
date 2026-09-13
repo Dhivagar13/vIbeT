@@ -8,6 +8,7 @@ import {
   Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { hrefs } from '../../lib/routing';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../stores/authStore';
 import { Screen, Card } from '../../components/ui';
@@ -104,7 +105,7 @@ export default function HomeScreen() {
           </View>
 
           <TouchableOpacity
-            onPress={() => router.push('/(tabs)/profile' as never)}
+            onPress={() => router.push(hrefs.profileTab())}
             activeOpacity={0.8}
             style={styles.avatarWrap}
           >
