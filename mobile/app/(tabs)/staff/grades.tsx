@@ -1,15 +1,14 @@
 import { View, FlatList, Text, TouchableOpacity, Alert, ScrollView } from 'react-native';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { Screen } from '../../../components/ui';
 import { EmptyState } from '../../../components/EmptyState';
 import { SkeletonLoader } from '../../../components/SkeletonLoader';
 import { Badge } from '../../../components/Badge';
-import { useAppTheme } from '../../_layout';
-import { typography, spacing, radius } from '../../../components/theme';
+import { useAppTheme } from '../../../components/theme';
+import { typography, spacing, radius, withAlpha } from '../../../components/theme';
 import { useIATMarks } from '../../../hooks/grades';
+import { useSubjects } from '../../../hooks/subjects';
 import { gradesApi } from '../../../lib/api';
-import { supabase } from '../../../lib/supabase';
-import type { Subject } from '../../../lib/types';
 
 // ---- Constants ----
 const IAT_OPTIONS = [
@@ -25,7 +24,7 @@ export default function GradePublishScreen() {
   const { colors } = useAppTheme();
 
   // Data state
-  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const { subjects, loading: loadingSubjects } = useSubjects();
 
   // Selection state
   const [selectedSubject, setSelectedSubject] = useState<string | null>(null);
@@ -33,32 +32,10 @@ export default function GradePublishScreen() {
   const [selectedSemester, setSelectedSemester] = useState<number | null>(null);
 
   // Loading state
-  const [loadingSubjects, setLoadingSubjects] = useState(true);
   const [publishing, setPublishing] = useState(false);
 
   // Existing marks for selected subject/IAT
   const { marks, loading: loadingMarks } = useIATMarks(selectedSubject, selectedIAT);
-
-  // ---- Load subjects on mount ----
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        setLoadingSubjects(true);
-        const { data, error } = await supabase
-          .from('subjects')
-          .select('*')
-          .order('name');
-        if (error) throw error;
-        if (!cancelled) setSubjects((data as Subject[]) || []);
-      } catch (e: any) {
-        console.error('Failed to load subjects:', e);
-      } finally {
-        if (!cancelled) setLoadingSubjects(false);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
 
   // ---- Publish handler ----
   const handlePublish = useCallback(() => {
@@ -86,8 +63,8 @@ export default function GradePublishScreen() {
                 'Success',
                 `Grades published for "${subjectName}". Students can now view their grades.`,
               );
-            } catch (e: any) {
-              Alert.alert('Publish Failed', e.message || 'Failed to publish grades. Please try again.');
+            } catch (e) {
+              Alert.alert('Publish Failed', e instanceof Error ? e.message : 'Failed to publish grades. Please try again.');
             } finally {
               setPublishing(false);
             }
@@ -341,7 +318,7 @@ export default function GradePublishScreen() {
                         paddingVertical: spacing.sm,
                         borderBottomWidth: 1,
                         borderBottomColor: colors.borderLight,
-                        backgroundColor: index % 2 === 0 ? 'transparent' : colors.borderLight + '30',
+                        backgroundColor: index % 2 === 0 ? 'transparent' : withAlpha(colors.borderLight, 0.3),
                       }}
                     >
                       <View style={{ flex: 1 }}>

@@ -4,12 +4,12 @@ import { Screen } from '../../../components/ui';
 import { EmptyState } from '../../../components/EmptyState';
 import { SkeletonLoader } from '../../../components/SkeletonLoader';
 import { Badge } from '../../../components/Badge';
-import { useAppTheme } from '../../_layout';
-import { typography, spacing, radius } from '../../../components/theme';
+import { useAppTheme } from '../../../components/theme';
+import { typography, spacing, radius, withAlpha } from '../../../components/theme';
 import { useIATMarks } from '../../../hooks/grades';
-import { gradesApi } from '../../../lib/api';
-import { supabase } from '../../../lib/supabase';
-import type { Profile, Subject } from '../../../lib/types';
+import { useSubjects } from '../../../hooks/subjects';
+import { gradesApi, profilesApi } from '../../../lib/api';
+import type { Profile } from '../../../lib/types';
 
 // ---- Types ----
 interface StudentMark {
@@ -34,7 +34,7 @@ export default function MarksEntryScreen() {
   const { colors } = useAppTheme();
 
   // Data state
-  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const { subjects, loading: loadingSubjects } = useSubjects();
   const [students, setStudents] = useState<Profile[]>([]);
   const [studentMarks, setStudentMarks] = useState<StudentMark[]>([]);
 
@@ -44,7 +44,6 @@ export default function MarksEntryScreen() {
   const [maxMarks, setMaxMarks] = useState(String(DEFAULT_MAX_MARKS));
 
   // Loading state
-  const [loadingSubjects, setLoadingSubjects] = useState(true);
   const [loadingStudents, setLoadingStudents] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -54,41 +53,18 @@ export default function MarksEntryScreen() {
     selectedIAT,
   );
 
-  // ---- Load subjects on mount ----
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        setLoadingSubjects(true);
-        const { data, error } = await supabase
-          .from('subjects')
-          .select('*')
-          .order('name');
-        if (error) throw error;
-        if (!cancelled) setSubjects((data as Subject[]) || []);
-      } catch (e: any) {
-        console.error('Failed to load subjects:', e);
-      } finally {
-        if (!cancelled) setLoadingSubjects(false);
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
-
   // ---- Load students on mount ----
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
         setLoadingStudents(true);
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('role', 'student')
-          .order('full_name');
-        if (error) throw error;
-        if (!cancelled) setStudents((data as Profile[]) || []);
-      } catch (e: any) {
+        const all = await profilesApi.list();
+        const students = all
+          .filter((p) => p.role === 'student')
+          .sort((a, b) => (a.full_name ?? '').localeCompare(b.full_name ?? ''));
+        if (!cancelled) setStudents(students);
+      } catch (e) {
         console.error('Failed to load students:', e);
       } finally {
         if (!cancelled) setLoadingStudents(false);
@@ -229,8 +205,8 @@ export default function MarksEntryScreen() {
                 marksToSave,
               );
               Alert.alert('Success', `Marks saved for ${marksToSave.length} student(s).`);
-            } catch (e: any) {
-              Alert.alert('Error', e.message || 'Failed to save marks. Please try again.');
+            } catch (e) {
+              Alert.alert('Error', e instanceof Error ? e.message : 'Failed to save marks. Please try again.');
             } finally {
               setSaving(false);
             }
@@ -454,7 +430,7 @@ export default function MarksEntryScreen() {
                         paddingVertical: spacing.sm,
                         borderBottomWidth: 1,
                         borderBottomColor: colors.borderLight,
-                        backgroundColor: index % 2 === 0 ? 'transparent' : colors.borderLight + '30',
+                        backgroundColor: index % 2 === 0 ? 'transparent' : withAlpha(colors.borderLight, 0.3),
                       }}
                     >
                       {/* Student Info */}

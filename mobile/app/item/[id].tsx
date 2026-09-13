@@ -4,7 +4,7 @@ import { Text, View, Alert, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { itemsApi } from '../../lib/api';
 import { useAuthStore } from '../../stores/authStore';
-import { useAppTheme } from '../../app/_layout';
+import { useAppTheme } from '../../components/theme';
 import { Screen, Card, Button } from '../../components/ui';
 import { Avatar } from '../../components/Avatar';
 import { Badge } from '../../components/Badge';
@@ -176,7 +176,9 @@ export default function ItemDetailScreen() {
         <Card style={styles.actionsCard}>
           <Button
             title="Delete Item"
-            variant="ghost"
+            variant="danger"
+            size="md"
+            fullWidth
             icon="trash-outline"
             onPress={handleDelete}
           />

@@ -18,8 +18,8 @@ import { Badge } from '../../../components/Badge';
 import { EmptyState } from '../../../components/EmptyState';
 import { SectionHeader } from '../../../components/SectionHeader';
 import { CardSkeleton } from '../../../components/SkeletonLoader';
-import { useAppTheme } from '../../_layout';
-import { spacing, typography, radius } from '../../../components/theme';
+import { useAppTheme } from '../../../components/theme';
+import { spacing, typography, radius, withAlpha } from '../../../components/theme';
 import type { Quiz, QuizQuestion } from '../../../lib/types';
 
 export default function QuizzesScreen() {
@@ -171,7 +171,7 @@ function QuizzesContent() {
           <>
             {/* New Quiz Toggle */}
             <TouchableOpacity
-              style={[styles.newToggle, { backgroundColor: showNew ? colors.primaryLight + '20' : colors.surface, borderColor: colors.border }]}
+              style={[styles.newToggle, { backgroundColor: showNew ? withAlpha(colors.primaryLight, 0.2) : colors.surface, borderColor: colors.border }]}
               onPress={() => setShowNew(!showNew)}
               activeOpacity={0.7}
             >
@@ -488,7 +488,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: spacing.lg,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#E5E7EB',
   },
   attemptCard: {
     marginBottom: 0,

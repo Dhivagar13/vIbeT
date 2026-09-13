@@ -8,6 +8,7 @@ import {
   StyleSheet,
   ScrollView,
 } from 'react-native';
+import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAdminUsers, useUpdateUserRole, useDepartments } from '../../../hooks/admin';
 import { adminExtendedApi } from '../../../lib/api';
@@ -20,7 +21,7 @@ import { EmptyState } from '../../../components/EmptyState';
 import { SectionHeader } from '../../../components/SectionHeader';
 import { SearchBar } from '../../../components/SearchBar';
 import { CardSkeleton } from '../../../components/SkeletonLoader';
-import { useAppTheme } from '../../_layout';
+import { useAppTheme } from '../../../components/theme';
 import { spacing, typography } from '../../../components/theme';
 
 export default function UsersScreen() {
@@ -33,6 +34,7 @@ export default function UsersScreen() {
 
 function UsersContent() {
   const { colors } = useAppTheme();
+  const router = useRouter();
   const { users, loading, error, refetch } = useAdminUsers();
   const { updateRole, loading: roleLoading } = useUpdateUserRole();
   const { departments } = useDepartments();
@@ -202,7 +204,7 @@ function UsersContent() {
             : colors.info;
 
           return (
-            <Card style={styles.userCard}>
+            <Card style={styles.userCard} onPress={() => router.push(`/admin/users/${item.id}` as never)}>
               <View style={styles.userRow}>
                 <Avatar name={item.full_name || item.username} size={40} />
                 <View style={styles.userInfo}>
@@ -213,6 +215,7 @@ function UsersContent() {
                     {item.email}
                   </Text>
                 </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.textTertiary} />
               </View>
               <View style={styles.userActions}>
                 <Badge label={item.role} color={roleBadgeColor} />

@@ -17,8 +17,8 @@ import { Avatar } from '../../../components/Avatar';
 import { EmptyState } from '../../../components/EmptyState';
 import { SegmentedControl } from '../../../components/SegmentedControl';
 import { CardSkeleton } from '../../../components/SkeletonLoader';
-import { useAppTheme } from '../../_layout';
-import { spacing, typography } from '../../../components/theme';
+import { useAppTheme } from '../../../components/theme';
+import { withAlpha, spacing, typography } from '../../../components/theme';
 import type { Doubt, Answer } from '../../../lib/types';
 
 function getDifficultyColor(difficulty: string, colors: { success: string; warning: string; error: string; textSecondary: string }): string {
@@ -290,7 +290,7 @@ function ResolvedTab() {
 
             {/* Best Answer Preview */}
             {bestAnswer && !isExpanded ? (
-              <View style={[styles.bestAnswerPreview, { backgroundColor: colors.successLight + '30', borderColor: colors.success }]}>
+              <View style={[styles.bestAnswerPreview, { backgroundColor: withAlpha(colors.successLight, 0.3), borderColor: colors.success }]}>
                 <Ionicons name="checkmark-circle" size={14} color={colors.success} />
                 <Text style={[typography.caption, { color: colors.text, marginLeft: spacing.xs, flex: 1 }]} numberOfLines={2}>
                   {bestAnswer.body}
@@ -310,7 +310,7 @@ function ResolvedTab() {
                       style={[
                         styles.answerItem,
                         {
-                          backgroundColor: a.is_best ? colors.successLight + '20' : colors.background,
+                          backgroundColor: a.is_best ? withAlpha(colors.successLight, 0.2) : colors.background,
                           borderLeftColor: a.is_best ? colors.success : colors.border,
                         },
                       ]}

@@ -16,8 +16,8 @@ import { EmptyState } from '../../../components/EmptyState';
 import { SectionHeader } from '../../../components/SectionHeader';
 import { SegmentedControl } from '../../../components/SegmentedControl';
 import { CardSkeleton } from '../../../components/SkeletonLoader';
-import { useAppTheme } from '../../_layout';
-import { spacing, typography } from '../../../components/theme';
+import { useAppTheme } from '../../../components/theme';
+import { spacing, typography, withAlpha } from '../../../components/theme';
 import type { Announcement } from '../../../lib/types';
 
 const PRIORITY_OPTIONS = ['low', 'normal', 'high', 'urgent'];
@@ -136,7 +136,7 @@ function AnnouncementsContent() {
           <>
             {/* New Announcement Toggle */}
             <TouchableOpacity
-              style={[styles.newToggle, { backgroundColor: showNew ? colors.primaryLight + '20' : colors.surface, borderColor: colors.border }]}
+              style={[styles.newToggle, { backgroundColor: showNew ? withAlpha(colors.primaryLight, 0.2) : colors.surface, borderColor: colors.border }]}
               onPress={() => setShowNew(!showNew)}
               activeOpacity={0.7}
             >

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Alert,
   Text,
   Pressable,
   KeyboardAvoidingView,
@@ -9,28 +8,69 @@ import {
   View,
   StyleSheet,
 } from 'react-native';
-import { Link } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../stores/authStore';
 import { Screen, Input, Button, Card } from '../../components/ui';
-import { useAppTheme } from '../../app/_layout';
-import { spacing, radius, typography } from '../../components/theme';
+import { useAppTheme } from '../../components/theme';
+import { spacing, radius, typography, withAlpha } from '../../components/theme';
 
 export default function LoginScreen() {
   const { colors } = useAppTheme();
+  const router = useRouter();
   const signIn = useAuthStore((s) => s.signIn);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [passwordFocused, setPasswordFocused] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string; general?: string }>({});
 
   const handleLogin = async () => {
-    if (!email.trim() || !password) {
-      Alert.alert('Error', 'Email and password required');
+    setFieldErrors({});
+    const nextErrors: { email?: string; password?: string; general?: string } = {};
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      nextErrors.email = 'Email is required';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      nextErrors.email = 'Enter a valid email address';
+    }
+    if (!password) {
+      nextErrors.password = 'Password is required';
+    } else if (password.length < 6) {
+      nextErrors.password = 'Password must be at least 6 characters';
+    }
+    if (nextErrors.email || nextErrors.password) {
+      setFieldErrors(nextErrors);
       return;
     }
     setLoading(true);
-    const { error } = await signIn(email.trim(), password);
+    const { error } = await signIn(trimmedEmail, password);
     setLoading(false);
-    if (error) Alert.alert('Login Failed', error);
+    if (error) {
+      const lower = error.toLowerCase();
+      if (lower.includes('invalid login credentials')) {
+        setFieldErrors({
+          general: 'Invalid email or password. Please try again.',
+          email: 'Check your email',
+          password: 'Check your password',
+        });
+      } else if (lower.includes('email not confirmed')) {
+        setFieldErrors({
+          general: 'Email not confirmed. Please check your inbox for a verification link.',
+          email: 'Please confirm your email first',
+        });
+      } else if (lower.includes('user already registered')) {
+        setFieldErrors({
+          general: error,
+          email: 'An account with this email already exists',
+        });
+      } else if (lower.includes('invalid')) {
+        setFieldErrors({ general: error, email: 'Check your email', password: 'Check your password' });
+      } else {
+        setFieldErrors({ general: error });
+      }
+    }
   };
 
   return (
@@ -43,7 +83,6 @@ export default function LoginScreen() {
           contentContainerStyle={{ flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Hero Header */}
           <View
             style={[
               styles.hero,
@@ -54,31 +93,89 @@ export default function LoginScreen() {
             <Text style={[styles.heroSubtitle, { color: colors.textInverse, opacity: 0.8 }]}>College Platform</Text>
           </View>
 
-          {/* Form Card */}
           <View style={styles.formContainer}>
             <Card style={styles.formCard}>
+              {fieldErrors.general && (
+                <View
+                  style={[
+                    styles.banner,
+                    {
+                      backgroundColor: withAlpha(colors.error, 0.1),
+                      borderColor: withAlpha(colors.error, 0.18),
+                    },
+                  ]}
+                >
+                  <Ionicons name="alert-circle-outline" size={18} color={colors.error} />
+                  <Text style={[typography.captionMedium, { color: colors.error, flex: 1 }]}>
+                    {fieldErrors.general}
+                  </Text>
+                </View>
+              )}
               <Input
                 label="Email"
                 value={email}
-                onChangeText={setEmail}
+                onChangeText={(v) => {
+                  setEmail(v);
+                  if (fieldErrors.email || fieldErrors.general) {
+                    setFieldErrors((prev) => ({ ...prev, email: undefined, general: undefined }));
+                  }
+                }}
                 placeholder="you@college.edu"
                 autoCapitalize="none"
                 keyboardType="email-address"
                 leftIcon="mail-outline"
+                error={fieldErrors.email}
               />
-              <Input
-                label="Password"
-                value={password}
-                onChangeText={setPassword}
-                placeholder="Password"
-                secureTextEntry
-                leftIcon="lock-closed-outline"
-              />
+              <View style={styles.passwordWrap}>
+                <Input
+                  label="Password"
+                  value={password}
+                  onChangeText={(v) => {
+                    setPassword(v);
+                    if (fieldErrors.password || fieldErrors.general) {
+                      setFieldErrors((prev) => ({ ...prev, password: undefined, general: undefined }));
+                    }
+                  }}
+                  placeholder="Password"
+                  secureTextEntry={!showPassword}
+                  leftIcon="lock-closed-outline"
+                  error={fieldErrors.password}
+                  style={{ paddingRight: 44 }}
+                  onFocus={() => setPasswordFocused(true)}
+                  onBlur={() => setPasswordFocused(false)}
+                />
+                <Pressable
+                  onPress={() => setShowPassword((v) => !v)}
+                  hitSlop={8}
+                  style={styles.eyeButton}
+                  accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  <Ionicons
+                    name={showPassword ? 'eye-off-outline' : 'eye-outline'}
+                    size={20}
+                    color={passwordFocused ? colors.text : colors.textTertiary}
+                  />
+                </Pressable>
+              </View>
+              <Pressable
+                onPress={() => router.push('/(auth)/forgot-password' as any)}
+                style={styles.forgotLink}
+                hitSlop={8}
+              >
+                <Text style={[typography.captionMedium, { color: colors.primary }]}>
+                  Forgot password?
+                </Text>
+              </Pressable>
               <Button
                 title="Sign In"
+                size="lg"
+                fullWidth
+                neumorphic
+                icon="arrow-forward-outline"
+                iconPosition="right"
                 onPress={handleLogin}
                 loading={loading}
-                style={{ marginTop: spacing.sm }}
+                style={{ marginTop: spacing.md }}
               />
             </Card>
 
@@ -125,6 +222,35 @@ const styles = StyleSheet.create({
   },
   formCard: {
     padding: spacing.xl,
+  },
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderWidth: 1,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    marginBottom: spacing.lg,
+  },
+  passwordWrap: {
+    position: 'relative',
+    justifyContent: 'center',
+  },
+  eyeButton: {
+    position: 'absolute',
+    right: 12,
+    top: 36,
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    zIndex: 1,
+  },
+  forgotLink: {
+    alignSelf: 'flex-end',
+    marginBottom: spacing.lg,
+    paddingVertical: spacing.xs,
   },
   linkContainer: {
     marginTop: spacing.xl,

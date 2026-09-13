@@ -17,7 +17,7 @@ import { Avatar } from '../../../components/Avatar';
 import { Badge } from '../../../components/Badge';
 import { EmptyState } from '../../../components/EmptyState';
 import { SkeletonLoader } from '../../../components/SkeletonLoader';
-import { useAppTheme, typography, spacing, radius } from '../../../components/theme';
+import { useAppTheme, typography, spacing, radius, withAlpha } from '../../../components/theme';
 import { useDiscussionThread, useReplyToThread } from '../../../hooks/discussion';
 import { useAuthStore } from '../../../stores/authStore';
 import { discussionApi } from '../../../lib/api';
@@ -45,8 +45,8 @@ export default function ThreadDetailScreen() {
     try {
       await discussionApi.pinThread(id, !thread?.is_pinned);
       refresh();
-    } catch (e: any) {
-      Alert.alert('Error', e.message || 'Failed to toggle pin');
+    } catch (e) {
+      Alert.alert('Error', e instanceof Error ? e.message : 'Failed to toggle pin');
     } finally {
       setTogglingPin(false);
     }
@@ -58,8 +58,8 @@ export default function ThreadDetailScreen() {
     try {
       await discussionApi.lockThread(id, !thread?.is_locked);
       refresh();
-    } catch (e: any) {
-      Alert.alert('Error', e.message || 'Failed to toggle lock');
+    } catch (e) {
+      Alert.alert('Error', e instanceof Error ? e.message : 'Failed to toggle lock');
     } finally {
       setTogglingLock(false);
     }
@@ -73,8 +73,8 @@ export default function ThreadDetailScreen() {
     try {
       await sendReply(id, body);
       refresh();
-    } catch (e: any) {
-      Alert.alert('Error', e.message || 'Failed to send reply');
+    } catch (e) {
+      Alert.alert('Error', e instanceof Error ? e.message : 'Failed to send reply');
       setReplyText(body);
     }
   }, [id, replyText, sending, sendReply, refresh]);
@@ -209,7 +209,7 @@ export default function ThreadDetailScreen() {
                 borderRadius: radius.sm,
                 borderWidth: 1,
                 borderColor: thread.is_pinned ? colors.primary : colors.border,
-                backgroundColor: thread.is_pinned ? colors.primary + '15' : 'transparent',
+                backgroundColor: thread.is_pinned ? withAlpha(colors.primary, 0.15) : 'transparent',
                 opacity: togglingPin ? 0.5 : 1,
               }}
               onPress={handleTogglePin}
@@ -241,7 +241,7 @@ export default function ThreadDetailScreen() {
                 borderRadius: radius.sm,
                 borderWidth: 1,
                 borderColor: thread.is_locked ? colors.warning : colors.border,
-                backgroundColor: thread.is_locked ? colors.warning + '15' : 'transparent',
+                backgroundColor: thread.is_locked ? withAlpha(colors.warning, 0.15) : 'transparent',
                 opacity: togglingLock ? 0.5 : 1,
               }}
               onPress={handleToggleLock}

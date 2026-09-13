@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { FlatList, Text, View, Alert, ScrollView, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useDepartments, useSubjects } from '../../../hooks/admin';
+import { useDepartments } from '../../../hooks/admin';
+import { useSubjects } from '../../../hooks/subjects';
 import { adminExtendedApi } from '../../../lib/api';
 import { RequireRole } from '../../../components/RequireRole';
 import { Screen, Card, Button, Input } from '../../../components/ui';
@@ -10,7 +11,7 @@ import { Chip } from '../../../components/Chip';
 import { EmptyState } from '../../../components/EmptyState';
 import { SectionHeader } from '../../../components/SectionHeader';
 import { CardSkeleton } from '../../../components/SkeletonLoader';
-import { useAppTheme } from '../../_layout';
+import { useAppTheme } from '../../../components/theme';
 import { spacing, typography } from '../../../components/theme';
 
 export default function DepartmentsScreen() {

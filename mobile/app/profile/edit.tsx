@@ -4,7 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../stores/authStore';
 import { profilesApi, uploadApi } from '../../lib/api';
-import { useAppTheme } from '../../app/_layout';
+import { useAppTheme } from '../../components/theme';
 import { Screen, Input, Button, Card } from '../../components/ui';
 import { Avatar } from '../../components/Avatar';
 import { Chip } from '../../components/Chip';
@@ -15,7 +15,8 @@ const DEPARTMENTS = ['CSE', 'ECE', 'EEE', 'MECH', 'CIVIL', 'IT'];
 
 export default function EditProfileScreen() {
   const { colors } = useAppTheme();
-  const { profile, refreshProfile } = useAuthStore();
+  const profile = useAuthStore((s) => s.profile);
+  const refreshProfile = useAuthStore((s) => s.refreshProfile);
 
   const [fullName, setFullName] = useState(profile?.full_name || '');
   const [username, setUsername] = useState(profile?.username || '');

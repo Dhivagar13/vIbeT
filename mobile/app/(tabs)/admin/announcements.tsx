@@ -11,7 +11,7 @@ import { Chip } from '../../../components/Chip';
 import { EmptyState } from '../../../components/EmptyState';
 import { SegmentedControl } from '../../../components/SegmentedControl';
 import { CardSkeleton } from '../../../components/SkeletonLoader';
-import { useAppTheme } from '../../_layout';
+import { useAppTheme } from '../../../components/theme';
 import { spacing, typography } from '../../../components/theme';
 
 type Priority = 'low' | 'normal' | 'high' | 'urgent';

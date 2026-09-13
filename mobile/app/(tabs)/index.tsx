@@ -1,54 +1,37 @@
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import {
-  FlatList,
+  ScrollView,
   Text,
-  RefreshControl,
   View,
   StyleSheet,
+  TouchableOpacity,
+  Platform,
 } from 'react-native';
 import { useRouter } from 'expo-router';
-import { itemsApi } from '../../lib/api';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../stores/authStore';
 import { Screen, Card } from '../../components/ui';
-import { Badge } from '../../components/Badge';
 import { Avatar } from '../../components/Avatar';
-import { SearchBar } from '../../components/SearchBar';
-import { EmptyState } from '../../components/EmptyState';
-import { CardSkeleton } from '../../components/SkeletonLoader';
-import { Chip } from '../../components/Chip';
-import { useAppTheme } from '../../app/_layout';
-import { spacing, radius, typography } from '../../components/theme';
-import type { DimensionValue } from 'react-native';
+import { ProgressBar } from '../../components/ProgressBar';
+import { useAppTheme } from '../../components/theme';
+import { spacing, radius, typography, withAlpha, ROLE_COLOR } from '../../components/theme';
+import { CampusAttendanceSection } from '../../components/features/campus/CampusAttendanceSection';
+import { CampusMentoringSection } from '../../components/features/campus/CampusMentoringSection';
+import { CampusPlacementSection } from '../../components/features/campus/CampusPlacementSection';
 
-interface ItemRow {
-  id: string;
-  title: string;
-  type: string;
-  created_at: string;
-  profiles?: {
-    full_name: string | null;
-    username: string | null;
-    avatar_url: string | null;
-  } | null;
+type CampusTab = 'attendance' | 'mentoring' | 'placement';
+
+interface CampusTabDef {
+  key: CampusTab;
+  label: string;
+  icon: keyof typeof Ionicons.glyphMap;
 }
 
-function getTypeBadgeColor(type: string, c: { primary: string; warning: string; success: string; textSecondary: string }): string {
-  switch (type) {
-    case 'note': return c.primary;
-    case 'question_paper': return c.warning;
-    case 'announcement': return c.success;
-    default: return c.textSecondary;
-  }
-}
-
-const CATEGORIES = ['All', 'Notes', 'Papers', 'Announcements'] as const;
-
-const CATEGORY_MAP: Record<string, string> = {
-  All: 'all',
-  Notes: 'note',
-  Papers: 'question_paper',
-  Announcements: 'announcement',
-};
+const CAMPUS_TABS: CampusTabDef[] = [
+  { key: 'attendance', label: 'Attendance', icon: 'finger-print-outline' },
+  { key: 'mentoring', label: 'Mentoring', icon: 'people-outline' },
+  { key: 'placement', label: 'Placement', icon: 'briefcase-outline' },
+];
 
 function getGreeting(): string {
   const hour = new Date().getHours();
@@ -59,266 +42,397 @@ function getGreeting(): string {
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
   const profile = useAuthStore((s) => s.profile);
-  const [items, setItems] = useState<ItemRow[]>([]);
-  const [refreshing, setRefreshing] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('All');
+  const role = profile?.role || 'student';
+  const [activeTab, setActiveTab] = useState<CampusTab>('attendance');
 
-  const fetchItems = useCallback(async () => {
-    try {
-      const data = await itemsApi.list();
-      setItems(data);
-    } catch {
-      // silent
-    } finally {
-      setLoading(false);
-    }
+  const displayName = profile?.full_name?.split(' ')[0] || profile?.username || 'Scholar';
+  const roleKey = (role || 'student') as keyof typeof ROLE_COLOR;
+  const roleColorKey = ROLE_COLOR[roleKey] || 'primary';
+  const roleBadgeColor: string = (colors[roleColorKey] as string) || colors.primary;
+
+  const formattedDate = useMemo(() => {
+    return new Date().toLocaleDateString(undefined, {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+    });
   }, []);
 
-  useEffect(() => {
-    fetchItems();
-  }, [fetchItems]);
-
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await fetchItems();
-    setRefreshing(false);
+  const renderSection = () => {
+    switch (activeTab) {
+      case 'attendance':
+        return <CampusAttendanceSection />;
+      case 'mentoring':
+        return <CampusMentoringSection />;
+      case 'placement':
+        return <CampusPlacementSection />;
+      default:
+        return null;
+    }
   };
-
-  const filteredItems = useMemo(() => {
-    let result = items;
-
-    const categoryType = CATEGORY_MAP[selectedCategory];
-    if (categoryType !== 'all') {
-      result = result.filter((item) => item.type === categoryType);
-    }
-
-    if (search.trim()) {
-      const query = search.toLowerCase();
-      result = result.filter(
-        (item) =>
-          item.title.toLowerCase().includes(query) ||
-          (item.profiles?.full_name?.toLowerCase().includes(query) ?? false) ||
-          (item.profiles?.username?.toLowerCase().includes(query) ?? false),
-      );
-    }
-
-    return result;
-  }, [items, selectedCategory, search]);
-
-  const displayName = profile?.full_name?.split(' ')[0] || profile?.username || '';
-
-  if (loading) {
-    return (
-      <Screen>
-        <View style={styles.greetingRow}>
-          <View style={{ flex: 1 }}>
-            <SkeletonLine width={180} height={24} />
-            <SkeletonLine width={120} height={14} style={{ marginTop: spacing.xs }} />
-          </View>
-          <SkeletonCircle size={44} />
-        </View>
-        <SkeletonLine height={44} style={{ marginBottom: spacing.lg }} />
-        <View style={styles.chipRow}>
-          {CATEGORIES.map((cat) => (
-            <SkeletonLine key={cat} width={72} height={32} borderRadius={radius.full} />
-          ))}
-        </View>
-        {[1, 2, 3].map((i) => (
-          <Card key={i} style={{ marginBottom: spacing.md }}>
-            <CardSkeleton />
-          </Card>
-        ))}
-      </Screen>
-    );
-  }
 
   return (
     <Screen>
-      <FlatList
-        data={filteredItems}
-        keyExtractor={(item) => item.id}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }
-        ListHeaderComponent={
-          <>
-            {/* Greeting Header */}
-            <View style={styles.greetingRow}>
-              <View style={{ flex: 1 }}>
-                <Text
-                  style={[
-                    typography.heading,
-                    { color: colors.text },
-                  ]}
-                >
-                  {getGreeting()}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+      >
+        {/* Top Greeting Header */}
+        <View style={styles.header}>
+          <View style={{ flex: 1 }}>
+            <View style={styles.dateRow}>
+              <Text style={[typography.captionMedium, { color: colors.textTertiary }]}>
+                {formattedDate.toUpperCase()}
+              </Text>
+              <View
+                style={[
+                  styles.roleBadge,
+                  { backgroundColor: withAlpha(roleBadgeColor, isDark ? 0.25 : 0.12) },
+                ]}
+              >
+                <Text style={[typography.small, { color: roleBadgeColor, textTransform: 'capitalize' }]}>
+                  {role || 'Student'}
                 </Text>
-                {displayName ? (
-                  <Text
-                    style={[
-                      typography.body,
-                      { color: colors.textSecondary, marginTop: spacing.xs },
-                    ]}
-                  >
-                    {displayName}
-                  </Text>
-                ) : null}
               </View>
-              <Avatar
-                uri={profile?.avatar_url}
-                name={profile?.full_name || profile?.username}
-                size={44}
-              />
+            </View>
+            <Text style={[typography.heading, { color: colors.text, marginTop: 2 }]}>
+              {getGreeting()},{' '}
+              <Text style={{ color: colors.primary }}>{displayName}</Text>
+            </Text>
+          </View>
+
+          <TouchableOpacity
+            onPress={() => router.push('/(tabs)/profile' as never)}
+            activeOpacity={0.8}
+            style={styles.avatarWrap}
+          >
+            <Avatar
+              uri={profile?.avatar_url}
+              name={profile?.full_name || profile?.username}
+              size={46}
+            />
+            <View
+              style={[
+                styles.onlineDot,
+                { backgroundColor: colors.success, borderColor: colors.surface },
+              ]}
+            />
+          </TouchableOpacity>
+        </View>
+
+        {/* Academic & Attendance Snapshot Hero Card */}
+        <Card
+          glass
+          style={[
+            styles.heroCard,
+            {
+              borderColor: isDark ? withAlpha(colors.primary, 0.3) : withAlpha(colors.primary, 0.2),
+            },
+          ]}
+        >
+          <View style={styles.heroTopRow}>
+            <View style={styles.heroTitleGroup}>
+              <Ionicons name="sparkles" size={18} color={colors.primary} />
+              <Text style={[typography.subtitle, { color: colors.text, marginLeft: spacing.xs }]}>
+                Academic Snapshot
+              </Text>
+            </View>
+            <TouchableOpacity
+              onPress={() => router.push('/academic/analytics')}
+              style={styles.analyticsLink}
+            >
+              <Text style={[typography.captionMedium, { color: colors.primary }]}>
+                Analytics
+              </Text>
+              <Ionicons name="arrow-forward" size={12} color={colors.primary} />
+            </TouchableOpacity>
+          </View>
+
+          {/* Attendance Bar */}
+          <View style={styles.attendanceSection}>
+            <View style={styles.attendanceHeader}>
+              <Text style={[typography.captionMedium, { color: colors.textSecondary }]}>
+                Attendance Progress
+              </Text>
+              <View style={[styles.statusPill, { backgroundColor: withAlpha(colors.success, 0.15) }]}>
+                <Ionicons name="checkmark-circle" size={12} color={colors.success} style={{ marginRight: 3 }} />
+                <Text style={[typography.small, { color: colors.success }]}>
+                  88% (Good)
+                </Text>
+              </View>
             </View>
 
-            {/* Search */}
-            <SearchBar
-              value={search}
-              onChangeText={setSearch}
-              placeholder="Search notes, papers..."
-              style={{ marginBottom: spacing.lg }}
+            <ProgressBar
+              value={88}
+              height={8}
+              color={colors.success}
+              gradientColors={[colors.primary, colors.accent]}
+              trackColor={isDark ? colors.borderLight : '#E5E7EB'}
+              style={{ marginTop: spacing.xs }}
             />
+          </View>
 
-            {/* Category Chips */}
-            <FlatList
-              data={CATEGORIES}
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              keyExtractor={(cat) => cat}
-              contentContainerStyle={styles.chipRow}
-              renderItem={({ item: cat }) => (
-                <Chip
-                  label={cat}
-                  selected={selectedCategory === cat}
-                  onPress={() => setSelectedCategory(cat)}
-                />
-              )}
-              style={{ marginBottom: spacing.lg }}
-            />
-          </>
-        }
-        renderItem={({ item }) => {
-          const authorName =
-            item.profiles?.full_name ||
-            item.profiles?.username ||
-            'Unknown';
-          const badgeColor = getTypeBadgeColor(item.type, colors);
-          return (
-            <Card
-              style={{ marginBottom: spacing.md, borderLeftColor: badgeColor, borderLeftWidth: 2 }}
-              onPress={() => router.push(`/item/${item.id}`)}
+          {/* 3 Quick Stat Columns */}
+          <View style={[styles.statsRow, { borderTopColor: colors.borderLight }]}>
+            <TouchableOpacity
+              onPress={() => router.push('/academic/timetable')}
+              style={styles.statCol}
             >
-              <View style={styles.cardHeader}>
+              <Text style={[typography.heading, { color: colors.text, fontSize: 18, lineHeight: 24 }]}>
+                4
+              </Text>
+              <Text style={[typography.caption, { color: colors.textSecondary }]}>
+                Today's Classes
+              </Text>
+            </TouchableOpacity>
+
+            <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
+
+            <TouchableOpacity
+              onPress={() => router.push('/academic/assignments')}
+              style={styles.statCol}
+            >
+              <Text style={[typography.heading, { color: colors.warning, fontSize: 18, lineHeight: 24 }]}>
+                2
+              </Text>
+              <Text style={[typography.caption, { color: colors.textSecondary }]}>
+                Due Tasks
+              </Text>
+            </TouchableOpacity>
+
+            <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
+
+            <TouchableOpacity
+              onPress={() => router.push('/academic/analytics')}
+              style={styles.statCol}
+            >
+              <Text style={[typography.heading, { color: colors.primary, fontSize: 18, lineHeight: 24 }]}>
+                8.4
+              </Text>
+              <Text style={[typography.caption, { color: colors.textSecondary }]}>
+                Current GPA
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </Card>
+
+        {/* Campus Hub Section Header */}
+        <View style={styles.sectionHeaderWrap}>
+          <View>
+            <Text style={[typography.heading, { color: colors.text }]}>
+              Campus
+            </Text>
+            <Text style={[typography.caption, { color: colors.textSecondary, marginTop: 2 }]}>
+              Attendance, Mentoring & Placement
+            </Text>
+          </View>
+        </View>
+
+        {/* Campus Tab Pill Selector */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.tabPillRow}
+        >
+          {CAMPUS_TABS.map((tab) => {
+            const isActive = activeTab === tab.key;
+            return (
+              <TouchableOpacity
+                key={tab.key}
+                onPress={() => setActiveTab(tab.key)}
+                activeOpacity={0.75}
+                style={[
+                  styles.tabPill,
+                  {
+                    backgroundColor: isActive
+                      ? colors.primary
+                      : isDark
+                      ? 'rgba(20, 16, 38, 0.68)'
+                      : 'rgba(255, 255, 255, 0.82)',
+                    borderColor: isActive
+                      ? 'rgba(255, 255, 255, 0.22)'
+                      : isDark
+                      ? colors.glassBorderDark
+                      : 'rgba(124, 58, 237, 0.12)',
+                    borderTopColor: isActive
+                      ? 'rgba(255, 255, 255, 0.65)'
+                      : isDark
+                      ? 'rgba(255, 255, 255, 0.18)'
+                      : 'rgba(255, 255, 255, 0.95)',
+                    borderBottomColor: isActive
+                      ? 'rgba(0, 0, 0, 0.22)'
+                      : isDark
+                      ? 'rgba(0, 0, 0, 0.25)'
+                      : 'rgba(124, 58, 237, 0.08)',
+                  },
+                  isActive
+                    ? Platform.select({
+                        ios: {
+                          shadowColor: colors.primary,
+                          shadowOffset: { width: 0, height: 3 },
+                          shadowOpacity: 0.4,
+                          shadowRadius: 8,
+                        },
+                        android: { elevation: 3 },
+                      })
+                    : Platform.select({
+                        ios: {
+                          shadowColor: colors.primary,
+                          shadowOffset: { width: 0, height: 2 },
+                          shadowOpacity: isDark ? 0.2 : 0.05,
+                          shadowRadius: 4,
+                        },
+                        android: { elevation: 1 },
+                      }),
+                ]}
+              >
+                {isActive && <View pointerEvents="none" style={styles.pillSheen} />}
+                <Ionicons
+                  name={tab.icon}
+                  size={16}
+                  color={isActive ? colors.textInverse : colors.textSecondary}
+                />
                 <Text
-                  style={[typography.bodyMedium, { color: colors.text, flex: 1, marginRight: spacing.sm }]}
-                  numberOfLines={1}
+                  style={[
+                    typography.captionMedium,
+                    {
+                      color: isActive ? colors.textInverse : colors.text,
+                      fontWeight: isActive ? '600' : '500',
+                    },
+                  ]}
                 >
-                  {item.title}
+                  {tab.label}
                 </Text>
-                <Badge label={item.type} color={badgeColor} />
-              </View>
-              <View style={styles.cardMeta}>
-                <View style={styles.authorRow}>
-                  <Avatar
-                    uri={item.profiles?.avatar_url}
-                    name={authorName}
-                    size={18}
-                  />
-                  <Text
-                    style={[
-                      typography.caption,
-                      { color: colors.textSecondary, marginLeft: spacing.xs },
-                    ]}
-                  >
-                    {authorName}
-                  </Text>
-                </View>
-                <Text style={[typography.caption, { color: colors.textTertiary }]}>
-                  {new Date(item.created_at).toLocaleDateString()}
-                </Text>
-              </View>
-            </Card>
-          );
-        }}
-        ListEmptyComponent={
-          <EmptyState
-            icon="document-text-outline"
-            title="No items yet"
-            message="Create your first note to get started"
-            actionLabel="Create"
-            onAction={() => router.push('/create')}
-          />
-        }
-      />
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        {/* Render Active Campus Section */}
+        <View style={styles.campusContent}>
+          {renderSection()}
+        </View>
+      </ScrollView>
     </Screen>
   );
 }
 
-// ---- Inline skeleton primitives ----
-import { SkeletonLoader } from '../../components/SkeletonLoader';
-
-function SkeletonLine({
-  width,
-  height,
-  borderRadius,
-  style,
-}: {
-  width?: DimensionValue;
-  height?: number;
-  borderRadius?: number;
-  style?: object;
-}) {
-  return (
-    <SkeletonLoader
-      width={width}
-      height={height}
-      borderRadius={borderRadius}
-      style={style}
-    />
-  );
-}
-
-function SkeletonCircle({ size, style }: { size: number; style?: object }) {
-  return (
-    <SkeletonLoader
-      width={size}
-      height={size}
-      borderRadius={size / 2}
-      style={style}
-    />
-  );
-}
-
 const styles = StyleSheet.create({
-  greetingRow: {
+  scrollContent: {
+    paddingBottom: 120,
+  },
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: spacing.xl,
+    justifyContent: 'space-between',
+    marginBottom: spacing.lg,
+    paddingTop: spacing.xs,
   },
-  chipRow: {
+  dateRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  roleBadge: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 1,
+    borderRadius: radius.full,
+  },
+  avatarWrap: {
+    position: 'relative',
+  },
+  onlineDot: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+    borderWidth: 2,
+  },
+  heroCard: {
+    marginBottom: spacing.lg,
+    padding: spacing.lg,
+    borderRadius: radius.xl,
+  },
+  heroTopRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.md,
+  },
+  heroTitleGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  analyticsLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  attendanceSection: {
+    marginBottom: spacing.lg,
+  },
+  attendanceHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.xs,
+  },
+  statusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: radius.full,
+  },
+  statsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    borderTopWidth: 1,
+    paddingTop: spacing.md,
+  },
+  statCol: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  statDivider: {
+    width: 1,
+    height: 24,
+  },
+  sectionHeaderWrap: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.md,
+  },
+  tabPillRow: {
     gap: spacing.sm,
     marginBottom: spacing.lg,
   },
-  card: {
-    marginBottom: spacing.md,
-  },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  cardMeta: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: spacing.sm,
-  },
-  authorRow: {
+  tabPill: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: radius.full,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  pillSheen: {
+    position: 'absolute',
+    top: 1,
+    left: 6,
+    right: 6,
+    height: '42%',
+    borderRadius: radius.full,
+    backgroundColor: 'rgba(255, 255, 255, 0.22)',
+  },
+  campusContent: {
+    flex: 1,
   },
 });

@@ -9,7 +9,7 @@ import { Badge } from '../../../components/Badge';
 import { EmptyState } from '../../../components/EmptyState';
 import { SegmentedControl } from '../../../components/SegmentedControl';
 import { CardSkeleton } from '../../../components/SkeletonLoader';
-import { useAppTheme } from '../../_layout';
+import { useAppTheme } from '../../../components/theme';
 import { spacing, typography } from '../../../components/theme';
 
 type Tab = 'Notes' | 'Papers' | 'Announcements' | 'Quizzes';

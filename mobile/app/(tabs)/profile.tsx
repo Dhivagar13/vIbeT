@@ -1,23 +1,26 @@
-import { ScrollView, Text, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View, Text, Switch, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../stores/authStore';
 import { useThemeStore } from '../../stores/themeStore';
-import { useAppTheme } from '../../app/_layout';
-import { Screen, Card } from '../../components/ui';
+import { useAppTheme, withAlpha, spacing, radius, typography } from '../../components/theme';
+import { Screen, Card, Button } from '../../components/ui';
 import { Avatar } from '../../components/Avatar';
 import { Badge } from '../../components/Badge';
 import { ListItem } from '../../components/ListItem';
-import { spacing, typography } from '../../components/theme';
+import { SectionHeader } from '../../components/SectionHeader';
 
 export default function ProfileTabScreen() {
   const router = useRouter();
   const { colors, isDark } = useAppTheme();
-  const { profile, signOut } = useAuthStore();
+  const profile = useAuthStore((s) => s.profile);
+  const signOut = useAuthStore((s) => s.signOut);
+  const preference = useThemeStore((s) => s.preference);
   const setPreference = useThemeStore((s) => s.setPreference);
 
   const roleLabel = profile?.role
     ? profile.role.charAt(0).toUpperCase() + profile.role.slice(1)
-    : '';
+    : 'Student';
 
   const roleBadgeColor =
     profile?.role === 'admin' ? colors.primary
@@ -28,10 +31,23 @@ export default function ProfileTabScreen() {
     setPreference(isDark ? 'light' : 'dark');
   };
 
+  const preferenceLabel =
+    preference === 'system' ? 'System' : isDark ? 'Dark' : 'Light';
+
+  const handleSignOut = () => {
+    Alert.alert('Sign Out', 'Are you sure you want to sign out of vIbeT?', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Sign Out', style: 'destructive', onPress: signOut },
+    ]);
+  };
+
   return (
     <Screen>
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Header Card */}
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Profile Card on Settings Page Itself */}
         <Card glass style={styles.headerCard}>
           <Avatar
             uri={profile?.avatar_url}
@@ -46,61 +62,143 @@ export default function ProfileTabScreen() {
           >
             {profile?.full_name || profile?.username || 'User'}
           </Text>
-          {roleLabel ? (
-            <Badge
-              label={roleLabel}
-              color={roleBadgeColor}
-              style={{ marginTop: spacing.sm }}
-            />
-          ) : null}
-          {profile?.department_id ? (
-            <Text
-              style={[
-                typography.caption,
-                { color: colors.textSecondary, marginTop: spacing.sm },
-              ]}
-            >
-              {profile.department_id}
-            </Text>
-          ) : null}
-        </Card>
 
-        {/* Bio */}
-        {profile?.bio ? (
-          <Card glass>
+          {profile?.username ? (
             <Text
               style={[
                 typography.captionMedium,
-                { color: colors.textSecondary, marginBottom: spacing.xs },
+                { color: colors.textSecondary, marginTop: 2 },
               ]}
             >
-              About
+              @{profile.username}
             </Text>
-            <Text style={[typography.body, { color: colors.text }]}>
-              {profile.bio}
-            </Text>
-          </Card>
-        ) : null}
+          ) : null}
 
-        {/* Menu */}
+          <View style={styles.badgeRow}>
+            <Badge
+              label={roleLabel}
+              color={roleBadgeColor}
+            />
+            {profile?.department_id ? (
+              <Badge
+                label={profile.department_id}
+                color={colors.primary}
+              />
+            ) : null}
+          </View>
+
+          {profile?.bio ? (
+            <View style={styles.bioBox}>
+              <Text style={[typography.caption, { color: colors.textSecondary, textAlign: 'center' }]}>
+                {profile.bio}
+              </Text>
+            </View>
+          ) : null}
+
+          <Button
+            title="Edit Profile"
+            variant="secondary"
+            size="sm"
+            icon="create-outline"
+            style={styles.editProfileBtn}
+            onPress={() => router.push('/profile/edit')}
+          />
+        </Card>
+
+        {/* Appearance Settings */}
+        <SectionHeader title="Appearance" />
         <Card glass style={styles.menuCard}>
           <ListItem
-            title="Edit Profile"
-            onPress={() => router.push('/profile/edit')}
+            title={isDark ? 'Dark Mode' : 'Light Mode'}
+            subtitle={preferenceLabel}
             rightElement={
-              <Text style={[typography.caption, { color: colors.textSecondary }]}>
-                {profile?.full_name || ''}
-              </Text>
+              <Switch
+                value={isDark}
+                onValueChange={toggleTheme}
+                trackColor={{ false: colors.border, true: colors.primary }}
+                thumbColor={colors.surface}
+              />
             }
           />
+        </Card>
+
+        {/* Explore Shortcuts */}
+        <SectionHeader title="Explore & Growth" />
+        <Card glass style={styles.menuCard}>
           <ListItem
-            title={isDark ? 'Light Mode' : 'Dark Mode'}
-            onPress={toggleTheme}
+            title="Skills Assessment"
+            subtitle="Track technical and soft skills"
+            onPress={() => router.push('/skills' as never)}
+          />
+          <ListItem
+            title="Career Paths"
+            subtitle="Resume templates and mock interview prep"
+            onPress={() => router.push('/career' as never)}
+          />
+          <ListItem
+            title="Quiz Analytics"
+            subtitle="Performance scores and accuracy"
+            onPress={() => router.push('/analytics' as never)}
+          />
+          <ListItem
+            title="Leaderboard"
+            subtitle="Rank by quiz scores and streaks"
+            onPress={() => router.push('/gamification/leaderboard' as never)}
+          />
+          <ListItem
+            title="Achievements"
+            subtitle="Badges, milestone points and trophies"
+            onPress={() => router.push('/gamification/achievements' as never)}
+          />
+          <ListItem
+            title="Onboarding Tour"
+            subtitle="Replay welcome walkthrough"
+            onPress={() => router.push('/onboarding' as never)}
+            style={{ borderBottomWidth: 0 }}
+          />
+        </Card>
+
+        {/* Notifications Settings */}
+        <SectionHeader title="Notifications" />
+        <Card glass style={styles.menuCard}>
+          <ListItem
+            title="Notification Preferences"
+            subtitle="Course, system and chat alerts"
+            onPress={() => router.push('/settings/notification-preferences' as never)}
+            style={{ borderBottomWidth: 0 }}
+          />
+        </Card>
+
+        {/* Privacy & Legal Settings */}
+        <SectionHeader title="Privacy & Legal" />
+        <Card glass style={styles.menuCard}>
+          <ListItem
+            title="Privacy Policy"
+            subtitle="Data protection and privacy guidelines"
+            onPress={() => router.push('/settings/privacy' as never)}
+          />
+          <ListItem
+            title="About vIbeT"
+            subtitle="Version 1.0.0, architecture and team"
+            onPress={() => router.push('/settings/about' as never)}
+            style={{ borderBottomWidth: 0 }}
+          />
+        </Card>
+
+        {/* Account Management */}
+        <SectionHeader title="Account" />
+        <Card glass style={styles.menuCard}>
+          <ListItem
+            title="Edit Profile Info"
+            subtitle="Update name, avatar and details"
+            onPress={() => router.push('/profile/edit')}
           />
           <ListItem
             title="Sign Out"
-            onPress={signOut}
+            subtitle="Log out from this device"
+            onPress={handleSignOut}
             style={{ borderBottomWidth: 0 }}
+            rightElement={<Ionicons name="log-out-outline" size={20} color={colors.error} />}
           />
         </Card>
       </ScrollView>
@@ -110,16 +208,33 @@ export default function ProfileTabScreen() {
 
 const styles = StyleSheet.create({
   scrollContent: {
-    gap: spacing.lg,
-    paddingBottom: spacing.xxl,
+    gap: spacing.md,
+    paddingBottom: 120,
   },
   headerCard: {
     alignItems: 'center',
-    paddingVertical: spacing.xxl,
+    paddingVertical: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.xxl,
+  },
+  badgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginTop: spacing.sm,
+  },
+  bioBox: {
+    marginTop: spacing.md,
+    paddingHorizontal: spacing.md,
+  },
+  editProfileBtn: {
+    marginTop: spacing.md,
+    minWidth: 140,
   },
   menuCard: {
     padding: 0,
     paddingHorizontal: spacing.lg,
+    borderRadius: radius.xl,
     overflow: 'hidden',
   },
 });

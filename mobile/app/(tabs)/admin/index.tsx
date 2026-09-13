@@ -4,8 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAdminStats } from '../../../hooks/admin';
 import { RequireRole } from '../../../components/RequireRole';
 import { Screen, Card, Button } from '../../../components/ui';
-import { useAppTheme } from '../../_layout';
-import { spacing, typography, radius } from '../../../components/theme';
+import { useAppTheme } from '../../../components/theme';
+import { spacing, typography, radius, withAlpha } from '../../../components/theme';
 import { SkeletonLoader } from '../../../components/SkeletonLoader';
 
 export default function AdminDashboard() {
@@ -45,7 +45,7 @@ function DashboardContent() {
 
   return (
     <Screen>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 110 }}>
         <Text style={[typography.subtitle, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
           Overview
         </Text>
@@ -86,7 +86,7 @@ function DashboardContent() {
               return (
                 <Card key={item.key} style={styles.statCard}>
                   <View style={styles.statRow}>
-                    <View style={[styles.iconCircle, { backgroundColor: color + '20' }]}>
+                    <View style={[styles.iconCircle, { backgroundColor: withAlpha(color, 0.2) }]}>
                       <Ionicons name={item.icon} size={20} color={color} />
                     </View>
                     <View style={{ flex: 1 }}>
@@ -133,9 +133,21 @@ function DashboardContent() {
             onPress={() => router.push('/(tabs)/admin/announcements')}
             style={styles.actionBtn}
           />
+          <Button
+            title="Roles"
+            variant="secondary"
+            icon="shield-checkmark"
+            onPress={() => router.push('/admin/roles' as never)}
+            style={styles.actionBtn}
+          />
+          <Button
+            title="Settings"
+            variant="secondary"
+            icon="settings"
+            onPress={() => router.push('/admin/settings' as never)}
+            style={styles.actionBtn}
+          />
         </View>
-
-        <View style={{ height: spacing.xxxl }} />
       </ScrollView>
     </Screen>
   );

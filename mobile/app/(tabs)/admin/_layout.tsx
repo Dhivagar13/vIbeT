@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router';
-import { useAppTheme } from '../../_layout';
+import { useAppTheme } from '../../../components/theme';
 
 export default function AdminLayout() {
   const { colors } = useAppTheme();

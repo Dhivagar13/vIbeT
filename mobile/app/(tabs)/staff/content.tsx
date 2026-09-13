@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { staffApi } from '../../../lib/api';
-import { supabase } from '../../../lib/supabase';
+import { useSubjects } from '../../../hooks/subjects';
 import { RequireRole } from '../../../components/RequireRole';
 import { Screen, Card, Button, Input } from '../../../components/ui';
 import { Badge } from '../../../components/Badge';
@@ -18,9 +18,9 @@ import { EmptyState } from '../../../components/EmptyState';
 import { SectionHeader } from '../../../components/SectionHeader';
 import { SegmentedControl } from '../../../components/SegmentedControl';
 import { CardSkeleton } from '../../../components/SkeletonLoader';
-import { useAppTheme } from '../../_layout';
-import { spacing, typography } from '../../../components/theme';
-import type { Note, QuestionPaper, Subject } from '../../../lib/types';
+import { useAppTheme } from '../../../components/theme';
+import { spacing, typography, withAlpha } from '../../../components/theme';
+import type { Note, QuestionPaper } from '../../../lib/types';
 
 const EXAM_TYPES = ['University', 'Model', 'Internal'];
 
@@ -52,8 +52,8 @@ function ContentBody() {
 // ---- Notes Tab ----
 function NotesTab() {
   const { colors } = useAppTheme();
+  const { subjects } = useSubjects();
   const [notes, setNotes] = useState<Note[]>([]);
-  const [subjects, setSubjects] = useState<Subject[]>([]);
   const [loading, setLoading] = useState(true);
   const [showNew, setShowNew] = useState(false);
   const [title, setTitle] = useState('');
@@ -74,20 +74,9 @@ function NotesTab() {
     }
   }, []);
 
-  const fetchSubjects = useCallback(async () => {
-    try {
-      const { data, error } = await supabase.from('subjects').select('*');
-      if (error) throw error;
-      setSubjects(data || []);
-    } catch {
-      // silent
-    }
-  }, []);
-
   useEffect(() => {
     fetchNotes();
-    fetchSubjects();
-  }, [fetchNotes, fetchSubjects]);
+  }, [fetchNotes]);
 
   const handleSave = async () => {
     if (!title.trim()) {
@@ -154,7 +143,7 @@ function NotesTab() {
         <>
           {/* New Note Toggle */}
           <TouchableOpacity
-            style={[styles.newToggle, { backgroundColor: showNew ? colors.primaryLight + '20' : colors.surface, borderColor: colors.border }]}
+            style={[styles.newToggle, { backgroundColor: showNew ? withAlpha(colors.primaryLight, 0.2) : colors.surface, borderColor: colors.border }]}
             onPress={() => setShowNew(!showNew)}
             activeOpacity={0.7}
           >
@@ -271,8 +260,8 @@ function NotesTab() {
 // ---- Papers Tab ----
 function PapersTab() {
   const { colors } = useAppTheme();
+  const { subjects } = useSubjects();
   const [papers, setPapers] = useState<QuestionPaper[]>([]);
-  const [subjects, setSubjects] = useState<Subject[]>([]);
   const [loading, setLoading] = useState(true);
   const [showNew, setShowNew] = useState(false);
   const [year, setYear] = useState('');
@@ -293,20 +282,9 @@ function PapersTab() {
     }
   }, []);
 
-  const fetchSubjects = useCallback(async () => {
-    try {
-      const { data, error } = await supabase.from('subjects').select('*');
-      if (error) throw error;
-      setSubjects(data || []);
-    } catch {
-      // silent
-    }
-  }, []);
-
   useEffect(() => {
     fetchPapers();
-    fetchSubjects();
-  }, [fetchPapers, fetchSubjects]);
+  }, [fetchPapers]);
 
   const handleSave = async () => {
     const yearNum = parseInt(year, 10);
@@ -383,7 +361,7 @@ function PapersTab() {
         <>
           {/* New Paper Toggle */}
           <TouchableOpacity
-            style={[styles.newToggle, { backgroundColor: showNew ? colors.primaryLight + '20' : colors.surface, borderColor: colors.border }]}
+            style={[styles.newToggle, { backgroundColor: showNew ? withAlpha(colors.primaryLight, 0.2) : colors.surface, borderColor: colors.border }]}
             onPress={() => setShowNew(!showNew)}
             activeOpacity={0.7}
           >

@@ -14,7 +14,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { Screen, Button } from '../../../components/ui';
 import { EmptyState } from '../../../components/EmptyState';
 import { SkeletonLoader } from '../../../components/SkeletonLoader';
-import { useAppTheme, typography, spacing, radius } from '../../../components/theme';
+import { useAppTheme, typography, spacing, radius, withAlpha } from '../../../components/theme';
 import { useAIChatMessages, useAISendMessage } from '../../../hooks/aiChat';
 import { aiChatApi } from '../../../lib/api';
 import type { AIChatMessage, AIChatSession } from '../../../lib/types';
@@ -43,7 +43,7 @@ export default function AITutorChatScreen() {
       try {
         const s = await aiChatApi.getSession(id);
         if (active) setSession(s as AIChatSession | null);
-      } catch (e: any) {
+} catch (e) {
         console.error(e);
         if (active) setSessionError(true);
       } finally {
@@ -70,8 +70,8 @@ export default function AITutorChatScreen() {
       // Assistant is already in DB when send() resolves; clear optimistic user message
       setPendingMessages([]);
       await refresh();
-    } catch (e: any) {
-      Alert.alert('Error', e.message || 'Failed to send message');
+    } catch (e) {
+      Alert.alert('Error', e instanceof Error ? e.message : 'Failed to send message');
       // Keep optimistic user message; refresh on next pull-to-refresh
     }
   }, [id, input, sending, send, refresh]);
@@ -104,7 +104,7 @@ export default function AITutorChatScreen() {
             <Text
               style={{
                 ...typography.small,
-                color: isUser ? 'rgba(255,255,255,0.75)' : colors.textTertiary,
+                color: isUser ? withAlpha(colors.textInverse, 0.75) : colors.textTertiary,
                 marginTop: spacing.xs,
                 textAlign: 'right',
               }}
