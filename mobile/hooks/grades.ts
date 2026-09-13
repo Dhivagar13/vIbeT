@@ -1,28 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { gradesApi } from '../lib/api';
-import type { IATSchedule, IATMark, SemesterGrade, CGPARecord } from '../lib/types';
-
-export function useIATSchedules(params?: { department_id?: string; semester?: number; subject_id?: string }) {
-  const [schedules, setSchedules] = useState<IATSchedule[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(async () => {
-    try {
-      setLoading(true);
-      const data = await gradesApi.listIATSchedules(params);
-      setSchedules(data as IATSchedule[]);
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
-    }
-  }, [params?.department_id, params?.semester, params?.subject_id]);
-
-  useEffect(() => { load(); }, [load]);
-
-  return { schedules, loading, error, refresh: load };
-}
+import type { IATMark, SemesterGrade, CGPARecord } from '../lib/types';
 
 export function useIATMarks(subjectId: string | null, iatNumber: number | null) {
   const [marks, setMarks] = useState<IATMark[]>([]);
@@ -34,7 +12,7 @@ export function useIATMarks(subjectId: string | null, iatNumber: number | null) 
       setLoading(true);
       const data = await gradesApi.listIATMarks({ subject_id: subjectId, iat_number: iatNumber });
       setMarks(data as IATMark[]);
-    } catch (e: any) {
+    } catch (e) {
       console.error(e);
     } finally {
       setLoading(false);
@@ -55,7 +33,7 @@ export function useStudentGrades(studentId?: string, semester?: number) {
       setLoading(true);
       const data = await gradesApi.listGrades({ student_id: studentId, semester });
       setGrades(data as SemesterGrade[]);
-    } catch (e: any) {
+    } catch (e) {
       console.error(e);
     } finally {
       setLoading(false);
@@ -77,7 +55,7 @@ export function useCGPA(studentId: string | null) {
       setLoading(true);
       const data = await gradesApi.calculateCGPA(studentId);
       setCGPA(data as CGPARecord[]);
-    } catch (e: any) {
+    } catch (e) {
       console.error(e);
     } finally {
       setLoading(false);

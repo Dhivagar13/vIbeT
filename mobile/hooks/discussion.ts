@@ -12,8 +12,8 @@ export function useDiscussionThreads(params?: { subject_id?: string; department_
       setLoading(true);
       const data = await discussionApi.listThreads(params);
       setThreads(data as DiscussionThread[]);
-    } catch (e: any) {
-      setError(e.message);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load threads');
     } finally {
       setLoading(false);
     }
@@ -39,7 +39,7 @@ export function useDiscussionThread(threadId: string | null) {
       ]);
       setThread(t as DiscussionThread);
       setReplies(r as DiscussionReply[]);
-    } catch (e: any) {
+    } catch (e) {
       console.error(e);
     } finally {
       setLoading(false);

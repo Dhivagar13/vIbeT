@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { adminApi, adminExtendedApi } from '../lib/api';
-import type { AdminStats, Department, Subject } from '../lib/types';
+import { adminApi, adminExtendedApi, profilesApi } from '../lib/api';
+import type { AdminStats, Department, Profile } from '../lib/types';
 
 interface AdminUser {
   id: string;
@@ -59,7 +59,6 @@ export function useUpdateUserRole() {
   return { updateRole, loading, error };
 }
 
-// ---- Admin Stats ----
 export function useAdminStats() {
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
@@ -83,7 +82,6 @@ export function useAdminStats() {
   return { stats, loading, error, refetch: fetchStats };
 }
 
-// ---- Departments ----
 export function useDepartments() {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
@@ -107,26 +105,48 @@ export function useDepartments() {
   return { departments, loading, error, refetch: fetchDepartments };
 }
 
-// ---- Subjects ----
-export function useSubjects() {
-  const [subjects, setSubjects] = useState<Subject[]>([]);
+export function useAdminUser(id: string | null) {
+  const [user, setUser] = useState<AdminUser | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchSubjects = useCallback(async () => {
+  const fetchUser = useCallback(async () => {
+    if (!id) return;
     try {
       setLoading(true);
       setError(null);
-      const data = await adminExtendedApi.listSubjects();
-      setSubjects(data);
+      try {
+        const p = await profilesApi.get(id);
+        setProfile(p as Profile);
+        setUser({
+          id: p.id,
+          username: p.username,
+          full_name: p.full_name,
+          email: (p as unknown as { email?: string }).email ?? '',
+          role: p.role,
+          created_at: p.created_at,
+        });
+      } catch {
+        const all = await adminApi.listUsers() as AdminUser[];
+        const found = all.find((u) => u.id === id) ?? null;
+        if (!found) throw new Error('User not found');
+        setUser(found);
+        try {
+          const p = await profilesApi.get(id);
+          setProfile(p as Profile);
+        } catch {
+          setProfile(null);
+        }
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load subjects');
+      setError(err instanceof Error ? err.message : 'Failed to load user');
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [id]);
 
-  useEffect(() => { fetchSubjects(); }, [fetchSubjects]);
+  useEffect(() => { fetchUser(); }, [fetchUser]);
 
-  return { subjects, loading, error, refetch: fetchSubjects };
+  return { user, profile, loading, error, refetch: fetchUser };
 }

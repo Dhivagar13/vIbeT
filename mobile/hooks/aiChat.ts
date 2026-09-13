@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { aiChatApi } from '../lib/api';
-import type { AIChatSession, AIChatMessage, AIModel } from '../lib/types';
+import type { AIChatSession, AIChatMessage } from '../lib/types';
 
 export function useAIChatSessions() {
   const [sessions, setSessions] = useState<AIChatSession[]>([]);
@@ -10,7 +10,7 @@ export function useAIChatSessions() {
       setLoading(true);
       const data = await aiChatApi.listSessions();
       setSessions(data as AIChatSession[]);
-    } catch (e: any) { console.error(e); }
+    } catch (e) { console.error(e); }
     finally { setLoading(false); }
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -26,7 +26,7 @@ export function useAIChatMessages(sessionId: string | null) {
       setLoading(true);
       const data = await aiChatApi.listMessages(sessionId);
       setMessages(data as AIChatMessage[]);
-    } catch (e: any) { console.error(e); }
+    } catch (e) { console.error(e); }
     finally { setLoading(false); }
   }, [sessionId]);
   useEffect(() => { load(); }, [load]);
@@ -45,17 +45,23 @@ export function useAISendMessage() {
   return { send, loading };
 }
 
-export function useAIModels() {
-  const [models, setModels] = useState<AIModel[]>([]);
-  const [loading, setLoading] = useState(true);
-  useEffect(() => {
-    (async () => {
-      try {
-        const data = await aiChatApi.getModels();
-        setModels(data as AIModel[]);
-      } catch (e: any) { console.error(e); }
-      finally { setLoading(false); }
-    })();
+export function useCreateAIChat() {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const create = useCallback(async (params?: { subject_id?: string; title?: string; model?: string }) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const session = await aiChatApi.createSession(params);
+      return session;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to create chat');
+      throw e;
+    } finally {
+      setLoading(false);
+    }
   }, []);
-  return { models, loading };
+  return { create, loading, error };
 }
+
+

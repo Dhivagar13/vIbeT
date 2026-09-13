@@ -25,20 +25,6 @@ export interface Profile {
   employee_id?: string | null;
 }
 
-export interface Item {
-  id: string;
-  user_id: string;
-  title: string;
-  description: string | null;
-  type: string;
-  category: string | null;
-  subject_id: string | null;
-  department_id: string | null;
-  file_url: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
 export interface Department {
   id: string;
   name: string;
@@ -52,6 +38,7 @@ export interface Subject {
   name: string;
   code: string | null;
   created_at: string;
+  departments?: { name: string; code: string | null } | null;
 }
 
 export interface Note {
@@ -97,6 +84,8 @@ export interface Doubt {
   resolved: boolean;
   created_at: string;
   profiles?: { full_name: string | null; username: string | null } | null;
+  subjects?: { name: string; code: string | null } | null;
+  answers?: { count: number }[] | null;
 }
 
 export interface Answer {
@@ -118,12 +107,39 @@ export interface Quiz {
   duration_mins: number | null;
   questions: QuizQuestion[];
   created_at: string;
+  subjects?: { name: string; code: string | null } | null;
+  profiles?: { full_name: string | null; username: string | null } | null;
 }
 
 export interface QuizQuestion {
   question: string;
   options: string[];
   correct: number;
+}
+
+export interface QuizAnswerRecord {
+  question: number;
+  selected: number | null;
+  correct: number;
+  is_correct: boolean;
+}
+
+export interface QuizGradeResult {
+  scorePct: number;
+  correctCount: number;
+  total: number;
+  answers: QuizAnswerRecord[];
+}
+
+export interface Notification {
+  id: string;
+  user_id: string;
+  title: string;
+  body: string | null;
+  type: 'announcement' | 'quiz' | 'doubt' | 'grade' | 'note' | 'mentoring';
+  reference_id: string | null;
+  is_read: boolean;
+  created_at: string;
 }
 
 export interface QuizAttempt {
@@ -195,26 +211,6 @@ export interface DiscussionReply {
   profiles?: { full_name: string | null; username: string | null; avatar_url: string | null } | null;
 }
 
-export interface IATSchedule {
-  id: string;
-  department_id: string;
-  semester: number;
-  iat_number: number;
-  subject_id: string;
-  exam_date: string;
-  start_time: string;
-  end_time: string;
-  room_number?: string | null;
-  invigilator_id?: string | null;
-  created_by?: string | null;
-  is_published: boolean;
-  published_at?: string | null;
-  created_at: string;
-  subjects?: { name: string; code: string | null } | null;
-  departments?: { name: string } | null;
-  profiles?: { full_name: string | null; username: string | null } | null;
-}
-
 export interface IATMark {
   id: string;
   student_id: string;
@@ -260,19 +256,6 @@ export interface CGPARecord {
   calculated_at: string;
 }
 
-export interface NoteVersion {
-  id: string;
-  note_id: string;
-  version: number;
-  title?: string | null;
-  description?: string | null;
-  file_url?: string | null;
-  file_type?: string | null;
-  file_size?: number | null;
-  uploaded_by?: string | null;
-  created_at: string;
-}
-
 export interface AIChatSession {
   id: string;
   user_id: string;
@@ -296,17 +279,6 @@ export interface AIChatMessage {
   created_at: string;
 }
 
-export interface AIModel {
-  id: string;
-  model_id: string;
-  display_name: string;
-  description?: string | null;
-  max_tokens?: number | null;
-  cost_per_1k_tokens?: number | null;
-  is_active: boolean;
-  created_at: string;
-}
-
 export interface MentoringRequest {
   id: string;
   student_id: string;
@@ -323,31 +295,6 @@ export interface MentoringRequest {
   student?: { full_name: string | null; username: string | null } | null;
   mentor?: { full_name: string | null; username: string | null } | null;
   subjects?: { name: string; code: string | null } | null;
-}
-
-export interface MentoringSession {
-  id: string;
-  request_id: string;
-  scheduled_at: string;
-  duration_mins?: number | null;
-  status: 'scheduled' | 'in_progress' | 'completed' | 'cancelled';
-  mentor_notes?: string | null;
-  student_feedback?: string | null;
-  rating?: number | null;
-  created_at: string;
-}
-
-export interface AttendanceLocation {
-  id: string;
-  department_id: string;
-  name: string;
-  latitude: number;
-  longitude: number;
-  radius_meters: number;
-  is_active: boolean;
-  created_by?: string | null;
-  created_at: string;
-  departments?: { name: string } | null;
 }
 
 export interface AttendanceSession {
@@ -369,56 +316,6 @@ export interface AttendanceSession {
   profiles?: { full_name: string | null; username: string | null } | null;
 }
 
-export interface AttendanceRecord {
-  id: string;
-  student_id: string;
-  subject_id: string;
-  department_id: string;
-  session_id: string;
-  location_id?: string | null;
-  latitude?: number | null;
-  longitude?: number | null;
-  selfie_url: string;
-  selfie_timestamp: string;
-  distance_meters?: number | null;
-  is_within_geofence?: boolean | null;
-  verified_by?: string | null;
-  verified_at?: string | null;
-  status: 'pending' | 'verified' | 'rejected' | 'late';
-  created_at: string;
-  profiles?: { full_name: string | null; username: string | null } | null;
-  subjects?: { name: string; code: string | null } | null;
-}
-
-export interface AttendanceStats {
-  total_sessions: number;
-  present_count: number;
-  absent_count: number;
-  late_count: number;
-  percentage: number;
-}
-
-export interface Company {
-  id: string;
-  name: string;
-  description?: string | null;
-  logo_url?: string | null;
-  website?: string | null;
-  contact_email?: string | null;
-  contact_phone?: string | null;
-  hiring_process?: string | null;
-  ctc_min?: number | null;
-  ctc_max?: number | null;
-  job_roles?: string[] | null;
-  eligibility_criteria?: string | null;
-  drive_date?: string | null;
-  drive_mode?: string | null;
-  registration_deadline?: string | null;
-  is_active: boolean;
-  created_by?: string | null;
-  created_at: string;
-}
-
 export interface PlacementDrive {
   id: string;
   company_id: string;
@@ -437,32 +334,18 @@ export interface PlacementDrive {
   departments?: { name: string } | null;
 }
 
-export interface PlacementApplication {
+export interface TimetableSlot {
   id: string;
-  student_id: string;
-  drive_id: string;
-  resume_url?: string | null;
-  cover_letter?: string | null;
-  status: 'applied' | 'shortlisted' | 'interviewed' | 'selected' | 'rejected' | 'withdrawn';
-  round_status?: string | null;
-  applied_at: string;
-  updated_at: string;
-  profiles?: { full_name: string | null; username: string | null } | null;
-  placement_drives?: { drive_date: string; companies?: { name: string } | null } | null;
-}
-
-export interface PlacementResult {
-  id: string;
-  application_id: string;
-  student_id: string;
-  company_id: string;
-  role_offered?: string | null;
-  ctc_offered?: number | null;
-  joining_date?: string | null;
-  offer_letter_url?: string | null;
+  day_of_week: number;
+  start_time: string;
+  end_time: string;
+  subject_id: string | null;
+  faculty_id: string | null;
+  room: string | null;
+  slot_type: 'lecture' | 'lab' | 'tutorial' | 'break' | 'free';
   created_at: string;
-  companies?: { name: string } | null;
-  profiles?: { full_name: string | null; username: string | null } | null;
+  subjects?: { name: string; code: string | null } | null;
+  profiles?: { full_name: string | null; username: string | null; avatar_url: string | null } | null;
 }
 
 export interface LabSession {
@@ -483,15 +366,86 @@ export interface LabSession {
   profiles?: { full_name: string | null; username: string | null } | null;
 }
 
-export interface LabAttendance {
+export interface Assignment {
   id: string;
-  lab_session_id: string;
-  student_id: string;
-  is_present: boolean;
-  submission_url?: string | null;
-  graded_by?: string | null;
-  grade?: string | null;
-  submitted_at?: string | null;
+  title: string;
+  description: string | null;
+  subject_id: string | null;
+  due_date: string | null;
+  max_marks: number;
+  created_by: string;
   created_at: string;
+  attachment_url: string | null;
+  subjects?: { name: string; code: string | null } | null;
   profiles?: { full_name: string | null; username: string | null } | null;
+}
+
+export interface AssignmentSubmission {
+  id: string;
+  assignment_id: string;
+  student_id: string;
+  submitted_at: string;
+  content: string | null;
+  file_url: string | null;
+  marks: number | null;
+  feedback: string | null;
+  profiles?: { full_name: string | null; username: string | null } | null;
+}
+
+export interface SkillAssessmentQuestion {
+  question: string;
+  options: string[];
+  correct: number;
+  explanation?: string | null;
+}
+
+export interface SkillAssessment {
+  id: string;
+  skill_id: string | null;
+  title: string;
+  description: string | null;
+  questions: SkillAssessmentQuestion[];
+  duration_mins: number;
+  level: 'Beginner' | 'Intermediate' | 'Advanced';
+  created_at: string;
+  skills?: { name: string; category: string | null } | null;
+}
+
+export interface SkillResultAnswer {
+  question: number;
+  selected: number | null;
+  correct: number;
+  is_correct: boolean;
+}
+
+export interface SkillResult {
+  id: string;
+  assessment_id: string;
+  user_id: string;
+  score: number;
+  answers: SkillResultAnswer[];
+  completed_at: string;
+  created_at: string;
+  skill_assessments?: { title: string; skill_id: string | null; level: string } | null;
+  profiles?: { full_name: string | null; username: string | null } | null;
+}
+
+export interface SkillProject {
+  id: string;
+  skill_id: string | null;
+  title: string;
+  description: string | null;
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+  estimated_hours: number;
+  tags: string[];
+  created_at: string;
+  skills?: { name: string; category: string | null } | null;
+}
+
+export interface SkillLeaderboardEntry {
+  user_id: string;
+  display_name: string;
+  avatar_url: string | null;
+  avg_score: number;
+  attempts: number;
 }

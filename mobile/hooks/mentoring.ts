@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { mentoringApi } from '../lib/api';
-import type { MentoringRequest, MentoringSession } from '../lib/types';
+import type { MentoringRequest } from '../lib/types';
 
 export function useMentoringRequests(asStudent: boolean) {
   const [requests, setRequests] = useState<MentoringRequest[]>([]);
@@ -10,27 +10,11 @@ export function useMentoringRequests(asStudent: boolean) {
       setLoading(true);
       const data = await mentoringApi.listMyRequests(asStudent);
       setRequests(data as MentoringRequest[]);
-    } catch (e: any) { console.error(e); }
+    } catch (e) { console.error(e); }
     finally { setLoading(false); }
   }, [asStudent]);
   useEffect(() => { load(); }, [load]);
   return { requests, loading, refresh: load };
-}
-
-export function useMentoringSessions(requestId: string | null) {
-  const [sessions, setSessions] = useState<MentoringSession[]>([]);
-  const [loading, setLoading] = useState(true);
-  const load = useCallback(async () => {
-    if (!requestId) return;
-    try {
-      setLoading(true);
-      const data = await mentoringApi.listSessions(requestId);
-      setSessions(data as MentoringSession[]);
-    } catch (e: any) { console.error(e); }
-    finally { setLoading(false); }
-  }, [requestId]);
-  useEffect(() => { load(); }, [load]);
-  return { sessions, loading, refresh: load };
 }
 
 export function useRequestMentoring() {

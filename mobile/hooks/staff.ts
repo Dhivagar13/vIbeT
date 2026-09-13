@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { staffApi } from '../lib/api';
+import { staffApi, doubtsApi } from '../lib/api';
 import type { Doubt, Answer, QuizAttemptWithUser } from '../lib/types';
 
 // ---- Doubts ----
@@ -12,7 +12,7 @@ export function useStaffDoubts() {
     try {
       setLoading(true);
       setError(null);
-      const data = await staffApi.listDoubts();
+      const data = await doubtsApi.listDoubts();
       setDoubts(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load doubts');
