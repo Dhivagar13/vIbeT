@@ -10,8 +10,9 @@ interface AuthState {
   loading: boolean;
 
   loadSession: () => Promise<void>;
-  signUp: (email: string, password: string, meta?: Record<string, unknown>) => Promise<{ error?: string }>;
+  signUp: (email: string, password: string, meta?: Record<string, unknown>) => Promise<{ error?: string; requiresConfirmation?: boolean }>;
   signIn: (email: string, password: string) => Promise<{ error?: string }>;
+  resetPassword: (email: string) => Promise<{ error?: string }>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -39,12 +40,19 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   signUp: async (email, password, meta) => {
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: { data: meta },
     });
     if (error) return { error: error.message };
+
+    // If Supabase requires email confirmation, there's no session yet.
+    // Don't call loadSession - it would just set everything to null.
+    if (!data.session) {
+      return { requiresConfirmation: true };
+    }
+
     await get().loadSession();
     return {};
   },
@@ -56,6 +64,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     });
     if (error) return { error: error.message };
     await get().loadSession();
+    return {};
+  },
+
+  resetPassword: async (email) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    if (error) return { error: error.message };
     return {};
   },
 

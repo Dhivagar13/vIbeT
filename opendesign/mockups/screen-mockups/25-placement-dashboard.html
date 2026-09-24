@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vIbeT - Placement Dashboard</title>
+<link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font-family-base);background:linear-gradient(135deg,var(--screen-bg-gradient-light-start) 0%,var(--screen-bg-gradient-light-mid1) 50%,var(--screen-bg-gradient-light-mid2) 100%);min-height:100vh;display:flex;justify-content:center;padding:var(--space-xl);}
+[data-theme="dark"] body{background:linear-gradient(135deg,var(--screen-bg-gradient-dark-start) 0%,var(--screen-bg-gradient-dark-mid1) 50%,var(--screen-bg-gradient-dark-mid2) 75%,var(--screen-bg-gradient-dark-end) 100%);}
+.phone-frame{width:375px;min-height:812px;background:var(--color-background);border-radius:40px;box-shadow:var(--shadow-xl),0 0 0 1px var(--color-border);overflow:hidden;position:relative;display:flex;flex-direction:column;}
+.status-bar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-xl);font-size:14px;font-weight:600;color:var(--color-text);flex-shrink:0;}
+.status-icons{display:flex;gap:var(--space-xs);align-items:center;}
+.header{padding:var(--space-lg) var(--space-xl) var(--space-md);display:flex;align-items:center;justify-content:space-between;}
+.header-left h1{font-size:var(--text-heading-size);font-weight:var(--text-heading-weight);color:var(--color-text);line-height:var(--text-heading-line-height);}
+.header-left p{font-size:var(--text-caption-size);color:var(--color-text-secondary);margin-top:2px;}
+.header-action{width:40px;height:40px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.header-action svg{width:18px;height:18px;stroke:var(--color-text-secondary);fill:none;stroke-width:2;}
+.scroll{flex:1;overflow-y:auto;padding:0 var(--space-xl) 84px;}
+.hero-card{background:linear-gradient(135deg,#7C3AED 0%,#A78BFA 55%,#F472B6 100%);border-radius:28px;padding:var(--space-xl);color:#fff;position:relative;overflow:hidden;margin-bottom:var(--space-lg);}
+.hero-card::after{content:'';position:absolute;right:-40px;top:-40px;width:160px;height:160px;background:rgba(255,255,255,0.12);border-radius:50%;}
+.hero-label{font-size:11px;font-weight:700;letter-spacing:0.8px;text-transform:uppercase;opacity:0.9;display:flex;align-items:center;gap:6px;position:relative;z-index:1;}
+.hero-label span{width:8px;height:8px;border-radius:50%;background:#34D399;box-shadow:0 0 0 4px rgba(52,211,153,0.3);}
+.hero-value{font-size:32px;font-weight:700;line-height:1;margin-top:10px;position:relative;z-index:1;}
+.hero-sub{font-size:13px;opacity:0.85;margin-top:6px;position:relative;z-index:1;}
+.hero-bar{height:6px;background:rgba(255,255,255,0.25);border-radius:9999px;margin-top:14px;overflow:hidden;position:relative;z-index:1;}
+.hero-bar-fill{height:100%;width:68%;background:#fff;border-radius:9999px;}
+.hero-foot{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;font-weight:600;opacity:0.85;position:relative;z-index:1;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-md);margin-bottom:var(--space-lg);}
+.stat-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:var(--space-lg);position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;}
+.stat-card.violet::before{background:var(--color-primary);}
+.stat-card.success::before{background:var(--color-success);}
+.stat-card.info::before{background:var(--color-info);}
+.stat-card.warning::before{background:var(--color-warning);}
+.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.stat-icon{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;}
+.stat-icon.violet{background:color-mix(in oklch,var(--color-primary) 12%,transparent);color:var(--color-primary);}
+.stat-icon.success{background:color-mix(in oklch,var(--color-success) 12%,transparent);color:var(--color-success);}
+.stat-icon.info{background:color-mix(in oklch,var(--color-info) 12%,transparent);color:var(--color-info);}
+.stat-icon.warning{background:color-mix(in oklch,var(--color-warning) 12%,transparent);color:var(--color-warning);}
+.stat-icon svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;}
+.stat-num{font-size:22px;font-weight:700;color:var(--color-text);line-height:1;}
+.stat-label{font-size:11px;font-weight:600;color:var(--color-text-secondary);letter-spacing:0.4px;text-transform:uppercase;margin-top:2px;}
+.stat-trend{font-size:11px;font-weight:600;display:flex;align-items:center;gap:3px;}
+.stat-trend.up{color:var(--color-success);}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--space-md);}
+.section-title{font-size:var(--text-subtitle-size);font-weight:var(--text-subtitle-weight);color:var(--color-text);}
+.section-link{font-size:12px;font-weight:600;color:var(--color-primary);cursor:pointer;background:color-mix(in oklch,var(--color-primary) 10%,transparent);padding:6px 12px;border-radius:9999px;}
+.app-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:var(--space-lg);margin-bottom:var(--space-md);display:flex;gap:var(--space-md);align-items:flex-start;}
+.app-logo{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;}
+.app-logo.c1{background:linear-gradient(135deg,#7C3AED,#C084FC);}
+.app-logo.c2{background:linear-gradient(135deg,#0EA5E9,#38BDF8);}
+.app-logo.c3{background:linear-gradient(135deg,#10B981,#34D399);}
+.app-main{flex:1;min-width:0;}
+.app-company{font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--color-text-tertiary);}
+.app-role{font-size:14px;font-weight:600;color:var(--color-text);margin-top:2px;}
+.app-meta{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;}
+.meta-pill{font-size:11px;font-weight:600;padding:4px 8px;border-radius:9999px;background:var(--color-background);border:1px solid var(--color-border);color:var(--color-text-secondary);display:flex;align-items:center;gap:4px;}
+.meta-pill svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;}
+.status-pill{font-size:10px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;padding:5px 10px;border-radius:9999px;}
+.status-pill.shortlisted{background:#ECFDF5;color:#059669;border:1px solid #A7F3D0;}
+.status-pill.applied{background:#F0F9FF;color:#0284C7;border:1px solid #BAE6FD;}
+.status-pill.pending{background:#FFFBEB;color:#D97706;border:1px solid #FDE68A;}
+.drives-row{display:flex;gap:var(--space-md);overflow-x:auto;padding-bottom:4px;margin-bottom:var(--space-lg);}
+.drives-row::-webkit-scrollbar{display:none;}
+.mini-drive{min-width:200px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:var(--space-lg);flex-shrink:0;}
+.mini-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.mini-logo{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;}
+.mini-company{font-size:12px;font-weight:600;color:var(--color-text);}
+.mini-role{font-size:11px;color:var(--color-text-secondary);}
+.mini-package{font-size:18px;font-weight:700;color:var(--color-text);margin-top:4px;}
+.mini-package span{font-size:11px;font-weight:600;color:var(--color-text-tertiary);}
+.mini-deadline{font-size:11px;color:var(--color-warning);font-weight:600;margin-top:4px;display:flex;align-items:center;gap:4px;}
+.mini-deadline svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;}
+.eligibility{background:var(--color-glass-light);backdrop-filter:blur(20px);border:1px solid var(--color-glass-border-light);border-radius:20px;padding:var(--space-lg);display:flex;align-items:center;gap:var(--space-md);margin-bottom:var(--space-md);}
+.eligibility-icon{width:40px;height:40px;border-radius:50%;background:var(--color-success);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.eligibility-icon svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.5;}
+.eligibility-text{flex:1;}
+.eligibility-title{font-size:13px;font-weight:600;color:var(--color-text);}
+.eligibility-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px;}
+.eligibility-badge{font-size:11px;font-weight:700;color:var(--color-success);background:#ECFDF5;border:1px solid #A7F3D0;padding:5px 10px;border-radius:9999px;}
+.tab-bar{position:absolute;bottom:0;left:0;right:0;height:64px;background:var(--color-glass-light);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--color-glass-border-light);display:flex;align-items:center;justify-content:space-around;padding:0 var(--space-md) 6px;}
+[data-theme="dark"] .tab-bar{background:var(--color-glass-dark);border-top-color:var(--color-glass-border-dark);}
+.tab-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 12px;border-radius:12px;cursor:pointer;}
+.tab-item.active{background:var(--color-primary);}
+.tab-item svg{width:20px;height:20px;stroke:var(--color-text-tertiary);fill:none;stroke-width:2;}
+.tab-item.active svg{stroke:#fff;}
+.tab-item span{font-size:10px;font-weight:700;color:var(--color-text-tertiary);}
+.tab-item.active span{color:#fff;}
+.theme-toggle{position:fixed;top:16px;right:16px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:9999px;padding:6px 12px;font-size:11px;font-weight:600;color:var(--color-text);cursor:pointer;box-shadow:var(--shadow-md);z-index:10;}
+</style>
+</head>
+<body>
+<button class="theme-toggle" onclick="document.documentElement.setAttribute('data-theme',document.documentElement.getAttribute('data-theme')==='light'?'dark':'light')">Toggle Theme</button>
+<div class="phone-frame">
+<div class="status-bar"><span>9:41</span><div class="status-icons"><svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+<div class="header"><div class="header-left"><h1>Placement Hub</h1><p>Track drives and your applications</p></div><div class="header-action"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h12s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div></div>
+<div class="scroll">
+<div class="hero-card">
+<div class="hero-label"><span></span>Placement Ready</div>
+<div class="hero-value">68% Ready</div>
+<div class="hero-sub">2 skills and 1 mock interview to reach 80%</div>
+<div class="hero-bar"><div class="hero-bar-fill"></div></div>
+<div class="hero-foot"><span>Profile strength</span><span>Target 80%</span></div>
+</div>
+<div class="stats-grid">
+<div class="stat-card violet"><div class="stat-top"><div class="stat-icon violet"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></div><span class="stat-trend up">+3</span></div><div class="stat-num">14</div><div class="stat-label">Active Drives</div></div>
+<div class="stat-card info"><div class="stat-top"><div class="stat-icon info"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div></div><div class="stat-num">6</div><div class="stat-label">Applications</div></div>
+<div class="stat-card success"><div class="stat-top"><div class="stat-icon success"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/></svg><path d="M22 4L12 14.01l-3-3" stroke-width="2.2"/></div></div><div class="stat-num">2</div><div class="stat-label">Shortlisted</div></div>
+<div class="stat-card warning"><div class="stat-top"><div class="stat-icon warning"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="16 12 12 8 8 12"/><line x1="12" y1="16" x2="12" y2="8"/></svg></div></div><div class="stat-num">4.2 LPA - 18 LPA</div><div class="stat-label" style="font-size:10px;">Package Range</div></div>
+</div>
+<div class="section-head"><span class="section-title">My Applications</span><span class="section-link">View All</span></div>
+<div class="app-card">
+<div class="app-logo c1">TC</div>
+<div class="app-main"><div class="app-company">Tata Consultancy Services</div><div class="app-role">Associate System Engineer</div><div class="app-meta"><span class="meta-pill"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10a7 7 0 0 1-14 0"/></svg> 7 LPA</span><span class="meta-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Applied 2d ago</span></div></div>
+<span class="status-pill shortlisted">Shortlisted</span>
+</div>
+<div class="app-card">
+<div class="app-logo c2">IN</div>
+<div class="app-main"><div class="app-company">Infosys</div><div class="app-role">Digital Specialist Engineer</div><div class="app-meta"><span class="meta-pill"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10a7 7 0 0 1-14 0"/></svg> 9.5 LPA</span><span class="meta-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Applied 5d ago</span></div></div>
+<span class="status-pill applied">Under Review</span>
+</div>
+<div class="app-card">
+<div class="app-logo c3">WI</div>
+<div class="app-main"><div class="app-company">Wipro</div><div class="app-role">Elite - Project Engineer</div><div class="app-meta"><span class="meta-pill"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10a7 7 0 0 1-14 0"/></svg> 6.5 LPA</span><span class="meta-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Applied 8d ago</span></div></div>
+<span class="status-pill pending">Pending</span>
+</div>
+<div class="section-head"><span class="section-title">Trending Drives</span><span class="section-link">Explore</span></div>
+<div class="drives-row">
+<div class="mini-drive"><div class="mini-top"><div class="mini-logo" style="background:linear-gradient(135deg,#7C3AED,#F472B6);">AM</div><div><div class="mini-company">Amazon</div><div class="mini-role">SDE Intern</div></div></div><div class="mini-package">18 <span>LPA</span></div><div class="mini-deadline"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Closes in 3 days</div></div>
+<div class="mini-drive"><div class="mini-top"><div class="mini-logo" style="background:linear-gradient(135deg,#0EA5E9,#06B6D4);">GO</div><div><div class="mini-company">Google</div><div class="mini-role">STEP Intern</div></div></div><div class="mini-package">15 <span>LPA</span></div><div class="mini-deadline"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Closes Aug 28</div></div>
+<div class="mini-drive"><div class="mini-top"><div class="mini-logo" style="background:linear-gradient(135deg,#10B981,#F59E0B);">AC</div><div><div class="mini-company">Accenture</div><div class="mini-role">ASE</div></div></div><div class="mini-package">6.8 <span>LPA</span></div><div class="mini-deadline"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Closes Sep 02</div></div>
+</div>
+<div class="eligibility">
+<div class="eligibility-icon"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg></div>
+<div class="eligibility-text"><div class="eligibility-title">You are eligible for 9 drives</div><div class="eligibility-sub">CGPA 8.2 - No active backlogs</div></div>
+<div class="eligibility-badge">Eligible</div>
+</div>
+</div>
+<div class="tab-bar">
+<div class="tab-item"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></div>
+<div class="tab-item"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><span>Learn</span></div>
+<div class="tab-item active"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><span>Placement</span></div>
+<div class="tab-item"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></div>
+</div>
+</div>
+</body>
+</html>

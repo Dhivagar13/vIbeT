@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "scheme": "vibet",
-    "platforms": ["android"],
+    "platforms": ["android", "web"],
     "ios": {
       "supportsTablet": true
     },

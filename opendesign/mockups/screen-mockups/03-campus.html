@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vIbeT - Campus / Attendance</title>
+  <link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+  <style>
+    /* ── Reset ── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-family-base);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #FDF2F8, #FAE8FF 50%, #F3E8FF);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Theme Toggle ── */
+    .theme-toggle {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 100;
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-full);
+      border: 1.5px solid var(--color-border);
+      background: var(--color-surface);
+      box-shadow: var(--shadow-md);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+    .theme-toggle:hover {
+      transform: scale(1.08);
+    }
+    .theme-toggle svg { width: 20px; height: 20px; fill: var(--color-text); }
+    .theme-toggle .icon-moon { display: none; }
+    [data-theme="dark"] .theme-toggle .icon-sun { display: none; }
+    [data-theme="dark"] .theme-toggle .icon-moon { display: block; }
+
+    /* ── Phone Frame ── */
+    .phone-frame {
+      width: 375px;
+      height: 812px;
+      border-radius: 40px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.18), 0 4px 16px rgba(0,0,0,0.08);
+      background: var(--color-background);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* ── Status Bar ── */
+    .status-bar {
+      height: 54px;
+      padding: 14px var(--space-xl) 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .status-bar-time {
+      font-size: 15px;
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-text);
+      letter-spacing: 0.2px;
+    }
+    .status-bar-icons {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-bar-icons svg { fill: var(--color-text); }
+
+    /* ── Screen Header ── */
+    .screen-header {
+      padding: var(--space-sm) var(--space-lg) var(--space-md);
+      flex-shrink: 0;
+    }
+    .screen-header h1 {
+      font-size: 32px;
+      line-height: 40px;
+      font-weight: var(--font-weight-bold);
+      color: var(--color-text);
+    }
+
+    /* ── Chip Selector ── */
+    .chip-row {
+      display: flex;
+      gap: var(--space-sm);
+      padding: 0 var(--space-lg);
+      margin-bottom: var(--space-lg);
+      flex-shrink: 0;
+    }
+    .chip {
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--radius-full);
+      font-size: 13px;
+      font-weight: var(--font-weight-medium);
+      border: 1.5px solid var(--chip-border);
+      background: var(--chip-unselected-bg);
+      color: var(--chip-unselected-text);
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .chip.active {
+      background: var(--chip-selected-bg);
+      color: var(--chip-selected-text);
+      border-color: var(--chip-selected-bg);
+    }
+
+    /* ── Scrollable Content ── */
+    .screen-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 var(--space-lg);
+      padding-bottom: 80px;
+    }
+
+    /* ── Stats Summary Card ── */
+    .stats-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--card-radius);
+      padding: var(--card-padding);
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: var(--space-md);
+      margin-bottom: var(--space-xl);
+    }
+    .stat-item {
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 28px;
+      line-height: 1.1;
+      font-weight: var(--font-weight-bold);
+      margin-bottom: 2px;
+    }
+    .stat-value.primary { color: var(--color-primary); }
+    .stat-value.text   { color: var(--color-text); }
+    .stat-value.error  { color: var(--color-error); }
+    .stat-label {
+      font-size: var(--text-caption-size);
+      line-height: var(--text-caption-line-height);
+      color: var(--color-text-secondary);
+      font-weight: var(--font-weight-medium);
+    }
+
+    /* ── Section Header ── */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: var(--space-md);
+    }
+    .section-header h2 {
+      font-size: var(--text-subtitle-size);
+      line-height: var(--text-subtitle-line-height);
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-text);
+    }
+    .section-header .see-all {
+      font-size: var(--text-caption-medium-size);
+      color: var(--color-primary);
+      font-weight: var(--font-weight-medium);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    /* ── Session Card ── */
+    .session-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--card-radius);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .session-card:active {
+      transform: scale(0.985);
+    }
+    .session-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: var(--space-sm);
+    }
+    .session-subject {
+      font-size: var(--text-body-size);
+      line-height: var(--text-body-line-height);
+      font-weight: var(--font-weight-semibold);
+      color: var(--color-text);
+    }
+    .session-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px var(--badge-padding-h);
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border-radius: var(--badge-radius);
+      font-size: var(--text-small-size);
+      line-height: var(--text-small-line-height);
+      font-weight: var(--text-small-weight);
+      white-space: nowrap;
+    }
+    .session-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+      font-size: var(--text-caption-size);
+      color: var(--color-text-secondary);
+    }
+    .session-meta svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+    .session-meta .dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: var(--color-text-tertiary);
+      flex-shrink: 0;
+    }
+    .session-actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+    .btn-mark {
+      padding: var(--btn-sm-padding-v) var(--btn-sm-padding-h);
+      min-height: var(--btn-sm-min-height);
+      border-radius: var(--radius-md);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border: none;
+      font-size: var(--text-body-size);
+      font-weight: var(--font-weight-medium);
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-mark:active {
+      opacity: 0.85;
+      transform: scale(0.96);
+    }
+    .btn-mark svg { width: 16px; height: 16px; fill: currentColor; }
+
+    /* ── Tab Bar ── */
+    .tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 80px;
+      background: var(--tab-bar-bg-light);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border-top: var(--tab-bar-border-width) solid var(--tab-bar-border-light);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-around;
+      padding-top: var(--tab-bar-padding-top);
+      padding-bottom: var(--tab-bar-padding-bottom);
+      z-index: 10;
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 12px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-item svg {
+      width: var(--tab-icon-size);
+      height: var(--tab-icon-size);
+      fill: var(--color-text-tertiary);
+      transition: fill 0.2s;
+    }
+    .tab-item span {
+      font-size: var(--tab-label-size);
+      font-weight: var(--tab-label-weight);
+      color: var(--color-text-tertiary);
+      transition: color 0.2s;
+    }
+    .tab-item.active svg { fill: var(--color-primary); }
+    .tab-item.active span { color: var(--color-primary); }
+
+    /* ── Notch ── */
+    .notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 160px;
+      height: 34px;
+      background: #000;
+      border-radius: 0 0 20px 20px;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Theme Toggle -->
+  <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+    <svg class="icon-sun" viewBox="0 0 24 24"><path d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0-16a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0V2a1 1 0 0 1 1-1zm0 18a1 1 0 0 1 1 1v1a1 1 0 1 1-2 0v-1a1 1 0 0 1 1-1zm9-9a1 1 0 0 1-1 1h-1a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1zM4 12a1 1 0 0 1-1 1H2a1 1 0 1 1 0-2h1a1 1 0 0 1 1 1zm13.78-6.78a1 1 0 0 1 .7.29l.71.71a1 1 0 1 1-1.42 1.42l-.7-.71a1 1 0 0 1 .71-1.71zM6.93 17.07a1 1 0 0 1 .7.29l.71.71a1 1 0 1 1-1.42 1.42l-.7-.71a1 1 0 0 1 .71-1.71zM19.07 17.07a1 1 0 0 1-.7.29l-.71.71a1 1 0 1 1-1.42-1.42l.71-.7a1 1 0 0 1 1.42 1.42zM6.93 6.93a1 1 0 0 1-.7.29l-.71.71A1 1 0 1 1 4.1 6.51l.71-.71a1 1 0 0 1 1.12.13z"/></svg>
+    <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+  </button>
+
+  <!-- Phone Frame -->
+  <div class="phone-frame" id="phoneFrame">
+    <div class="notch"></div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span class="status-bar-time">9:41</span>
+      <div class="status-bar-icons">
+        <!-- Signal bars -->
+        <svg width="17" height="12" viewBox="0 0 17 12">
+          <rect x="0" y="8" width="3" height="4" rx="0.5" fill="currentColor"/>
+          <rect x="4.5" y="5" width="3" height="7" rx="0.5" fill="currentColor"/>
+          <rect x="9" y="2" width="3" height="10" rx="0.5" fill="currentColor"/>
+          <rect x="13.5" y="0" width="3" height="12" rx="0.5" fill="currentColor"/>
+        </svg>
+        <!-- WiFi -->
+        <svg width="16" height="12" viewBox="0 0 16 12">
+          <path d="M8 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM3.5 8.2a6.5 6.5 0 0 1 9 0l-1 1.2a5 5 0 0 0-7 0l-1-1.2zM1 5.4a10.5 10.5 0 0 1 14 0l-1 1.2a9 9 0 0 0-12 0L1 5.4z"/>
+        </svg>
+        <!-- Battery -->
+        <svg width="27" height="13" viewBox="0 0 27 13">
+          <rect x="0.5" y="0.5" width="23" height="12" rx="2.5" stroke="currentColor" fill="none"/>
+          <rect x="2" y="2" width="18" height="9" rx="1.5" fill="currentColor"/>
+          <rect x="24.5" y="3.5" width="2" height="5" rx="1" fill="currentColor"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Screen Header -->
+    <div class="screen-header">
+      <h1>Campus</h1>
+    </div>
+
+    <!-- Chip Selector -->
+    <div class="chip-row">
+      <button class="chip active">Attendance</button>
+      <button class="chip">Mentoring</button>
+      <button class="chip">Placement</button>
+    </div>
+
+    <!-- Scrollable Content -->
+    <div class="screen-content">
+
+      <!-- Stats Summary Card -->
+      <div class="stats-card">
+        <div class="stat-item">
+          <div class="stat-value primary">87%</div>
+          <div class="stat-label">Attendance</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value text">23</div>
+          <div class="stat-label">Present</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value error">3</div>
+          <div class="stat-label">Absent</div>
+        </div>
+      </div>
+
+      <!-- Active Sessions -->
+      <div class="section-header">
+        <h2>Active Sessions</h2>
+        <a class="see-all" href="#">See All</a>
+      </div>
+
+      <!-- Session Card 1 -->
+      <div class="session-card">
+        <div class="session-card-top">
+          <span class="session-subject">Data Structures</span>
+          <span class="session-badge">
+            <svg viewBox="0 0 12 12" width="10" height="10" fill="currentColor"><rect x="1" y="1" width="4" height="4" rx="1"/><rect x="7" y="1" width="4" height="4" rx="1"/><rect x="1" y="7" width="4" height="4" rx="1"/><rect x="7" y="7" width="4" height="4" rx="1"/></svg>
+            Lab
+          </span>
+        </div>
+        <div class="session-meta">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8.5L10.5 10"/></svg>
+          <span>10:00 AM - 11:30 AM</span>
+          <span class="dot"></span>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v2M10.5 1.5v2"/></svg>
+          <span>Aug 11, 2026</span>
+        </div>
+        <div class="session-actions">
+          <button class="btn-mark">
+            <svg viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>
+            Mark
+          </button>
+        </div>
+      </div>
+
+      <!-- Session Card 2 -->
+      <div class="session-card">
+        <div class="session-card-top">
+          <span class="session-subject">Operating Systems</span>
+          <span class="session-badge">
+            <svg viewBox="0 0 12 12" width="10" height="10" fill="currentColor"><rect x="1" y="1" width="4" height="4" rx="1"/><rect x="7" y="1" width="4" height="4" rx="1"/><rect x="1" y="7" width="4" height="4" rx="1"/><rect x="7" y="7" width="4" height="4" rx="1"/></svg>
+            Lab
+          </span>
+        </div>
+        <div class="session-meta">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8.5L10.5 10"/></svg>
+          <span>2:00 PM - 3:30 PM</span>
+          <span class="dot"></span>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v2M10.5 1.5v2"/></svg>
+          <span>Aug 11, 2026</span>
+        </div>
+        <div class="session-actions">
+          <button class="btn-mark">
+            <svg viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>
+            Mark
+          </button>
+        </div>
+      </div>
+
+      <!-- Session Card 3 -->
+      <div class="session-card">
+        <div class="session-card-top">
+          <span class="session-subject">Computer Networks</span>
+          <span class="session-badge">
+            <svg viewBox="0 0 12 12" width="10" height="10" fill="currentColor"><rect x="1" y="1" width="4" height="4" rx="1"/><rect x="7" y="1" width="4" height="4" rx="1"/><rect x="1" y="7" width="4" height="4" rx="1"/><rect x="7" y="7" width="4" height="4" rx="1"/></svg>
+            Lab
+          </span>
+        </div>
+        <div class="session-meta">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8.5L10.5 10"/></svg>
+          <span>4:00 PM - 5:00 PM</span>
+          <span class="dot"></span>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v2M10.5 1.5v2"/></svg>
+          <span>Aug 11, 2026</span>
+        </div>
+        <div class="session-actions">
+          <button class="btn-mark">
+            <svg viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>
+            Mark
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1h-2z"/></svg>
+        <span>Home</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span>Learn</span>
+      </div>
+      <div class="tab-item active">
+        <svg viewBox="0 0 24 24"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+        <span>Campus</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+        <span>Create</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24"><path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        <span>Profile</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const root = document.documentElement;
+      const current = root.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+    }
+  </script>
+</body>
+</html>

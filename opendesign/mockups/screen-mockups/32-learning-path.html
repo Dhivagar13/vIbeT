@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vIbeT - Learning Path</title>
+<link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font-family-base);background:linear-gradient(135deg,var(--screen-bg-gradient-light-start) 0%,var(--screen-bg-gradient-light-mid1) 50%,var(--screen-bg-gradient-light-mid2) 100%);min-height:100vh;display:flex;justify-content:center;padding:var(--space-xl);}
+[data-theme="dark"] body{background:linear-gradient(135deg,var(--screen-bg-gradient-dark-start) 0%,var(--screen-bg-gradient-dark-mid1) 50%,var(--screen-bg-gradient-dark-mid2) 75%,var(--screen-bg-gradient-dark-end) 100%);}
+.phone-frame{width:375px;min-height:812px;background:var(--color-background);border-radius:40px;box-shadow:var(--shadow-xl),0 0 0 1px var(--color-border);overflow:hidden;position:relative;display:flex;flex-direction:column;}
+.status-bar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-xl);font-size:14px;font-weight:600;color:var(--color-text);flex-shrink:0;}
+.status-icons{display:flex;gap:var(--space-xs);align-items:center;}
+.top-nav{display:flex;align-items:center;gap:12px;padding:var(--space-md) var(--space-xl);}
+.back-btn{width:36px;height:36px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.back-btn svg{width:18px;height:18px;stroke:var(--color-text);fill:none;stroke-width:2;}
+.nav-title{flex:1;font-size:15px;font-weight:700;color:var(--color-text);text-align:center;}
+.more-btn{width:36px;height:36px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.more-btn svg{width:16px;height:16px;stroke:var(--color-text-secondary);fill:none;stroke-width:2;}
+.hero{margin:0 var(--space-xl);background:linear-gradient(135deg,#7C3AED 0%,#A78BFA 55%,#F472B6 100%);border-radius:28px;padding:var(--space-xl);color:#fff;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;right:-30px;top:-30px;width:140px;height:140px;background:rgba(255,255,255,0.12);border-radius:50%;}
+.hero-label{font-size:10px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;opacity:0.9;display:flex;align-items:center;gap:6px;position:relative;z-index:1;}
+.hero-label svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2;}
+.hero-title{font-size:18px;font-weight:800;margin-top:6px;line-height:1.2;position:relative;z-index:1;}
+.hero-desc{font-size:12px;opacity:0.85;margin-top:6px;line-height:1.4;position:relative;z-index:1;}
+.hero-stats{display:flex;gap:10px;margin-top:14px;position:relative;z-index:1;}
+.hero-pill{background:rgba(255,255,255,0.15);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.2);border-radius:9999px;padding:6px 12px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:5px;}
+.hero-pill svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2;}
+.progress-area{margin-top:14px;position:relative;z-index:1;}
+.progress-top{display:flex;justify-content:space-between;font-size:11px;font-weight:700;opacity:0.9;margin-bottom:6px;}
+.progress-track{height:6px;background:rgba(255,255,255,0.25);border-radius:9999px;overflow:hidden;}
+.progress-fill{height:100%;width:42%;background:#fff;border-radius:9999px;}
+.scroll{flex:1;overflow-y:auto;padding:16px var(--space-xl) 84px;}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.section-title{font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--color-text-tertiary);}
+.section-count{font-size:11px;font-weight:700;color:var(--color-primary);background:color-mix(in oklch,var(--color-primary) 10%,transparent);padding:4px 10px;border-radius:9999px;}
+.timeline{position:relative;padding-left:28px;}
+.timeline::before{content:'';position:absolute;left:11px;top:12px;bottom:12px;width:2px;background:var(--color-border);border-radius:9999px;}
+.step{position:relative;margin-bottom:14px;}
+.step:last-child{margin-bottom:0;}
+.step-dot{position:absolute;left:-28px;top:18px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;z-index:1;border:2px solid var(--color-border);background:var(--color-surface);}
+.step.done .step-dot{background:var(--color-success);border-color:var(--color-success);}
+.step.current .step-dot{background:var(--color-primary);border-color:var(--color-primary);box-shadow:0 0 0 4px rgba(124,58,237,0.15);}
+.step.locked .step-dot{background:var(--color-background);border-color:var(--color-border);}
+.step-dot svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:3;}
+.step.locked .step-dot svg{stroke:var(--color-text-tertiary);stroke-width:2;}
+.step-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:14px 16px;position:relative;overflow:hidden;transition:all 0.2s ease;}
+.step.current .step-card{border-color:rgba(124,58,237,0.25);box-shadow:0 8px 24px rgba(124,58,237,0.1);}
+.step.done .step-card{opacity:0.95;}
+.step.locked .step-card{opacity:0.6;}
+.step-tag{font-size:10px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;padding:3px 8px;border-radius:9999px;display:inline-flex;align-items:center;gap:4px;margin-bottom:6px;}
+.step-tag.done{background:#ECFDF5;color:#059669;border:1px solid #A7F3D0;}
+.step-tag.current{background:#F3E8FF;color:#7C3AED;border:1px solid #E9D5FF;}
+.step-tag.locked{background:var(--color-background);color:var(--color-text-tertiary);border:1px solid var(--color-border);}
+.step-tag svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2;}
+.step-title{font-size:13px;font-weight:700;color:var(--color-text);line-height:1.3;}
+.step-desc{font-size:11px;color:var(--color-text-secondary);margin-top:3px;line-height:1.4;}
+.step-meta{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.meta-pill{font-size:11px;font-weight:600;padding:5px 9px;border-radius:9999px;background:var(--color-background);border:1px solid var(--color-border);color:var(--color-text-secondary);display:flex;align-items:center;gap:4px;}
+.meta-pill svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:2;}
+.step-action{margin-top:10px;display:flex;gap:8px;}
+.btn-continue{padding:8px 14px;border-radius:9999px;font-size:12px;font-weight:700;background:var(--color-primary);color:#fff;border:none;cursor:pointer;font-family:var(--font-family-base);display:flex;align-items:center;gap:5px;}
+.btn-continue svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2;}
+.btn-review{padding:8px 14px;border-radius:9999px;font-size:12px;font-weight:700;background:var(--color-background);color:var(--color-text-secondary);border:1px solid var(--color-border);cursor:pointer;font-family:var(--font-family-base);}
+.btn-locked{padding:8px 14px;border-radius:9999px;font-size:11px;font-weight:700;background:var(--color-background);color:var(--color-text-tertiary);border:1px solid var(--color-border);display:flex;align-items:center;gap:5px;}
+.btn-locked svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;}
+.prereq{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.prereq-tag{font-size:10px;font-weight:600;padding:4px 8px;border-radius:9999px;background:var(--color-background);border:1px solid var(--color-border);color:var(--color-text-tertiary);display:flex;align-items:center;gap:4px;}
+.prereq-tag svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2;}
+.unlock-card{background:var(--color-glass-light);backdrop-filter:blur(20px);border:1px solid var(--color-glass-border-light);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;margin-top:14px;}
+.unlock-card svg{width:18px;height:18px;stroke:var(--color-primary);fill:none;stroke-width:2;flex-shrink:0;}
+.unlock-title{font-size:12px;font-weight:700;color:var(--color-text);}
+.unlock-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px;}
+.tab-bar{position:absolute;bottom:0;left:0;right:0;height:64px;background:var(--color-glass-light);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--color-glass-border-light);display:flex;align-items:center;justify-content:space-around;padding:0 var(--space-md) 6px;}
+[data-theme="dark"] .tab-bar{background:var(--color-glass-dark);border-top-color:var(--color-glass-border-dark);}
+.tab-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 12px;border-radius:12px;cursor:pointer;}
+.tab-item.active{background:var(--color-primary);}
+.tab-item svg{width:20px;height:20px;stroke:var(--color-text-tertiary);fill:none;stroke-width:2;}
+.tab-item.active svg{stroke:#fff;}
+.tab-item span{font-size:10px;font-weight:700;color:var(--color-text-tertiary);}
+.tab-item.active span{color:#fff;}
+.theme-toggle{position:fixed;top:16px;right:16px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:9999px;padding:6px 12px;font-size:11px;font-weight:600;color:var(--color-text);cursor:pointer;box-shadow:var(--shadow-md);z-index:10;}
+</style>
+</head>
+<body>
+<button class="theme-toggle" onclick="document.documentElement.setAttribute('data-theme',document.documentElement.getAttribute('data-theme')==='light'?'dark':'light')">Toggle Theme</button>
+<div class="phone-frame">
+<div class="status-bar"><span>9:41</span><div class="status-icons"><svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+<div class="top-nav"><div class="back-btn"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div><span class="nav-title">Learning Path</span><div class="more-btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></div></div>
+<div class="hero">
+<div class="hero-label"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> Placement Preparation - Advanced</div>
+<div class="hero-title">Full-Stack Interview Mastery</div>
+<div class="hero-desc">Go from fundamentals to offer-ready with 6 guided milestones.</div>
+<div class="hero-stats"><span class="hero-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 6 steps</span><span class="hero-pill"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg> 4.8k learners</span><span class="hero-pill"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> 4.7 rating</span></div>
+<div class="progress-area"><div class="progress-top"><span>2 of 6 completed</span><span>42% progress</span></div><div class="progress-track"><div class="progress-fill"></div></div></div>
+</div>
+<div class="scroll">
+<div class="section-head"><span class="section-title">Path Steps</span><span class="section-count">3 unlockable</span></div>
+<div class="timeline">
+<div class="step done">
+<div class="step-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+<div class="step-card"><span class="step-tag done"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Completed</span><div class="step-title">Module 1 - DSA Foundations</div><div class="step-desc">Arrays, linked lists, and complexity analysis with 15 practice problems.</div><div class="step-meta"><span class="meta-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 3h 20m</span><span class="meta-pill"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> 5 lessons</span><span class="meta-pill" style="color:#059669;background:#ECFDF5;border-color:#A7F3D0;">Score 88%</span></div><div class="step-action"><button class="btn-review">Review</button></div></div>
+</div>
+<div class="step done">
+<div class="step-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+<div class="step-card"><span class="step-tag done"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Completed</span><div class="step-title">Module 2 - Advanced DSA</div><div class="step-desc">Trees, graphs, and dynamic programming for interview-level questions.</div><div class="step-meta"><span class="meta-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 4h 10m</span><span class="meta-pill"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> 6 lessons</span><span class="meta-pill" style="color:#059669;background:#ECFDF5;border-color:#A7F3D0;">Score 76%</span></div><div class="step-action"><button class="btn-review">Review</button></div></div>
+</div>
+<div class="step current">
+<div class="step-dot"><svg viewBox="0 0 24 24"><polyline points="12 5 19 12 12 19"/></svg></div>
+<div class="step-card"><span class="step-tag current">● In Progress</span><div class="step-title">Module 3 - System Design Essentials</div><div class="step-desc">URL shortener, rate limiter, and caching design with mock reviews.</div><div class="step-meta"><span class="meta-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 2h 45m</span><span class="meta-pill"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> 4 lessons</span><span class="meta-pill">2/4 done</span></div><div class="prereq"><span class="prereq-tag"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Requires: Module 2</span></div><div class="step-action"><button class="btn-continue">Continue <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button><button class="btn-review">View Syllabus</button></div></div>
+</div>
+<div class="step locked">
+<div class="step-dot"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+<div class="step-card"><span class="step-tag locked"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Locked</span><div class="step-title">Module 4 - DBMS & SQL Mastery</div><div class="step-desc">Joins, normalization, indexing, and query optimization.</div><div class="step-meta"><span class="meta-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 3h 00m</span><span class="meta-pill"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> 5 lessons</span></div><div class="prereq"><span class="prereq-tag"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Requires: Module 3</span><span class="prereq-tag">Assessment 73%+</span></div><div class="step-action"><span class="btn-locked"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Complete previous step to unlock</span></div></div>
+</div>
+<div class="step locked">
+<div class="step-dot"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+<div class="step-card"><span class="step-tag locked"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Locked</span><div class="step-title">Module 5 - Mock Interviews</div><div class="step-desc">Live DSA and behavioral rounds with feedback reports.</div><div class="step-meta"><span class="meta-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 4h 30m</span><span class="meta-pill"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> 3 sessions</span></div><div class="prereq"><span class="prereq-tag">Requires: Module 4 + Resume review</span></div></div>
+</div>
+<div class="step locked">
+<div class="step-dot"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+<div class="step-card"><span class="step-tag locked"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Locked</span><div class="step-title">Module 6 - Offer & Negotiation</div><div class="step-desc">Salary research, negotiation playbooks, and final prep.</div><div class="step-meta"><span class="meta-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 1h 30m</span><span class="meta-pill"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> 2 lessons</span></div></div>
+</div>
+</div>
+<div class="unlock-card"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg><div><div class="unlock-title">Unlock next steps by finishing current module</div><div class="unlock-sub">Complete Module 3 assessment with 73% to open DBMS mastery and mock interviews.</div></div></div>
+</div>
+<div class="tab-bar">
+<div class="tab-item"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home</span></div>
+<div class="tab-item active"><svg viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg><span>Learn</span></div>
+<div class="tab-item"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><span>Placement</span></div>
+<div class="tab-item"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>Profile</span></div>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vIbeT - Doubts &amp; Answers</title>
+  <link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-family-base);
+      background: linear-gradient(135deg, #FDF2F8 0%, #FAE8FF 50%, #F3E8FF 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: var(--space-xl);
+      gap: var(--space-xl);
+    }
+
+    /* ---------------------------------------------------------------
+       PHONE FRAME
+       --------------------------------------------------------------- */
+    .phone-frame {
+      width: 375px;
+      height: 812px;
+      background: var(--color-background);
+      border-radius: 40px;
+      box-shadow: var(--shadow-xl), 0 0 0 1px var(--color-border);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* ---------------------------------------------------------------
+       STATUS BAR
+       --------------------------------------------------------------- */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-xl);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text);
+      flex-shrink: 0;
+    }
+
+    .status-icons {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    /* ---------------------------------------------------------------
+       HEADER
+       --------------------------------------------------------------- */
+    .header {
+      padding: var(--space-sm) var(--space-xl) var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .header h1 {
+      font-size: var(--text-heading-size);
+      font-weight: var(--text-heading-weight);
+      color: var(--color-text);
+      line-height: var(--text-heading-line-height);
+    }
+
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      color: var(--color-text);
+    }
+
+    .back-btn:hover { background: var(--color-border-light); }
+
+    .back-btn svg { width: 18px; height: 18px; }
+
+    .fab {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-full);
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .fab:hover { transform: scale(1.06); box-shadow: var(--shadow-xl); }
+    .fab svg { width: 22px; height: 22px; }
+
+    /* ---------------------------------------------------------------
+       FILTER CHIPS
+       --------------------------------------------------------------- */
+    .chips-container {
+      padding: 0 var(--space-xl);
+      margin-bottom: var(--space-md);
+      display: flex;
+      gap: var(--space-sm);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .chips-container::-webkit-scrollbar { display: none; }
+
+    .chip {
+      padding: 7px var(--space-md);
+      border-radius: var(--radius-full);
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip.selected {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+    }
+
+    .chip.unselected {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid var(--color-border);
+    }
+
+    /* ---------------------------------------------------------------
+       SCROLL AREA (shared by both views)
+       --------------------------------------------------------------- */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 var(--space-xl);
+      padding-bottom: 80px;
+    }
+
+    .scroll-area::-webkit-scrollbar { width: 0; }
+
+    /* ---------------------------------------------------------------
+       DOUBT CARD (list view)
+       --------------------------------------------------------------- */
+    .doubt-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+
+    .doubt-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .doubt-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: var(--space-sm);
+    }
+
+    .doubt-title {
+      font-size: var(--text-body-medium-size);
+      font-weight: var(--text-body-medium-weight);
+      color: var(--color-text);
+      flex: 1;
+      margin-right: var(--space-sm);
+      line-height: var(--text-body-line-height);
+    }
+
+    .status-badge {
+      padding: 2px var(--space-sm);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-text-inverse);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-badge.open {
+      background: var(--color-warning);
+    }
+
+    .status-badge.answered {
+      background: var(--color-success);
+    }
+
+    .doubt-body {
+      font-size: var(--text-body-size);
+      color: var(--color-text-secondary);
+      line-height: var(--text-body-line-height);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      margin-bottom: var(--space-md);
+    }
+
+    .doubt-tags {
+      display: flex;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .subject-tag {
+      padding: 3px var(--space-sm);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      background: var(--color-info-light);
+      color: var(--color-info);
+    }
+
+    [data-theme="dark"] .subject-tag {
+      background: var(--color-info-dark-light);
+      color: var(--color-info);
+    }
+
+    .doubt-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .author {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .author-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 11px;
+      background: var(--color-primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: var(--color-text-inverse);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .author-name {
+      font-size: var(--text-caption-size);
+      color: var(--color-text-secondary);
+    }
+
+    .doubt-meta-right {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .answer-count {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--text-caption-size);
+      color: var(--color-text-tertiary);
+    }
+
+    .answer-count svg { width: 16px; height: 16px; }
+
+    .doubt-timestamp {
+      font-size: var(--text-caption-size);
+      color: var(--color-text-tertiary);
+    }
+
+    /* ---------------------------------------------------------------
+       DETAIL VIEW - ORIGINAL DOUBT
+       --------------------------------------------------------------- */
+    .detail-doubt {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+    }
+
+    .detail-doubt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: var(--space-md);
+    }
+
+    .detail-doubt-title {
+      font-size: var(--text-subtitle-size);
+      font-weight: var(--text-subtitle-weight);
+      color: var(--color-text);
+      line-height: var(--text-subtitle-line-height);
+      flex: 1;
+      margin-right: var(--space-sm);
+    }
+
+    .detail-doubt-body {
+      font-size: var(--text-body-size);
+      color: var(--color-text);
+      line-height: 1.6;
+      margin-bottom: var(--space-lg);
+    }
+
+    .detail-doubt-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--color-border-light);
+    }
+
+    .detail-author {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .detail-author-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 16px;
+      background: var(--color-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--color-text-inverse);
+      font-weight: 600;
+    }
+
+    .detail-author-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-author-name {
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text);
+    }
+
+    .detail-author-time {
+      font-size: var(--text-small-size);
+      color: var(--color-text-tertiary);
+    }
+
+    /* ---------------------------------------------------------------
+       ANSWERS SECTION
+       --------------------------------------------------------------- */
+    .answers-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-md);
+    }
+
+    .answers-title {
+      font-size: var(--text-body-medium-size);
+      font-weight: var(--text-body-medium-weight);
+      color: var(--color-text);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .answers-count-badge {
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      background: var(--color-primary-light);
+      color: var(--color-primary);
+    }
+
+    [data-theme="dark"] .answers-count-badge {
+      background: var(--color-primary-dark-light);
+      color: var(--color-primary);
+    }
+
+    /* ---------------------------------------------------------------
+       ANSWER CARD
+       --------------------------------------------------------------- */
+    .answer-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+      position: relative;
+    }
+
+    .answer-card.faculty-answer {
+      border-left: 3px solid var(--color-success);
+    }
+
+    .answer-author-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-md);
+    }
+
+    .answer-author {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .answer-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--color-text-inverse);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .answer-avatar.student { background: var(--color-info); }
+    .answer-avatar.faculty { background: var(--color-success); }
+
+    .answer-author-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .answer-author-name-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .answer-author-name {
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text);
+    }
+
+    .faculty-badge {
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: var(--color-success-light);
+      color: var(--color-success);
+    }
+
+    [data-theme="dark"] .faculty-badge {
+      background: var(--color-success-dark-light);
+      color: var(--color-success);
+    }
+
+    .answer-time {
+      font-size: var(--text-small-size);
+      color: var(--color-text-tertiary);
+    }
+
+    .answer-text {
+      font-size: var(--text-body-size);
+      color: var(--color-text);
+      line-height: 1.6;
+      margin-bottom: var(--space-md);
+    }
+
+    .answer-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .upvote-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px var(--space-sm);
+      border-radius: var(--radius-full);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      cursor: pointer;
+      font-size: var(--text-caption-size);
+      color: var(--color-text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .upvote-btn:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+
+    .upvote-btn.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary);
+      color: var(--color-text-inverse);
+    }
+
+    .upvote-btn svg { width: 14px; height: 14px; }
+
+    /* ---------------------------------------------------------------
+       ANSWER INPUT
+       --------------------------------------------------------------- */
+    .answer-input-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      padding: var(--space-md) var(--space-xl);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .answer-input {
+      flex: 1;
+      padding: 10px var(--space-md);
+      border-radius: var(--radius-full);
+      border: 1px solid var(--color-border);
+      background: var(--color-background);
+      font-size: var(--text-body-size);
+      color: var(--color-text);
+      outline: none;
+      font-family: var(--font-family-base);
+      transition: border-color 0.15s ease;
+    }
+
+    .answer-input::placeholder { color: var(--color-text-tertiary); }
+    .answer-input:focus { border-color: var(--color-primary); }
+
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-full);
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+
+    .send-btn:hover { transform: scale(1.05); }
+    .send-btn svg { width: 18px; height: 18px; }
+
+    /* ---------------------------------------------------------------
+       TAB BAR
+       --------------------------------------------------------------- */
+    .tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--color-glass-light);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--color-glass-border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 var(--space-md);
+      padding-bottom: var(--space-sm);
+    }
+
+    [data-theme="dark"] .tab-bar {
+      background: var(--color-glass-dark);
+      border-top-color: var(--color-glass-border-dark);
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-item.active { background: var(--color-primary); }
+
+    .tab-item svg {
+      width: 22px;
+      height: 22px;
+      color: var(--color-text-tertiary);
+    }
+
+    .tab-item.active svg { color: var(--color-text-inverse); }
+
+    .tab-item span {
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-text-tertiary);
+    }
+
+    .tab-item.active span { color: var(--color-text-inverse); }
+
+    /* ---------------------------------------------------------------
+       VIEW TOGGLE (page-level switcher)
+       --------------------------------------------------------------- */
+    .view-toggle {
+      position: fixed;
+      top: var(--space-xl);
+      right: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      z-index: 100;
+    }
+
+    .view-label {
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      text-align: center;
+    }
+
+    .toggle-btn {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-sm) var(--space-lg);
+      cursor: pointer;
+      font-size: var(--text-caption-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text);
+      box-shadow: var(--shadow-md);
+      transition: all 0.15s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .toggle-btn:hover { box-shadow: var(--shadow-lg); }
+
+    .toggle-btn.active {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      border-color: var(--color-primary);
+    }
+
+    /* ---------------------------------------------------------------
+       VIEW CONTAINERS
+       --------------------------------------------------------------- */
+    .view { display: none; flex-direction: column; height: 100%; }
+    .view.active { display: flex; }
+
+    /* ---------------------------------------------------------------
+       EMPTY STATE
+       --------------------------------------------------------------- */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-huge) var(--space-xxl);
+      text-align: center;
+    }
+
+    .empty-state svg {
+      width: 56px;
+      height: 56px;
+      color: var(--color-text-tertiary);
+      margin-bottom: var(--space-lg);
+    }
+
+    .empty-state h3 {
+      font-size: var(--text-body-medium-size);
+      font-weight: var(--text-body-medium-weight);
+      color: var(--color-text);
+      margin-bottom: var(--space-xs);
+    }
+
+    .empty-state p {
+      font-size: var(--text-caption-size);
+      color: var(--color-text-secondary);
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      position: fixed;
+      top: var(--space-xl);
+      left: var(--space-xl);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      font-size: var(--text-caption-size);
+      color: var(--color-text);
+      box-shadow: var(--shadow-md);
+      z-index: 100;
+    }
+
+    .theme-toggle:hover {
+      box-shadow: var(--shadow-lg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Theme Toggle -->
+  <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+
+  <!-- View Switcher Controls -->
+  <div class="view-toggle">
+    <span class="view-label">Mockup Views</span>
+    <button class="toggle-btn active" onclick="switchView('list')">Doubt List</button>
+    <button class="toggle-btn" onclick="switchView('detail')">Doubt Detail</button>
+  </div>
+
+  <!-- ================================================================
+       VIEW 1: DOUBT LIST
+       ================================================================ -->
+  <div class="phone-frame" id="view-list">
+    <div class="view active" id="v-list">
+
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+        </div>
+      </div>
+
+      <!-- Header -->
+      <div class="header">
+        <div class="header-left">
+          <h1>Doubts</h1>
+        </div>
+        <button class="fab" title="Ask a new doubt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Filter Chips -->
+      <div class="chips-container">
+        <div class="chip selected">All</div>
+        <div class="chip unselected">Open</div>
+        <div class="chip unselected">Answered</div>
+        <div class="chip unselected">Mine</div>
+      </div>
+
+      <!-- Doubt List -->
+      <div class="scroll-area">
+
+        <!-- Doubt 1 - Open -->
+        <div class="doubt-card">
+          <div class="doubt-card-top">
+            <span class="doubt-title">How does deadlock detection work in OS?</span>
+            <span class="status-badge open">Open</span>
+          </div>
+          <p class="doubt-body">I'm confused about the Banker's algorithm and how the safety algorithm determines whether the system is in a safe state. Can someone explain with a simple example?</p>
+          <div class="doubt-tags">
+            <span class="subject-tag">Operating Systems</span>
+          </div>
+          <div class="doubt-footer">
+            <div class="author">
+              <div class="author-avatar">AK</div>
+              <span class="author-name">Arun K.</span>
+            </div>
+            <div class="doubt-meta-right">
+              <div class="answer-count">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                3
+              </div>
+              <span class="doubt-timestamp">2h ago</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doubt 2 - Answered -->
+        <div class="doubt-card">
+          <div class="doubt-card-top">
+            <span class="doubt-title">Normalization: 2NF vs 3NF difference?</span>
+            <span class="status-badge answered">Answered</span>
+          </div>
+          <p class="doubt-body">What exactly separates second normal form from third normal form? I understand partial dependency removal for 2NF but I keep mixing up transitive dependency rules.</p>
+          <div class="doubt-tags">
+            <span class="subject-tag">Database Systems</span>
+          </div>
+          <div class="doubt-footer">
+            <div class="author">
+              <div class="author-avatar">PM</div>
+              <span class="author-name">Priya M.</span>
+            </div>
+            <div class="doubt-meta-right">
+              <div class="answer-count">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                5
+              </div>
+              <span class="doubt-timestamp">5h ago</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doubt 3 - Open -->
+        <div class="doubt-card">
+          <div class="doubt-card-top">
+            <span class="doubt-title">Time complexity of quicksort worst case?</span>
+            <span class="status-badge open">Open</span>
+          </div>
+          <p class="doubt-body">Is the worst-case O(n log n) or O(n^2)? I've seen conflicting answers in different textbooks and lecture notes.</p>
+          <div class="doubt-tags">
+            <span class="subject-tag">Data Structures</span>
+          </div>
+          <div class="doubt-footer">
+            <div class="author">
+              <div class="author-avatar">RS</div>
+              <span class="author-name">Rohit S.</span>
+            </div>
+            <div class="doubt-meta-right">
+              <div class="answer-count">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                1
+              </div>
+              <span class="doubt-timestamp">1d ago</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doubt 4 - Answered -->
+        <div class="doubt-card">
+          <div class="doubt-card-top">
+            <span class="doubt-title">TCP vs UDP: when to use which?</span>
+            <span class="status-badge answered">Answered</span>
+          </div>
+          <p class="doubt-body">Can someone give real-world examples of when you'd choose UDP over TCP? I know the theory but practical use cases would help.</p>
+          <div class="doubt-tags">
+            <span class="subject-tag">Computer Networks</span>
+          </div>
+          <div class="doubt-footer">
+            <div class="author">
+              <div class="author-avatar">NJ</div>
+              <span class="author-name">Neha J.</span>
+            </div>
+            <div class="doubt-meta-right">
+              <div class="answer-count">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                7
+              </div>
+              <span class="doubt-timestamp">2d ago</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Doubt 5 - Open -->
+        <div class="doubt-card">
+          <div class="doubt-card-top">
+            <span class="doubt-title">What is virtual memory and how does paging work?</span>
+            <span class="status-badge open">Open</span>
+          </div>
+          <p class="doubt-body">I understand the concept of virtual memory at a high level, but I'm struggling with how page tables are structured and how address translation happens step by step.</p>
+          <div class="doubt-tags">
+            <span class="subject-tag">Operating Systems</span>
+          </div>
+          <div class="doubt-footer">
+            <div class="author">
+              <div class="author-avatar">VG</div>
+              <span class="author-name">Vikram G.</span>
+            </div>
+            <div class="doubt-meta-right">
+              <div class="answer-count">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                0
+              </div>
+              <span class="doubt-timestamp">3d ago</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tab Bar -->
+      <div class="tab-bar">
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Home</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          <span>Learn</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Campus</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+          <span>Create</span>
+        </div>
+        <div class="tab-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Profile</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================================================================
+       VIEW 2: DOUBT DETAIL
+       ================================================================ -->
+  <div class="phone-frame" id="view-detail" style="display:none;">
+    <div class="view active" id="v-detail">
+
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+        </div>
+      </div>
+
+      <!-- Header with Back -->
+      <div class="header">
+        <div class="header-left">
+          <button class="back-btn" onclick="switchView('list')" title="Back to list">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h1 style="font-size:var(--text-subtitle-size); line-height:var(--text-subtitle-line-height);">Doubt Detail</h1>
+        </div>
+        <span class="status-badge open" style="font-size:11px;">Open</span>
+      </div>
+
+      <!-- Scrollable Content -->
+      <div class="scroll-area" style="padding-bottom:72px;">
+
+        <!-- Original Doubt -->
+        <div class="detail-doubt">
+          <div class="detail-doubt-header">
+            <span class="detail-doubt-title">How does deadlock detection work in OS?</span>
+          </div>
+          <p class="detail-doubt-body">I'm confused about the Banker's algorithm and how the safety algorithm determines whether the system is in a safe state. Can someone explain with a simple example? I've read the textbook chapter twice but the resource allocation graph still doesn't click for me.</p>
+          <div class="doubt-tags">
+            <span class="subject-tag">Operating Systems</span>
+          </div>
+          <div class="detail-doubt-footer">
+            <div class="detail-author">
+              <div class="detail-author-avatar">AK</div>
+              <div class="detail-author-info">
+                <span class="detail-author-name">Arun Kumar</span>
+                <span class="detail-author-time">Asked 2 hours ago</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Answers Section -->
+        <div class="answers-header">
+          <div class="answers-title">
+            Answers
+            <span class="answers-count-badge">3</span>
+          </div>
+        </div>
+
+        <!-- Answer 1 - Faculty -->
+        <div class="answer-card faculty-answer">
+          <div class="answer-author-row">
+            <div class="answer-author">
+              <div class="answer-avatar faculty">PS</div>
+              <div class="answer-author-details">
+                <div class="answer-author-name-row">
+                  <span class="answer-author-name">Prof. Sharma</span>
+                  <span class="faculty-badge">Faculty</span>
+                </div>
+                <span class="answer-time">1h ago</span>
+              </div>
+            </div>
+          </div>
+          <p class="answer-text">Think of the Banker's algorithm like a bank that never runs out of cash. It simulates giving each process its max resources, then checks if at least one sequence exists where every process can finish. If yes, the state is safe. Start with the Available vector and subtract each process's Need. If Need &le; Available, that process can complete and release its Allocation back.</p>
+          <div class="answer-actions">
+            <button class="upvote-btn active">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+              12
+            </button>
+          </div>
+        </div>
+
+        <!-- Answer 2 - Student -->
+        <div class="answer-card">
+          <div class="answer-author-row">
+            <div class="answer-author">
+              <div class="answer-avatar student">MG</div>
+              <div class="answer-author-details">
+                <div class="answer-author-name-row">
+                  <span class="answer-author-name">Meera Gupta</span>
+                </div>
+                <span class="answer-time">45m ago</span>
+              </div>
+            </div>
+          </div>
+          <p class="answer-text">Prof. Sharma's explanation is great! I'd add: try tracing through a small example with 3 processes and 3 resource types. Write down the Allocation, Max, and Available matrices, then compute Need = Max - Allocation. Run the safety algorithm step by step on paper.</p>
+          <div class="answer-actions">
+            <button class="upvote-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+              5
+            </button>
+          </div>
+        </div>
+
+        <!-- Answer 3 - Student -->
+        <div class="answer-card">
+          <div class="answer-author-row">
+            <div class="answer-author">
+              <div class="answer-avatar student">RK</div>
+              <div class="answer-author-details">
+                <div class="answer-author-name-row">
+                  <span class="answer-author-name">Rahul Verma</span>
+                </div>
+                <span class="answer-time">20m ago</span>
+              </div>
+            </div>
+          </div>
+          <p class="answer-text">There's a great visual simulator online - search for "Banker's Algorithm Simulator". It lets you input the matrices and shows each step of the safety check with color coding. Helped me a lot during exam prep.</p>
+          <div class="answer-actions">
+            <button class="upvote-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+              2
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Answer Input Bar -->
+      <div class="answer-input-bar">
+        <input class="answer-input" type="text" placeholder="Write your answer...">
+        <button class="send-btn" title="Send answer">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function switchView(view) {
+      const listFrame = document.getElementById('view-list');
+      const detailFrame = document.getElementById('view-detail');
+      const buttons = document.querySelectorAll('.toggle-btn');
+
+      buttons.forEach(btn => btn.classList.remove('active'));
+
+      if (view === 'list') {
+        listFrame.style.display = '';
+        detailFrame.style.display = 'none';
+        buttons[0].classList.add('active');
+      } else {
+        listFrame.style.display = 'none';
+        detailFrame.style.display = '';
+        buttons[1].classList.add('active');
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+    }
+  </script>
+
+</body>
+</html>

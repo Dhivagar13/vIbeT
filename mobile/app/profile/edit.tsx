@@ -1,15 +1,22 @@
 import { useState, useMemo } from 'react';
-import { Alert, ScrollView, Text, TextInput, View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Alert, ScrollView, KeyboardAvoidingView, Platform, View, StyleSheet } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuthStore } from '../../stores/authStore';
 import { profilesApi, uploadApi } from '../../lib/api';
-import { Screen, Input, Button } from '../../components/ui';
-import { colors } from '../../components/theme';
+import { useAppTheme } from '../../components/theme';
+import { Screen, Input, Button, Card } from '../../components/ui';
+import { Avatar } from '../../components/Avatar';
+import { Chip } from '../../components/Chip';
+import { SectionHeader } from '../../components/SectionHeader';
+import { spacing } from '../../components/theme';
 
 const DEPARTMENTS = ['CSE', 'ECE', 'EEE', 'MECH', 'CIVIL', 'IT'];
 
 export default function EditProfileScreen() {
-  const { profile, refreshProfile } = useAuthStore();
+  const { colors } = useAppTheme();
+  const profile = useAuthStore((s) => s.profile);
+  const refreshProfile = useAuthStore((s) => s.refreshProfile);
 
   const [fullName, setFullName] = useState(profile?.full_name || '');
   const [username, setUsername] = useState(profile?.username || '');
@@ -82,124 +89,139 @@ export default function EditProfileScreen() {
   };
 
   return (
-    <ScrollView>
-      <Screen>
-        <Button
-          title="Change Avatar"
-          variant="secondary"
-          onPress={handleAvatar}
-          style={styles.mb16}
-        />
-        <Input
-          label="Full Name"
-          value={fullName}
-          onChangeText={setFullName}
-          placeholder="Your name"
-        />
-        <Input
-          label="Username"
-          value={username}
-          onChangeText={setUsername}
-          placeholder="Username"
-        />
-        <Input
-          label="Bio"
-          value={bio}
-          onChangeText={setBio}
-          placeholder="About you"
-          multiline
-          numberOfLines={3}
-        />
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
+      <ScrollView contentContainerStyle={styles.scrollContent}>
+        <Screen>
+          {/* Avatar Section */}
+          <View style={styles.avatarSection}>
+            <Avatar
+              uri={profile?.avatar_url}
+              name={profile?.full_name || profile?.username}
+              size={80}
+            />
+            <Button
+              title="Change Photo"
+              variant="secondary"
+              size="sm"
+              icon="camera-outline"
+              onPress={handleAvatar}
+              style={{ marginTop: spacing.md }}
+            />
+          </View>
 
-        <Text style={styles.label}>Department</Text>
-        <View style={styles.pickerRow}>
-          {DEPARTMENTS.map((d) => (
-            <TouchableOpacity
-              key={d}
-              style={[styles.pickerItem, departmentId === d && styles.pickerActive]}
-              onPress={() => setDepartmentId(departmentId === d ? '' : d)}
-            >
-              <Text style={[styles.pickerText, departmentId === d && styles.pickerTextActive]}>
-                {d}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+          {/* Personal Info */}
+          <SectionHeader title="Personal Info" />
+          <Card>
+            <Input
+              label="Full Name"
+              value={fullName}
+              onChangeText={setFullName}
+              placeholder="Your name"
+              leftIcon="person-outline"
+            />
+            <Input
+              label="Username"
+              value={username}
+              onChangeText={setUsername}
+              placeholder="Username"
+              leftIcon="at-outline"
+            />
+            <Input
+              label="Bio"
+              value={bio}
+              onChangeText={setBio}
+              placeholder="About you"
+              leftIcon="document-text-outline"
+              multiline
+              numberOfLines={3}
+              style={{ textAlignVertical: 'top' }}
+            />
+          </Card>
 
-        <Text style={styles.label}>Skills</Text>
-        <View style={styles.skillRow}>
-          <TextInput
-            style={styles.skillInput}
-            value={skillInput}
-            onChangeText={setSkillInput}
-            placeholder="Add a skill"
-            placeholderTextColor={colors.textSecondary}
+          {/* Academic */}
+          <SectionHeader title="Academic" />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.chipScroll}
+          >
+            {DEPARTMENTS.map((d) => (
+              <Chip
+                key={d}
+                label={d}
+                selected={departmentId === d}
+                onPress={() => setDepartmentId(departmentId === d ? '' : d)}
+              />
+            ))}
+          </ScrollView>
+
+          {/* Skills */}
+          <SectionHeader title="Skills" />
+          <View style={styles.skillRow}>
+            <View style={{ flex: 1 }}>
+              <Input
+                value={skillInput}
+                onChangeText={setSkillInput}
+                placeholder="Add a skill"
+              />
+            </View>
+            <Button
+              title="Add"
+              size="sm"
+              onPress={addSkill}
+              style={{ alignSelf: 'flex-start', marginTop: spacing.xs }}
+            />
+          </View>
+          <View style={styles.chipRow}>
+            {skills.map((s) => (
+              <Chip
+                key={s}
+                label={`${s}  \u2715`}
+                onPress={() => removeSkill(s)}
+              />
+            ))}
+          </View>
+
+          {/* Save */}
+          <Button
+            title="Save"
+            onPress={handleSave}
+            loading={loading}
+            disabled={!isDirty}
+            icon="checkmark"
+            style={{ marginTop: spacing.lg }}
           />
-          <TouchableOpacity style={styles.addBtn} onPress={addSkill}>
-            <Text style={styles.addBtnText}>Add</Text>
-          </TouchableOpacity>
-        </View>
-        <View style={styles.chipRow}>
-          {skills.map((s) => (
-            <TouchableOpacity key={s} style={styles.chip} onPress={() => removeSkill(s)}>
-              <Text style={styles.chipText}>{s} {'\u2715'}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
-
-        <Button
-          title="Save"
-          onPress={handleSave}
-          loading={loading}
-          disabled={!isDirty}
-          style={styles.mt16}
-        />
-      </Screen>
-    </ScrollView>
+        </Screen>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  mb16: { marginBottom: 16 },
-  mt16: { marginTop: 16 },
-  label: { fontSize: 14, fontWeight: '500', color: colors.text, marginBottom: 6 },
-  pickerRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
-  pickerItem: {
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+  scrollContent: {
+    paddingBottom: spacing.xxl,
   },
-  pickerActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  pickerText: { fontSize: 13, color: colors.text },
-  pickerTextActive: { color: '#FFFFFF', fontWeight: '600' },
-  skillRow: { flexDirection: 'row', gap: 8, marginBottom: 8 },
-  skillInput: {
-    flex: 1,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    fontSize: 15,
-    color: colors.text,
-    backgroundColor: colors.surface,
+  avatarSection: {
+    alignItems: 'center',
+    marginBottom: spacing.lg,
   },
-  addBtn: {
-    backgroundColor: colors.primary,
-    paddingHorizontal: 16,
-    borderRadius: 10,
-    justifyContent: 'center',
+  chipScroll: {
+    gap: spacing.sm,
+    marginBottom: spacing.lg,
   },
-  addBtnText: { color: '#FFFFFF', fontWeight: '600', fontSize: 15 },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
-  chip: {
-    backgroundColor: '#EEF2FF',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
+  skillRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
   },
-  chipText: { fontSize: 13, color: colors.primary, fontWeight: '500' },
+  chipRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    marginBottom: spacing.sm,
+  },
 });

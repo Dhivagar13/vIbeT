@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vIbeT - Notes - Data Structures</title>
+  <link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-family-base);
+      background: linear-gradient(135deg, var(--screen-bg-gradient-light-start) 0%, var(--screen-bg-gradient-light-mid1) 50%, var(--screen-bg-gradient-light-mid2) 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: var(--space-xl);
+    }
+
+    [data-theme="dark"] body {
+      background: linear-gradient(135deg, var(--screen-bg-gradient-dark-start) 0%, var(--screen-bg-gradient-dark-mid1) 50%, var(--screen-bg-gradient-dark-mid2) 75%, var(--screen-bg-gradient-dark-end) 100%);
+    }
+
+    /* Phone Frame */
+    .phone-frame {
+      width: 375px;
+      min-height: 812px;
+      background: var(--color-background);
+      border-radius: 40px;
+      box-shadow: var(--shadow-xl), 0 0 0 1px var(--color-border);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-xl);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+
+    .status-icons {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    /* Header */
+    .header {
+      padding: var(--space-sm) var(--space-xl) var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .header h1 {
+      font-size: var(--text-heading-size);
+      font-weight: var(--text-heading-weight);
+      color: var(--color-text);
+      line-height: var(--text-heading-line-height);
+    }
+
+    .back-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-full);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      color: var(--color-text);
+    }
+
+    .back-btn:hover {
+      background: var(--color-border-light);
+    }
+
+    .back-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Search Bar */
+    .search-container {
+      padding: 0 var(--space-xl);
+      margin-bottom: var(--space-md);
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .search-bar svg {
+      width: 20px;
+      height: 20px;
+      color: var(--color-text-tertiary);
+    }
+
+    .search-bar input {
+      flex: 1;
+      border: none;
+      background: none;
+      font-size: var(--text-body-size);
+      color: var(--color-text);
+      outline: none;
+    }
+
+    .search-bar input::placeholder {
+      color: var(--color-text-tertiary);
+    }
+
+    /* Topic Filter Chips */
+    .chips-container {
+      padding: 0 var(--space-xl);
+      margin-bottom: var(--space-md);
+      display: flex;
+      gap: var(--space-sm);
+      overflow-x: auto;
+    }
+
+    .chips-container::-webkit-scrollbar { display: none; }
+
+    .chip {
+      padding: 7px var(--space-md);
+      border-radius: var(--radius-full);
+      font-size: var(--text-caption-medium-size);
+      font-weight: var(--text-caption-medium-weight);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .chip.selected {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+    }
+
+    .chip.unselected {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border: 1px solid var(--color-border);
+    }
+
+    /* Scroll Area */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 var(--space-xl);
+      padding-bottom: 80px;
+    }
+
+    .scroll-area::-webkit-scrollbar { width: 0; }
+
+    /* Notes Counter */
+    .notes-counter {
+      font-size: var(--text-caption-size);
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Note Card */
+    .note-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .note-card:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--color-primary);
+    }
+
+    .note-card-header {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+
+    .file-type-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-md);
+      background: var(--color-info-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    [data-theme="dark"] .file-type-icon {
+      background: var(--color-info-dark-light);
+    }
+
+    .file-type-icon.svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    .file-type-icon.svg svg {
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: var(--color-info);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .note-card-content {
+      flex: 1;
+    }
+
+    .note-title {
+      font-size: var(--text-body-medium-size);
+      font-weight: var(--text-body-medium-weight);
+      color: var(--color-text);
+      margin-bottom: var(--space-xs);
+      line-height: var(--text-body-medium-line-height);
+    }
+
+    .note-description {
+      font-size: var(--text-body-size);
+      color: var(--color-text-secondary);
+      margin-bottom: var(--space-md);
+      line-height: var(--text-body-line-height);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .note-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .note-meta-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    .note-date {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--text-caption-size);
+      color: var(--color-text-tertiary);
+    }
+
+    .note-date svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .download-indicator {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: var(--text-caption-size);
+      font-weight: var(--font-weight-medium);
+      color: var(--color-success);
+    }
+
+    .download-indicator.svg svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .download-indicator.svg svg {
+      fill: none;
+      stroke: var(--color-success);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .note-size {
+      font-size: var(--text-caption-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text-tertiary);
+    }
+
+    .note-size-value {
+      color: var(--color-text-secondary);
+    }
+
+    /* Empty State */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-huge) var(--space-xxl);
+      text-align: center;
+    }
+
+    .empty-state svg {
+      width: 56px;
+      height: 56px;
+      color: var(--color-text-tertiary);
+      margin-bottom: var(--space-lg);
+    }
+
+    .empty-state svg circle,
+    .empty-state svg.line {
+      stroke: var(--color-text-tertiary);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .empty-state h3 {
+      font-size: var(--text-body-medium-size);
+      font-weight: var(--text-body-medium-weight);
+      color: var(--color-text);
+      margin-bottom: var(--space-xs);
+    }
+
+    .empty-state p {
+      font-size: var(--text-caption-size);
+      color: var(--color-text-secondary);
+    }
+
+    /* View Toggle */
+    .view { display: none; flex-direction: column; height: 100%; }
+    .view.active { display: flex; }
+
+    /* View Toggle Controls */
+    .view-toggle {
+      position: fixed;
+      top: var(--space-xl);
+      right: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      z-index: 100;
+    }
+
+    .view-label {
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      text-align: center;
+    }
+
+    .toggle-btn {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-sm) var(--space-lg);
+      cursor: pointer;
+      font-size: var(--text-caption-size);
+      font-weight: var(--text-caption-medium-weight);
+      color: var(--color-text);
+      box-shadow: var(--shadow-md);
+      transition: all 0.15s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .toggle-btn:hover { box-shadow: var(--shadow-lg); }
+
+    .toggle-btn.active {
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      border-color: var(--color-primary);
+    }
+
+    /* Tab Bar */
+    .tab-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--color-glass-light);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--color-glass-border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 var(--space-md);
+      padding-bottom: var(--space-sm);
+    }
+
+    [data-theme="dark"] .tab-bar {
+      background: var(--color-glass-dark);
+      border-top-color: var(--color-glass-border-dark);
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-item.active {
+      background: var(--color-primary);
+    }
+
+    .tab-item svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: var(--color-text-tertiary);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tab-item.active svg {
+      stroke: var(--color-text-inverse);
+    }
+
+    .tab-item span {
+      font-size: var(--text-small-size);
+      font-weight: var(--text-small-weight);
+      color: var(--color-text-tertiary);
+    }
+
+    .tab-item.active span {
+      color: var(--color-text-inverse);
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      position: fixed;
+      top: var(--space-xl);
+      right: var(--space-xl);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-full);
+      padding: var(--space-sm) var(--space-md);
+      cursor: pointer;
+      font-size: var(--text-caption-size);
+      color: var(--color-text);
+      box-shadow: var(--shadow-md);
+      font-family: var(--font-family-base);
+      z-index: 100;
+    }
+
+    .theme-toggle:hover {
+      box-shadow: var(--shadow-lg);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Theme Toggle -->
+  <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+
+  <!-- View Switcher Controls -->
+  <div class="view-toggle">
+    <span class="view-label">Mockup Views</span>
+    <button class="toggle-btn active" onclick="switchView('list')">Notes List</button>
+    <button class="toggle-btn" onclick="switchView('empty')">Empty State</button>
+  </div>
+
+  <!-- Phone Frame -->
+  <div class="phone-frame">
+
+    <!-- VIEW 1: Notes List -->
+    <div class="view active" id="v-list">
+
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+        </div>
+      </div>
+
+      <!-- Header -->
+      <div class="header">
+        <div class="header-left">
+          <button class="back-btn" title="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h1>Data Structures</h1>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-container">
+        <div class="search-bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search notes...">
+        </div>
+      </div>
+
+      <!-- Topic Filter Chips -->
+      <div class="chips-container">
+        <div class="chip selected">All</div>
+        <div class="chip unselected">Arrays</div>
+        <div class="chip unselected">Linked Lists</div>
+        <div class="chip unselected">Trees</div>
+        <div class="chip unselected">Graphs</div>
+      </div>
+
+      <!-- Notes Counter -->
+      <div class="notes-counter">12 notes found</div>
+
+      <!-- Notes List -->
+      <div class="scroll-area">
+
+        <!-- Note 1 -->
+        <div class="note-card">
+          <div class="note-card-header">
+            <div class="file-type-icon">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div class="note-card-content">
+              <div class="note-title">Arrays - Introduction and Implementation</div>
+              <p class="note-description">Covers array declaration, memory representation, types of arrays (1D, 2D, 3D), and basic operations like traversal, insertion, and deletion with time complexity analysis.</p>
+            </div>
+          </div>
+          <div class="note-meta">
+            <div class="note-meta-left">
+              <div class="note-date">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11h6v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2v6z"/><circle cx="12" cy="12" r="3"/></svg>
+                Aug 12, 2026
+              </div>
+              <div class="download-indicator">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
+                <span>32</span>
+              </div>
+            </div>
+            <span class="note-size">Size: <span class="note-size-value">2.4 MB</span></span>
+          </div>
+        </div>
+
+        <!-- Note 2 -->
+        <div class="note-card">
+          <div class="note-card-header">
+            <div class="file-type-icon">
+              <svg viewBox="0 0 24 24"><path d="M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7z"/><path d="M9 5V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M4 10h16"/><path d="M10 15h2v2h-2zm0 4h2v2h-2z"/></svg>
+            </div>
+            <div class="note-card-content">
+              <div class="note-title">Linked Lists - Singly and Doubly</div>
+              <p class="note-description">Detailed comparison of singly and doubly linked lists, pointer manipulation, memory allocation differences, and implementation code in C++ and Java.</p>
+            </div>
+          </div>
+          <div class="note-meta">
+            <div class="note-meta-left">
+              <div class="note-date">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11h6v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2v6z"/><circle cx="12" cy="12" r="3"/></svg>
+                Aug 10, 2026
+              </div>
+              <div class="download-indicator">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
+                <span>18</span>
+              </div>
+            </div>
+            <span class="note-size">Size: <span class="note-size-value">1.8 MB</span></span>
+          </div>
+        </div>
+
+        <!-- Note 3 -->
+        <div class="note-card">
+          <div class="note-card-header">
+            <div class="file-type-icon">
+              <svg viewBox="0 0 24 24"><path d="M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7z"/><path d="M9 5V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M4 10h16"/><path d="M10 15h2v2h-2zm0 4h2v2h-2z"/></svg>
+            </div>
+            <div class="note-card-content">
+              <div class="note-title">Binary Trees and Traversals</div>
+              <p class="note-description">Tree terminology, types of binary trees, DFS and BFS traversals (preorder, inorder, postorder, level order), and binary search tree operations.</p>
+            </div>
+          </div>
+          <div class="note-meta">
+            <div class="note-meta-left">
+              <div class="note-date">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11h6v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2v6z"/><circle cx="12" cy="12" r="3"/></svg>
+                Aug 8, 2026
+              </div>
+              <div class="download-indicator">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
+                <span>45</span>
+              </div>
+            </div>
+            <span class="note-size">Size: <span class="note-size-value">3.1 MB</span></span>
+          </div>
+        </div>
+
+        <!-- Note 4 -->
+        <div class="note-card">
+          <div class="note-card-header">
+            <div class="file-type-icon">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div class="note-card-content">
+              <div class="note-title">Graphs - Representation and Algorithms</div>
+              <p class="note-description">Graph terminology, adjacency matrix and list representations, BFS and DFS algorithms, shortest path algorithms (Dijkstra, Bellman-Ford), MST.</p>
+            </div>
+          </div>
+          <div class="note-meta">
+            <div class="note-meta-left">
+              <div class="note-date">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11h6v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2v6z"/><circle cx="12" cy="12" r="3"/></svg>
+                Aug 5, 2026
+              </div>
+              <div class="download-indicator">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
+                <span>24</span>
+              </div>
+            </div>
+            <span class="note-size">Size: <span class="note-size-value">4.2 MB</span></span>
+          </div>
+        </div>
+
+        <!-- Note 5 -->
+        <div class="note-card">
+          <div class="note-card-header">
+            <div class="file-type-icon">
+              <svg viewBox="0 0 24 24"><path d="M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7z"/><path d="M9 5V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M4 10h16"/><path d="M10 15h2v2h-2zm0 4h2v2h-2z"/></svg>
+            </div>
+            <div class="note-card-content">
+              <div class="note-title">Stacks and Queues - Complete Guide</div>
+              <p class="note-description">Stack and queue ADTs, implementation using arrays and linked lists, applications (infix to postfix, circular queue), and time complexity analysis.</p>
+            </div>
+          </div>
+          <div class="note-meta">
+            <div class="note-meta-left">
+              <div class="note-date">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11h6v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2v6z"/><circle cx="12" cy="12" r="3"/></svg>
+                Aug 3, 2026
+              </div>
+              <div class="download-indicator">
+                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>
+                <span>27</span>
+              </div>
+            </div>
+            <span class="note-size">Size: <span class="note-size-value">1.6 MB</span></span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- VIEW 2: Empty State -->
+    <div class="view" id="v-empty">
+
+      <!-- Status Bar -->
+      <div class="status-bar">
+        <span>9:41</span>
+        <div class="status-icons">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+        </div>
+      </div>
+
+      <!-- Header -->
+      <div class="header">
+        <div class="header-left">
+          <button class="back-btn" title="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <h1>Data Structures</h1>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="search-container">
+        <div class="search-bar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search notes...">
+        </div>
+      </div>
+
+      <!-- Topic Filter Chips -->
+      <div class="chips-container">
+        <div class="chip unselected">All</div>
+        <div class="chip selected">Arrays</div>
+        <div class="chip unselected">Linked Lists</div>
+        <div class="chip unselected">Trees</div>
+        <div class="chip unselected">Graphs</div>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="16" x2="12" y2="12"/>
+          <line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <h3>No notes found</h3>
+        <p>No notes match the "Arrays" filter. Try selecting a different topic or clearing the search.</p>
+      </div>
+
+    </div>
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span>Home</span>
+      </div>
+      <div class="tab-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+        <span>Learn</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+          <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>Campus</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="16"/>
+          <line x1="8" y1="12" x2="16" y2="12"/>
+        </svg>
+        <span>Create</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+        <span>Profile</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchView(view) {
+      const frames = document.querySelectorAll('[id^="view-"]');
+      const buttons = document.querySelectorAll('.toggle-btn');
+
+      buttons.forEach(btn => btn.classList.remove('active'));
+
+      if (view === 'list') {
+        document.getElementById('view-list')?.parentElement.style.display = '';
+        document.getElementById('view-empty')?.parentElement.style.display = 'none';
+        buttons[0].classList.add('active');
+      } else {
+        document.getElementById('view-empty')?.parentElement.style.display = '';
+        document.getElementById('view-list')?.parentElement.style.display = 'none';
+        buttons[1].classList.add('active');
+      }
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      html.setAttribute('data-theme', current === 'light' ? 'dark' : 'light');
+    }
+  </script>
+</body>
+</html>

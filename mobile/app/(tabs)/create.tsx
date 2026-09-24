@@ -1,88 +1,66 @@
 import { useState } from 'react';
-import { Alert, Text, TouchableOpacity, View, StyleSheet } from 'react-native';
-import { useRouter } from 'expo-router';
-import { itemsApi } from '../../lib/api';
-import { Screen, Input, Button } from '../../components/ui';
-import { colors } from '../../components/theme';
+import { View, StyleSheet } from 'react-native';
+import { useAuthStore } from '../../stores/authStore';
+import { Screen } from '../../components/ui';
+import { SegmentedControl } from '../../components/SegmentedControl';
+import { StaffDashboardSection, StaffCreateSection } from '../../components/features/staff';
+import { spacing } from '../../components/theme';
 
-const ITEM_TYPES = ['note', 'question_paper', 'announcement'] as const;
+type StaffTab = 'dashboard' | 'create';
+
+const TABS = [
+  { value: 'dashboard', label: 'Dashboard', icon: 'grid-outline' as const },
+  { value: 'create', label: 'Create', icon: 'add-circle-outline' as const },
+] as const;
 
 export default function CreateScreen() {
-  const router = useRouter();
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [type, setType] = useState<string>('note');
-  const [loading, setLoading] = useState(false);
+  const role = useAuthStore((s) => s.profile?.role);
+  const isFacultyOrAdmin = role === 'faculty' || role === 'admin';
+  const [activeTab, setActiveTab] = useState<StaffTab>('create');
 
-  const handleSubmit = async () => {
-    if (!title.trim()) {
-      Alert.alert('Error', 'Title is required');
-      return;
-    }
-    setLoading(true);
-    try {
-      await itemsApi.create({
-        title: title.trim(),
-        description: description.trim() || undefined,
-        type,
-      });
-      setTitle('');
-      setDescription('');
-      setType('note');
-      Alert.alert('Success', 'Item created!');
-      router.push('/');
-    } catch (err) {
-      Alert.alert('Error', err instanceof Error ? err.message : 'Failed to create');
-    } finally {
-      setLoading(false);
-    }
-  };
+  if (!isFacultyOrAdmin) {
+    return (
+      <Screen style={styles.container}>
+        <StaffCreateSection />
+      </Screen>
+    );
+  }
 
   return (
-    <Screen>
-      <Input label="Title" value={title} onChangeText={setTitle} placeholder="Enter title" />
-      <Input
-        label="Description"
-        value={description}
-        onChangeText={setDescription}
-        placeholder="Enter description (optional)"
-        multiline
-        numberOfLines={4}
-        style={{ textAlignVertical: 'top' }}
-      />
-      <Text style={styles.label}>Type</Text>
-      <View style={styles.pickerRow}>
-        {ITEM_TYPES.map((t) => (
-          <TouchableOpacity
-            key={t}
-            style={[styles.pickerItem, type === t && styles.pickerActive]}
-            onPress={() => setType(t)}
-          >
-            <Text style={[styles.pickerText, type === t && styles.pickerTextActive]}>
-              {t.replace('_', ' ')}
-            </Text>
-          </TouchableOpacity>
-        ))}
+    <Screen style={styles.container}>
+      <View style={styles.tabBarContainer}>
+        <SegmentedControl
+          options={TABS}
+          selected={activeTab}
+          onSelect={(val) => setActiveTab(val as StaffTab)}
+          style={styles.segmented}
+        />
       </View>
-      <Button title="Create Item" onPress={handleSubmit} loading={loading} />
+
+      <View style={styles.contentContainer}>
+        {activeTab === 'dashboard' ? (
+          <StaffDashboardSection onSwitchToCreate={() => setActiveTab('create')} />
+        ) : (
+          <StaffCreateSection onSuccessNavigate={() => setActiveTab('dashboard')} />
+        )}
+      </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  label: { fontSize: 14, fontWeight: '500', color: colors.text, marginBottom: 6 },
-  pickerRow: { flexDirection: 'row', gap: 8, marginBottom: 16 },
-  pickerItem: {
+  container: {
     flex: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
   },
-  pickerActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  pickerText: { fontSize: 13, color: colors.text, textTransform: 'capitalize' },
-  pickerTextActive: { color: '#FFFFFF', fontWeight: '600' },
+  tabBarContainer: {
+    paddingHorizontal: spacing.sm,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.sm,
+  },
+  segmented: {
+    marginBottom: spacing.xs,
+  },
+  contentContainer: {
+    flex: 1,
+  },
 });

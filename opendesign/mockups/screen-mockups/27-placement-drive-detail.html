@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vIbeT - Drive Detail</title>
+<link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font-family-base);background:linear-gradient(135deg,var(--screen-bg-gradient-light-start) 0%,var(--screen-bg-gradient-light-mid1) 50%,var(--screen-bg-gradient-light-mid2) 100%);min-height:100vh;display:flex;justify-content:center;padding:var(--space-xl);}
+[data-theme="dark"] body{background:linear-gradient(135deg,var(--screen-bg-gradient-dark-start) 0%,var(--screen-bg-gradient-dark-mid1) 50%,var(--screen-bg-gradient-dark-mid2) 75%,var(--screen-bg-gradient-dark-end) 100%);}
+.phone-frame{width:375px;min-height:812px;background:var(--color-background);border-radius:40px;box-shadow:var(--shadow-xl),0 0 0 1px var(--color-border);overflow:hidden;position:relative;display:flex;flex-direction:column;}
+.status-bar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-xl);font-size:14px;font-weight:600;color:var(--color-text);flex-shrink:0;}
+.status-icons{display:flex;gap:var(--space-xs);align-items:center;}
+.top-nav{display:flex;align-items:center;gap:12px;padding:var(--space-md) var(--space-xl);}
+.back-btn{width:36px;height:36px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.back-btn svg{width:18px;height:18px;stroke:var(--color-text);fill:none;stroke-width:2;}
+.nav-title{flex:1;font-size:14px;font-weight:700;color:var(--color-text);text-align:center;}
+.bookmark{width:36px;height:36px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.bookmark svg{width:18px;height:18px;stroke:var(--color-text-secondary);fill:none;stroke-width:2;}
+.share{width:36px;height:36px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.share svg{width:16px;height:16px;stroke:var(--color-text-secondary);fill:none;stroke-width:2;}
+.scroll{flex:1;overflow-y:auto;padding:0 0 96px;}
+.hero{margin:0 var(--space-xl);background:linear-gradient(135deg,#7C3AED 0%,#A78BFA 60%,#F472B6 100%);border-radius:28px;padding:var(--space-xl);color:#fff;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;right:-30px;top:-30px;width:140px;height:140px;background:rgba(255,255,255,0.12);border-radius:50%;}
+.hero-top{display:flex;gap:14px;align-items:center;position:relative;z-index:1;}
+.hero-logo{width:52px;height:52px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;color:#7C3AED;font-weight:800;font-size:16px;flex-shrink:0;box-shadow:0 4px 16px rgba(0,0,0,0.15);}
+.hero-main{flex:1;}
+.hero-company{font-size:11px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;opacity:0.9;}
+.hero-role{font-size:18px;font-weight:700;margin-top:2px;line-height:1.2;}
+.hero-loc{font-size:12px;opacity:0.85;margin-top:3px;display:flex;align-items:center;gap:4px;}
+.hero-loc svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2;}
+.hero-stats{display:flex;gap:10px;margin-top:14px;position:relative;z-index:1;}
+.hero-stat{flex:1;background:rgba(255,255,255,0.15);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:10px 12px;text-align:center;}
+.hero-stat-label{font-size:10px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;opacity:0.85;}
+.hero-stat-value{font-size:16px;font-weight:800;margin-top:2px;}
+.hero-stat-sub{font-size:10px;opacity:0.75;}
+.deadline-strip{margin:12px var(--space-xl) 0;background:#FFFBEB;border:1px solid #FDE68A;border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:10px;}
+.deadline-strip svg{width:18px;height:18px;stroke:#D97706;fill:none;stroke-width:2;flex-shrink:0;}
+.deadline-strip-text{flex:1;}
+.deadline-strip-title{font-size:12px;font-weight:700;color:#92400E;}
+.deadline-strip-sub{font-size:11px;color:#B45309;}
+.deadline-count{font-size:11px;font-weight:700;color:#fff;background:#D97706;padding:6px 10px;border-radius:9999px;}
+.tabs{display:flex;gap:6px;padding:14px var(--space-xl) 0;}
+.tab{flex:1;padding:10px 8px;border-radius:9999px;font-size:12px;font-weight:700;text-align:center;cursor:pointer;transition:all 0.2s ease;border:1px solid var(--color-border);}
+.tab.active{background:var(--color-primary);color:#fff;border-color:var(--color-primary);box-shadow:0 4px 12px rgba(124,58,237,0.25);}
+.tab.idle{background:var(--color-surface);color:var(--color-text-secondary);}
+.content{padding:var(--space-lg) var(--space-xl) 0;}
+.card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:var(--space-lg);margin-bottom:var(--space-md);}
+.card-title{font-size:13px;font-weight:700;color:var(--color-text);display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.card-title svg{width:16px;height:16px;stroke:var(--color-primary);fill:none;stroke-width:2;}
+.card-text{font-size:13px;color:var(--color-text-secondary);line-height:1.6;}
+.elig-list{display:flex;flex-direction:column;gap:10px;}
+.elig-item{display:flex;gap:10px;align-items:flex-start;}
+.elig-check{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.elig-check.pass{background:#ECFDF5;border:1px solid #A7F3D0;}
+.elig-check.fail{background:#FFF1F2;border:1px solid #FECDD3;}
+.elig-check svg{width:12px;height:12px;stroke-width:2.5;fill:none;}
+.elig-check.pass svg{stroke:#059669;}
+.elig-check.fail svg{stroke:#E11D48;}
+.elig-label{font-size:13px;font-weight:600;color:var(--color-text);}
+.elig-sub{font-size:11px;color:var(--color-text-tertiary);margin-top:1px;}
+.elig-tag{font-size:10px;font-weight:700;padding:3px 8px;border-radius:9999px;margin-left:auto;flex-shrink:0;}
+.elig-tag.pass{background:#ECFDF5;color:#059669;}
+.elig-tag.fail{background:#FFF1F2;color:#E11D48;}
+.timeline{position:relative;padding-left:22px;}
+.timeline::before{content:'';position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--color-border);border-radius:9999px;}
+.step{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px;position:relative;}
+.step:last-child{margin-bottom:0;}
+.step-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--color-border);background:var(--color-surface);flex-shrink:0;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;margin-top:2px;}
+.step.active .step-dot{background:var(--color-primary);border-color:var(--color-primary);box-shadow:0 0 0 4px rgba(124,58,237,0.15);}
+.step.active .step-dot::after{content:'';width:6px;height:6px;background:#fff;border-radius:50%;}
+.step.done .step-dot{background:var(--color-success);border-color:var(--color-success);}
+.step.done .step-dot svg{width:10px;height:10px;stroke:#fff;fill:none;stroke-width:3;}
+.step-title{font-size:13px;font-weight:700;color:var(--color-text);}
+.step.active .step-title{color:var(--color-primary);}
+.step-desc{font-size:11px;color:var(--color-text-secondary);margin-top:2px;}
+.step-date{font-size:11px;font-weight:600;color:var(--color-text-tertiary);margin-top:3px;}
+.skill-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.skill-chip{font-size:11px;font-weight:600;padding:6px 10px;border-radius:9999px;background:var(--color-background);border:1px solid var(--color-border);color:var(--color-text-secondary);}
+.doc-list{display:flex;flex-direction:column;gap:8px;margin-top:8px;}
+.doc-item{display:flex;align-items:center;gap:10px;background:var(--color-background);border:1px solid var(--color-border);border-radius:12px;padding:10px 12px;}
+.doc-icon{width:32px;height:32px;border-radius:8px;background:color-mix(in oklch,var(--color-primary) 12%,transparent);display:flex;align-items:center;justify-content:center;}
+.doc-icon svg{width:16px;height:16px;stroke:var(--color-primary);fill:none;stroke-width:2;}
+.doc-name{flex:1;font-size:12px;font-weight:600;color:var(--color-text);}
+.doc-size{font-size:11px;color:var(--color-text-tertiary);}
+.bottom-bar{position:absolute;bottom:0;left:0;right:0;background:var(--color-glass-light);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--color-glass-border-light);padding:12px var(--space-xl) 16px;display:flex;gap:10px;align-items:center;}
+[data-theme="dark"] .bottom-bar{background:var(--color-glass-dark);border-top-color:var(--color-glass-border-dark);}
+.btn-ghost{flex:1;padding:12px;border-radius:9999px;font-size:13px;font-weight:700;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);cursor:pointer;font-family:var(--font-family-base);}
+.btn-primary{flex:1.6;padding:12px;border-radius:9999px;font-size:13px;font-weight:700;background:var(--color-primary);color:#fff;border:none;cursor:pointer;box-shadow:0 6px 18px rgba(124,58,237,0.3);font-family:var(--font-family-base);display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-primary svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;}
+.theme-toggle{position:fixed;top:16px;right:16px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:9999px;padding:6px 12px;font-size:11px;font-weight:600;color:var(--color-text);cursor:pointer;box-shadow:var(--shadow-md);z-index:10;}
+</style>
+</head>
+<body>
+<button class="theme-toggle" onclick="document.documentElement.setAttribute('data-theme',document.documentElement.getAttribute('data-theme')==='light'?'dark':'light')">Toggle Theme</button>
+<div class="phone-frame">
+<div class="status-bar"><span>9:41</span><div class="status-icons"><svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+<div class="top-nav"><div class="back-btn"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div><span class="nav-title">Drive Details</span><div class="bookmark"><svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg></div><div class="share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div></div>
+<div class="scroll">
+<div class="hero">
+<div class="hero-top"><div class="hero-logo">AM</div><div class="hero-main"><div class="hero-company">Amazon - Featured Drive</div><div class="hero-role">SDE - 1 (Full Time)</div><div class="hero-loc"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Bengaluru, Hybrid - 2026 Batch</div></div></div>
+<div class="hero-stats"><div class="hero-stat"><div class="hero-stat-label">Package</div><div class="hero-stat-value">18 LPA</div><div class="hero-stat-sub">CTC</div></div><div class="hero-stat"><div class="hero-stat-label">Applicants</div><div class="hero-stat-value">342</div><div class="hero-stat-sub">Applied</div></div><div class="hero-stat"><div class="hero-stat-label">Type</div><div class="hero-stat-value">Full Time</div><div class="hero-stat-sub">On-campus</div></div></div>
+</div>
+<div class="deadline-strip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><div class="deadline-strip-text"><div class="deadline-strip-title">Application closes in 3 days</div><div class="deadline-strip-sub">Deadline: Aug 28, 2026 - 11:59 PM</div></div><span class="deadline-count">3 days left</span></div>
+<div class="tabs"><span class="tab active">Overview</span><span class="tab idle">Eligibility</span><span class="tab idle">Process</span></div>
+<div class="content">
+<div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg> About Company</div><div class="card-text">Amazon is a global technology leader focused on e-commerce, cloud computing and AI. This drive is for SDE 1 roles across Bengaluru teams. You will build scalable distributed systems serving millions of customers, with mentorship and growth tracks for fresh graduates.</div><div class="skill-chips"><span class="skill-chip">DSA</span><span class="skill-chip">System Design</span><span class="skill-chip">Java / C++</span><span class="skill-chip">SQL</span><span class="skill-chip">Cloud</span></div></div>
+<div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg> Eligibility Check</div><div class="elig-list">
+<div class="elig-item"><div class="elig-check pass"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div><div class="elig-label">CGPA >= 7.0</div><div class="elig-sub">Your CGPA: 8.2</div></div><span class="elig-tag pass">Eligible</span></div>
+<div class="elig-item"><div class="elig-check pass"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div><div class="elig-label">No active backlogs</div><div class="elig-sub">0 backlogs found</div></div><span class="elig-tag pass">Clear</span></div>
+<div class="elig-item"><div class="elig-check pass"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div><div class="elig-label">B.Tech CSE / ECE / IT</div><div class="elig-sub">Your branch: CSE</div></div><span class="elig-tag pass">Match</span></div>
+<div class="elig-item"><div class="elig-check fail"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div><div><div class="elig-label">Internship experience preferred</div><div class="elig-sub">Add to resume to improve shortlist</div></div><span class="elig-tag fail">Optional</span></div>
+</div></div>
+<div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Selection Process</div><div class="timeline">
+<div class="step done"><div class="step-dot"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div><div><div class="step-title">Registration</div><div class="step-desc">Submit resume and application form</div><div class="step-date">Aug 20 - Aug 28</div></div></div>
+<div class="step active"><div class="step-dot"></div><div><div class="step-title">Online Assessment</div><div class="step-desc">DSA + Aptitude - 90 mins</div><div class="step-date">Aug 30 - Online</div></div></div>
+<div class="step"><div class="step-dot"></div><div><div class="step-title">Technical Interviews</div><div class="step-desc">2 rounds - DSA and system design</div><div class="step-date">Sep 05 - On campus</div></div></div>
+<div class="step"><div class="step-dot"></div><div><div class="step-title">HR Interview & Offer</div><div class="step-desc">Culture fit and compensation discussion</div><div class="step-date">Sep 08</div></div></div>
+</div></div>
+<div class="card"><div class="card-title"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Required Documents</div><div class="doc-list">
+<div class="doc-item"><div class="doc-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><span class="doc-name">Updated Resume</span><span class="doc-size">PDF - 2 pages</span></div>
+<div class="doc-item"><div class="doc-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><span class="doc-name">Academic Transcripts</span><span class="doc-size">PDF</span></div>
+<div class="doc-item"><div class="doc-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></div><span class="doc-name">Government ID Proof</span><span class="doc-size">Required at venue</span></div>
+</div></div>
+</div>
+</div>
+<div class="bottom-bar"><button class="btn-ghost">Check Eligibility</button><button class="btn-primary">Apply Now <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button></div>
+</div>
+</body>
+</html>

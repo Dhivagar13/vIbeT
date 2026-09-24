@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vIbeT - Active Assessment</title>
+<link rel="stylesheet" href="../../design-systems/vibet-product/tokens/colors_and_type.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:var(--font-family-base);background:linear-gradient(135deg,var(--screen-bg-gradient-light-start) 0%,var(--screen-bg-gradient-light-mid1) 50%,var(--screen-bg-gradient-light-mid2) 100%);min-height:100vh;display:flex;justify-content:center;padding:var(--space-xl);}
+[data-theme="dark"] body{background:linear-gradient(135deg,var(--screen-bg-gradient-dark-start) 0%,var(--screen-bg-gradient-dark-mid1) 50%,var(--screen-bg-gradient-dark-mid2) 75%,var(--screen-bg-gradient-dark-end) 100%);}
+.phone-frame{width:375px;min-height:812px;background:var(--color-background);border-radius:40px;box-shadow:var(--shadow-xl),0 0 0 1px var(--color-border);overflow:hidden;position:relative;display:flex;flex-direction:column;}
+.status-bar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 var(--space-xl);font-size:14px;font-weight:600;color:var(--color-text);flex-shrink:0;}
+.status-icons{display:flex;gap:var(--space-xs);align-items:center;}
+.top-bar{display:flex;align-items:center;gap:10px;padding:10px var(--space-xl);}
+.back-btn{width:32px;height:32px;border-radius:50%;background:var(--color-surface);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.back-btn svg{width:16px;height:16px;stroke:var(--color-text);fill:none;stroke-width:2;}
+.top-title{flex:1;font-size:13px;font-weight:700;color:var(--color-text);text-align:center;line-height:1.2;}
+.top-title span{font-size:11px;font-weight:600;color:var(--color-text-secondary);display:block;}
+.timer-pill{display:flex;align-items:center;gap:5px;background:var(--color-warning);color:#fff;padding:6px 10px;border-radius:9999px;font-size:12px;font-weight:700;flex-shrink:0;box-shadow:0 4px 12px rgba(245,158,11,0.3);}
+.timer-pill svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:2;}
+.progress-area{padding:10px var(--space-xl) 0;}
+.progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.progress-label{font-size:11px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:var(--color-text-tertiary);}
+.progress-count{font-size:11px;font-weight:700;color:var(--color-primary);}
+.progress-track{height:6px;background:var(--color-border);border-radius:9999px;overflow:hidden;display:flex;gap:2px;padding:2px;}
+.progress-seg{flex:1;height:100%;border-radius:9999px;}
+.progress-seg.done{background:var(--color-success);}
+.progress-seg.active{background:var(--color-primary);}
+.progress-seg.todo{background:transparent;}
+.dots{display:flex;gap:6px;padding:10px var(--space-xl) 0;overflow-x:auto;}
+.dots::-webkit-scrollbar{display:none;}
+.dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;cursor:pointer;border:1px solid var(--color-border);}
+.dot.done{background:var(--color-success);color:#fff;border-color:var(--color-success);}
+.dot.current{background:var(--color-primary);color:#fff;border-color:var(--color-primary);box-shadow:0 0 0 4px rgba(124,58,237,0.15);}
+.dot.todo{background:var(--color-surface);color:var(--color-text-tertiary);}
+.dot.flagged{background:#FFFBEB;color:#D97706;border-color:#FDE68A;}
+.scroll{flex:1;overflow-y:auto;padding:14px var(--space-xl) 0;}
+.question-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:24px;padding:var(--space-xl);margin-bottom:14px;}
+.q-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.q-number{font-size:11px;font-weight:700;letter-spacing:0.6px;text-transform:uppercase;color:var(--color-primary);background:color-mix(in oklch,var(--color-primary) 10%,transparent);padding:5px 10px;border-radius:9999px;}
+.q-flag{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--color-text-tertiary);cursor:pointer;border:1px solid var(--color-border);padding:5px 10px;border-radius:9999px;background:var(--color-background);}
+.q-flag svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2;}
+.q-text{font-size:15px;font-weight:700;color:var(--color-text);line-height:1.5;}
+.q-code{margin-top:12px;background:var(--color-background);border:1px solid var(--color-border);border-radius:12px;padding:12px;font-family:var(--font-family-mono);font-size:12px;color:var(--color-text);line-height:1.5;overflow-x:auto;}
+.options{display:flex;flex-direction:column;gap:10px;padding:0 var(--space-xl) 14px;}
+.option{display:flex;gap:12px;align-items:center;background:var(--color-surface);border:2px solid var(--color-border);border-radius:16px;padding:14px 16px;cursor:pointer;transition:all 0.2s ease;}
+.option:hover{border-color:color-mix(in oklch,var(--color-primary) 30%,transparent);transform:translateY(-1px);box-shadow:var(--shadow-sm);}
+.option.selected{border-color:var(--color-primary);background:color-mix(in oklch,var(--color-primary) 6%,var(--color-surface));}
+.option-letter{width:32px;height:32px;border-radius:50%;background:var(--color-background);border:2px solid var(--color-border);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--color-text-secondary);flex-shrink:0;transition:all 0.2s ease;}
+.option.selected .option-letter{background:var(--color-primary);border-color:var(--color-primary);color:#fff;}
+.option-text{font-size:13px;font-weight:600;color:var(--color-text);line-height:1.4;flex:1;}
+.option-check{width:20px;height:20px;border-radius:50%;border:2px solid var(--color-border);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.option.selected .option-check{border-color:var(--color-primary);background:var(--color-primary);}
+.option.selected .option-check svg{width:12px;height:12px;stroke:#fff;fill:none;stroke-width:3;}
+.bottom-bar{padding:14px var(--space-xl) 22px;display:flex;gap:10px;align-items:center;background:var(--color-glass-light);backdrop-filter:blur(20px);border-top:1px solid var(--color-glass-border-light);}
+[data-theme="dark"] .bottom-bar{background:var(--color-glass-dark);border-top-color:var(--color-glass-border-dark);}
+.btn-prev{padding:12px 18px;border-radius:9999px;font-size:13px;font-weight:700;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text);cursor:pointer;font-family:var(--font-family-base);display:flex;align-items:center;gap:6px;}
+.btn-prev svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;}
+.btn-next{flex:1;padding:12px;border-radius:9999px;font-size:13px;font-weight:700;background:var(--color-primary);color:#fff;border:none;cursor:pointer;font-family:var(--font-family-base);display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 18px rgba(124,58,237,0.3);}
+.btn-next svg{width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;}
+.btn-submit{padding:12px 16px;border-radius:9999px;font-size:13px;font-weight:700;background:var(--color-surface);border:1px solid var(--color-border);color:var(--color-text-secondary);cursor:pointer;font-family:var(--font-family-base);}
+.theme-toggle{position:fixed;top:16px;right:16px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:9999px;padding:6px 12px;font-size:11px;font-weight:600;color:var(--color-text);cursor:pointer;box-shadow:var(--shadow-md);z-index:10;}
+</style>
+</head>
+<body>
+<button class="theme-toggle" onclick="document.documentElement.setAttribute('data-theme',document.documentElement.getAttribute('data-theme')==='light'?'dark':'light')">Toggle Theme</button>
+<div class="phone-frame">
+<div class="status-bar"><span>9:41</span><div class="status-icons"><svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg><svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg></div></div>
+<div class="top-bar"><div class="back-btn"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg></div><div class="top-title">Binary Trees & Graphs <span>DSA - Hard - 15 Questions</span></div><div class="timer-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 18:42</div></div>
+<div class="progress-area"><div class="progress-top"><span class="progress-label">Question 6 of 15</span><span class="progress-count">40% Complete</span></div><div class="progress-track"><div class="progress-seg done"></div><div class="progress-seg done"></div><div class="progress-seg done"></div><div class="progress-seg done"></div><div class="progress-seg done"></div><div class="progress-seg active"></div><div class="progress-seg todo"></div><div class="progress-seg todo"></div><div class="progress-seg todo"></div><div class="progress-seg todo"></div><div class="progress-seg todo"></div><div class="progress-seg todo"></div><div class="progress-seg todo"></div><div class="progress-seg todo"></div><div class="progress-seg todo"></div></div></div>
+<div class="dots"><span class="dot done">1</span><span class="dot done">2</span><span class="dot done">3</span><span class="dot flagged">4</span><span class="dot done">5</span><span class="dot current">6</span><span class="dot todo">7</span><span class="dot todo">8</span><span class="dot todo">9</span><span class="dot todo">10</span><span class="dot todo">11</span><span class="dot todo">12</span></div>
+<div class="scroll">
+<div class="question-card">
+<div class="q-head"><span class="q-number">Question 6</span><span class="q-flag"><svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg> Flag</span></div>
+<div class="q-text">What is the time complexity of searching for an element in a balanced Binary Search Tree with n nodes?</div>
+<div class="q-code">TreeNode* search(TreeNode* root, int key) {<br>&nbsp;&nbsp;if (!root || root->val == key) return root;<br>&nbsp;&nbsp;return key &lt; root->val ? search(root->left, key)<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: search(root->right, key);<br>}</div>
+</div>
+</div>
+<div class="options">
+<div class="option"><span class="option-letter">A</span><span class="option-text">O(n)</span><span class="option-check"></span></div>
+<div class="option selected"><span class="option-letter">B</span><span class="option-text">O(log n)</span><span class="option-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span></div>
+<div class="option"><span class="option-letter">C</span><span class="option-text">O(n log n)</span><span class="option-check"></span></div>
+<div class="option"><span class="option-letter">D</span><span class="option-text">O(1)</span><span class="option-check"></span></div>
+</div>
+<div class="bottom-bar"><button class="btn-prev"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> Previous</button><button class="btn-next">Next <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button><button class="btn-submit">Submit</button></div>
+</div>
+</body>
+</html>

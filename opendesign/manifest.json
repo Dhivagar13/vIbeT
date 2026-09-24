@@ -1,0 +1,77 @@
+{
+  "generated": "2026-09-11T10:56:41.317Z",
+  "sections": [
+    {
+      "id": "mockups",
+      "label": "Mockups",
+      "groups": [
+        {
+          "slug": "screen-mockups",
+          "files": [
+            { "label": "01-home.html", "path": "mockups/screen-mockups/01-home.html" },
+            { "label": "02-learn.html", "path": "mockups/screen-mockups/02-learn.html" },
+            { "label": "03-campus.html", "path": "mockups/screen-mockups/03-campus.html" },
+            { "label": "04-admin-dashboard.html", "path": "mockups/screen-mockups/04-admin-dashboard.html" },
+            { "label": "05-staff-dashboard.html", "path": "mockups/screen-mockups/05-staff-dashboard.html" },
+            { "label": "06-quiz-flow.html", "path": "mockups/screen-mockups/06-quiz-flow.html" },
+            { "label": "07-notifications.html", "path": "mockups/screen-mockups/07-notifications.html" },
+            { "label": "08-doubts-answers.html", "path": "mockups/screen-mockups/08-doubts-answers.html" },
+            { "label": "09-login.html", "path": "mockups/screen-mockups/09-login.html" },
+            { "label": "10-signup.html", "path": "mockups/screen-mockups/10-signup.html" },
+            { "label": "11-forgot-password.html", "path": "mockups/screen-mockups/11-forgot-password.html" },
+            { "label": "12-student-dashboard.html", "path": "mockups/screen-mockups/12-student-dashboard.html" },
+            { "label": "13-profile-view.html", "path": "mockups/screen-mockups/13-profile-view.html" },
+            { "label": "14-settings.html", "path": "mockups/screen-mockups/14-settings.html" },
+            { "label": "15-subjects.html", "path": "mockups/screen-mockups/15-subjects.html" },
+            { "label": "16-notes-list.html", "path": "mockups/screen-mockups/16-notes-list.html" },
+            { "label": "17-note-detail.html", "path": "mockups/screen-mockups/17-note-detail.html" },
+            { "label": "18-question-papers.html", "path": "mockups/screen-mockups/18-question-papers.html" },
+            { "label": "19-paper-detail.html", "path": "mockups/screen-mockups/19-paper-detail.html" },
+            { "label": "20-assignments.html", "path": "mockups/screen-mockups/20-assignments.html" },
+            { "label": "21-marks.html", "path": "mockups/screen-mockups/21-marks.html" },
+            { "label": "22-grades.html", "path": "mockups/screen-mockups/22-grades.html" },
+            { "label": "23-attendance.html", "path": "mockups/screen-mockups/23-attendance.html" },
+            { "label": "24-timetable.html", "path": "mockups/screen-mockups/24-timetable.html" },
+            { "label": "25-placement-dashboard.html", "path": "mockups/screen-mockups/25-placement-dashboard.html" },
+            { "label": "26-placement-drives.html", "path": "mockups/screen-mockups/26-placement-drives.html" },
+            { "label": "27-placement-drive-detail.html", "path": "mockups/screen-mockups/27-placement-drive-detail.html" },
+            { "label": "28-skill-profile.html", "path": "mockups/screen-mockups/28-skill-profile.html" },
+            { "label": "29-skill-assessment.html", "path": "mockups/screen-mockups/29-skill-assessment.html" },
+            { "label": "30-assessment-active.html", "path": "mockups/screen-mockups/30-assessment-active.html" },
+            { "label": "31-assessment-results.html", "path": "mockups/screen-mockups/31-assessment-results.html" },
+            { "label": "32-learning-path.html", "path": "mockups/screen-mockups/32-learning-path.html" },
+            { "label": "33-resume-builder.html", "path": "mockups/screen-mockups/33-resume-builder.html" },
+            { "label": "34-discussion-detail.html", "path": "mockups/screen-mockups/34-discussion-detail.html" },
+            { "label": "35-new-discussion.html", "path": "mockups/screen-mockups/35-new-discussion.html" },
+            { "label": "36-ai-tutor-chat.html", "path": "mockups/screen-mockups/36-ai-tutor-chat.html" },
+            { "label": "37-grades-view.html", "path": "mockups/screen-mockups/37-grades-view.html" }
+          ]
+        },
+        {
+          "slug": "tab-navigation-enhancements",
+          "files": [
+            { "label": "01-baseline-current.html", "path": "mockups/tab-navigation-enhancements/01-baseline-current.html" },
+            { "label": "02-floating-pill.html", "path": "mockups/tab-navigation-enhancements/02-floating-pill.html" },
+            { "label": "03-segmented-glass.html", "path": "mockups/tab-navigation-enhancements/03-segmented-glass.html" },
+            { "label": "04-expandable-sheet.html", "path": "mockups/tab-navigation-enhancements/04-expandable-sheet.html" },
+            { "label": "05-radial-fab.html", "path": "mockups/tab-navigation-enhancements/05-radial-fab.html" },
+            { "label": "06-morphing-adaptive.html", "path": "mockups/tab-navigation-enhancements/06-morphing-adaptive.html" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-systems",
+      "label": "Design Systems",
+      "groups": [
+        {
+          "slug": "vibet-product",
+          "files": [
+            { "label": "ui-kit", "path": "design-systems/vibet-product/ui-kit-product/index.html" },
+            { "label": "tokens", "path": "design-systems/vibet-product/tokens/colors_and_type.css" }
+          ]
+        }
+      ]
+    }
+  ]
+}

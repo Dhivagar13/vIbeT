@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>vIbeT Product Design System — UI Kit Showcase</title>
+  <link rel="stylesheet" href="../../tokens/colors_and_type.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       Showcase Styles — NOT part of design system
+       ========================================================================== */
+    * { box-sizing: border-box; }
+    
+    :root {
+      --showcase-bg: var(--color-background);
+      --showcase-text: var(--color-text);
+      --showcase-surface: var(--color-surface);
+      --showcase-border: var(--color-border);
+      --showcase-radius: var(--radius-lg);
+      --showcase-space: var(--space-lg);
+      --showcase-font: var(--font-family-base);
+    }
+
+    [data-theme="dark"] {
+      --showcase-bg: var(--color-background);
+      --showcase-text: var(--color-text);
+      --showcase-surface: var(--color-surface);
+      --showcase-border: var(--color-border);
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--showcase-font);
+      background: var(--showcase-bg);
+      color: var(--showcase-text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* Screen gradient background (mirrors Screen component) */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background: linear-gradient(135deg, 
+        var(--screen-bg-gradient-light-start),
+        var(--screen-bg-gradient-light-mid1),
+        var(--screen-bg-gradient-light-mid2),
+        var(--screen-bg-gradient-light-end)
+      );
+      opacity: 0.6;
+    }
+
+    [data-theme="dark"] body::before {
+      background: linear-gradient(135deg,
+        var(--screen-bg-gradient-dark-start),
+        var(--screen-bg-gradient-dark-mid1),
+        var(--screen-bg-gradient-dark-mid2),
+        var(--screen-bg-gradient-dark-end)
+      );
+    }
+
+    /* Layout */
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: var(--space-xxl) var(--space-lg);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: var(--space-xxxl);
+      padding-bottom: var(--space-xl);
+      border-bottom: 1px solid var(--showcase-border);
+    }
+
+    h1 { font: var(--h1); font-weight: var(--text-title-weight); margin: 0 0 var(--space-sm); }
+    .subtitle { font: var(--body); color: var(--color-text-secondary); margin: 0; }
+
+    .theme-toggle {
+      position: fixed;
+      top: var(--space-lg);
+      right: var(--space-lg);
+      z-index: 100;
+    }
+
+    .theme-btn {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--showcase-surface);
+      border: 1px solid var(--showcase-border);
+      border-radius: var(--radius-full);
+      color: var(--showcase-text);
+      font: var(--body-medium);
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      transition: all 0.2s ease;
+    }
+
+    .theme-btn:hover { box-shadow: var(--shadow-lg); transform: translateY(-1px); }
+
+    /* Sections */
+    section {
+      margin-bottom: var(--space-xxxl);
+    }
+
+    .section-title {
+      font: var(--h2);
+      font-weight: var(--text-heading-weight);
+      margin: 0 0 var(--space-md);
+      padding-bottom: var(--space-xs);
+      border-bottom: 2px solid var(--color-primary);
+      display: inline-block;
+    }
+
+    .section-desc {
+      font: var(--body);
+      color: var(--color-text-secondary);
+      margin: 0 0 var(--space-xl);
+      max-width: 60ch;
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .card {
+      background: var(--showcase-surface);
+      border: 1px solid var(--showcase-border);
+      border-radius: var(--showcase-radius);
+      padding: var(--space-xl);
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+
+    .card h3 { font: var(--h3); font-weight: var(--text-subtitle-weight); margin: 0 0 var(--space-lg); }
+
+    /* Component Demos */
+    .demo-row { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: center; margin-bottom: var(--space-md); }
+    .demo-row:last-child { margin-bottom: 0; }
+    .demo-label { font: var(--caption); color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; min-width: 100px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      border: none;
+      border-radius: var(--radius-md);
+      font: var(--body-medium);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+
+    .btn-primary { background: var(--color-primary); color: var(--color-text-inverse); padding: var(--btn-md-padding-v) var(--btn-md-padding-h); min-height: var(--btn-md-min-height); }
+    .btn-secondary { background: var(--color-surface); color: var(--color-primary); border: 1px solid var(--color-border); padding: var(--btn-md-padding-v) var(--btn-md-padding-h); min-height: var(--btn-md-min-height); }
+    .btn-ghost { background: transparent; color: var(--color-primary); padding: var(--btn-md-padding-v) var(--btn-md-padding-h); min-height: var(--btn-md-min-height); }
+    .btn-danger { background: var(--color-error); color: var(--color-text-inverse); padding: var(--btn-md-padding-v) var(--btn-md-padding-h); min-height: var(--btn-md-min-height); }
+
+    .btn-sm { padding: var(--btn-sm-padding-v) var(--btn-sm-padding-h); min-height: var(--btn-sm-min-height); font-size: 14px; }
+    .btn-lg { padding: var(--btn-lg-padding-v) var(--btn-lg-padding-h); min-height: var(--btn-lg-min-height); }
+
+    .btn-neumorphic { box-shadow: var(--neumorph-raised); }
+    .btn-neumorphic:active:not(:disabled) { box-shadow: var(--neumorph-pressed); }
+
+    /* Inputs */
+    .input-wrap { width: 100%; max-width: 320px; }
+    .input-label { display: block; font: var(--body-medium); color: var(--color-text); margin-bottom: var(--space-xs); }
+    .input-field {
+      width: 100%;
+      padding: var(--space-md) var(--space-md);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      color: var(--color-text);
+      font: var(--body);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input-field:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-light); }
+    .input-field.error { border-color: var(--color-error); }
+    .input-error { font: var(--caption); color: var(--color-error); margin-top: var(--space-xs); }
+
+    /* Cards */
+    .demo-card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: var(--space-lg);
+    }
+    .demo-card.glass {
+      background: var(--color-glass-light);
+      border-color: var(--color-glass-border-light);
+      backdrop-filter: blur(25px);
+    }
+    [data-theme="dark"] .demo-card.glass {
+      background: var(--color-glass-dark);
+      border-color: var(--color-glass-border-dark);
+    }
+    .demo-card.elevated { box-shadow: var(--shadow-md); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px var(--space-sm);
+      border-radius: var(--radius-sm);
+      font: var(--small);
+      color: var(--color-text-inverse);
+      background: var(--color-primary-light);
+    }
+
+    /* Chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--chip-padding-v) var(--chip-padding-h);
+      border-radius: var(--chip-radius);
+      border: 1px solid var(--color-border);
+      font: var(--caption-medium);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: var(--neumorph-raised);
+    }
+    .chip.selected { background: var(--color-primary); color: var(--color-text-inverse); border-color: var(--color-primary); box-shadow: var(--neumorph-pressed); }
+    .chip:not(.selected) { background: var(--color-surface); color: var(--color-text); }
+
+    /* Avatars */
+    .avatar {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      color: var(--color-text-inverse);
+      font-weight: 700;
+      font-size: 16px;
+    }
+    .avatar-lg { width: 56px; height: 56px; font-size: 22px; }
+    .avatar-sm { width: 32px; height: 32px; font-size: 13px; }
+
+    /* Segmented Control */
+    .segmented {
+      display: inline-flex;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 3px;
+      gap: 2px;
+    }
+    .segment {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: 4px;
+      font: var(--body-medium);
+      color: var(--color-text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .segment.active { background: var(--color-primary); color: var(--color-text-inverse); }
+
+    /* Search Bar */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--search-padding-v) var(--search-padding-h);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      max-width: 400px;
+      width: 100%;
+    }
+    .search-bar input { flex: 1; border: none; background: transparent; color: var(--color-text); font: var(--body); outline: none; }
+    .search-bar input::placeholder { color: var(--color-text-tertiary); }
+    .search-icon { color: var(--color-text-tertiary); }
+
+    /* Skeleton */
+    .skeleton {
+      background: var(--color-skeleton);
+      border-radius: var(--radius-sm);
+      animation: shimmer 1.6s ease-in-out infinite alternate;
+    }
+    @keyframes shimmer { from { opacity: 0.4; } to { opacity: 1; } }
+    .skeleton-card { display: flex; flex-direction: column; gap: 8px; }
+
+    /* Section Header */
+    .section-header-demo { display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-md); border-bottom: 1px solid var(--color-divider); }
+    .section-header-title { font: var(--h3); font-weight: var(--text-subtitle-weight); color: var(--color-text); }
+    .section-header-action { display: flex; align-items: center; gap: var(--space-xs); font: var(--caption-medium); color: var(--color-primary); cursor: pointer; }
+
+    /* List Item */
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-md) 0;
+      border-bottom: 1px solid var(--color-divider);
+    }
+    .list-item:last-child { border-bottom: none; }
+    .list-content { flex: 1; min-width: 0; }
+    .list-title { font: var(--body-medium); color: var(--color-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list-subtitle { font: var(--caption); color: var(--color-text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .list-chevron { color: var(--color-text-tertiary); flex-shrink: 0; }
+
+    /* Empty State */
+    .empty-state { text-align: center; padding: var(--space-huge) var(--space-xxl); }
+    .empty-icon { font-size: 56px; color: var(--color-text-tertiary); margin-bottom: var(--space-lg); }
+    .empty-title { font: var(--h3); font-weight: var(--text-subtitle-weight); color: var(--color-text); margin-bottom: var(--space-sm); }
+    .empty-message { font: var(--body); color: var(--color-text-secondary); margin-bottom: var(--space-xl); }
+
+    /* Offline Banner */
+    .offline-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-lg);
+      background: #EF4444;
+      color: white;
+      font: var(--caption-medium);
+    }
+
+    /* Token Reference Tables */
+    .token-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .token-table th, .token-table td { padding: var(--space-sm) var(--space-md); text-align: left; border-bottom: 1px solid var(--showcase-border); }
+    .token-table th { font: var(--caption-medium); color: var(--color-text-secondary); background: var(--showcase-surface); position: sticky; top: 0; }
+    .token-table code { background: var(--color-border-light); padding: 2px 6px; border-radius: var(--radius-sm); font-family: var(--font-family-mono); }
+    .color-swatch { display: inline-block; width: 24px; height: 24px; border-radius: var(--radius-sm); border: 1px solid var(--showcase-border); vertical-align: middle; margin-right: var(--space-sm); }
+
+    /* Code blocks */
+    pre { background: var(--color-surface); border: 1px solid var(--showcase-border); border-radius: var(--radius-md); padding: var(--space-lg); overflow-x: auto; font-size: 13px; line-height: 1.6; }
+    code { font-family: var(--font-family-mono); }
+
+    /* Footer */
+    footer { text-align: center; padding: var(--space-xl); color: var(--color-text-tertiary); font: var(--caption); border-top: 1px solid var(--showcase-border); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>vIbeT Product Design System</h1>
+      <p class="subtitle">UI Kit Showcase — Interactive Component Library</p>
+    </header>
+
+    <div class="theme-toggle">
+      <button class="theme-btn" id="themeToggle" aria-label="Toggle theme">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+
+    <!-- COLOR TOKENS -->
+    <section>
+      <h2 class="section-title">Color Tokens</h2>
+      <p class="section-desc">Raw and semantic color tokens. Semantic tokens (right column) switch automatically with theme.</p>
+      
+      <div class="grid">
+        <div class="card">
+          <h3>Brand & Semantic</h3>
+          <table class="token-table">
+            <thead><tr><th>Token</th><th>Light</th><th>Dark</th><th>Semantic</th></tr></thead>
+            <tbody>
+              <tr><td>Primary</td><td><span class="color-swatch" style="background:#E400C4"></span>#E400C4</td><td><span class="color-swatch" style="background:#F472B6"></span>#F472B6</td><td><code>--color-primary</code></td></tr>
+              <tr><td>Primary Light</td><td><span class="color-swatch" style="background:#F472B6"></span>#F472B6</td><td><span class="color-swatch" style="background:#F9A8D4"></span>#F9A8D4</td><td><code>--color-primary-light</code></td></tr>
+              <tr><td>Primary Dark</td><td><span class="color-swatch" style="background:#A21D8E"></span>#A21D8E</td><td><span class="color-swatch" style="background:#E400C4"></span>#E400C4</td><td><code>--color-primary-dark</code></td></tr>
+              <tr><td>Accent</td><td><span class="color-swatch" style="background:#7C3AED"></span>#7C3AED</td><td><span class="color-swatch" style="background:#C084FC"></span>#C084FC</td><td><code>--color-accent</code></td></tr>
+              <tr><td>Success</td><td><span class="color-swatch" style="background:#10B981"></span>#10B981</td><td><span class="color-swatch" style="background:#34D399"></span>#34D399</td><td><code>--color-success</code></td></tr>
+              <tr><td>Warning</td><td><span class="color-swatch" style="background:#F59E0B"></span>#F59E0B</td><td><span class="color-swatch" style="background:#FBBF24"></span>#FBBF24</td><td><code>--color-warning</code></td></tr>
+              <tr><td>Error</td><td><span class="color-swatch" style="background:#EF4444"></span>#EF4444</td><td><span class="color-swatch" style="background:#F87171"></span>#F87171</td><td><code>--color-error</code></td></tr>
+              <tr><td>Info</td><td><span class="color-swatch" style="background:#0EA5E9"></span>#0EA5E9</td><td><span class="color-swatch" style="background:#38BDF8"></span>#38BDF8</td><td><code>--color-info</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Surfaces & Text</h3>
+          <table class="token-table">
+            <thead><tr><th>Token</th><th>Light</th><th>Dark</th><th>Semantic</th></tr></thead>
+            <tbody>
+              <tr><td>Background</td><td><span class="color-swatch" style="background:#F9FAFB"></span>#F9FAFB</td><td><span class="color-swatch" style="background:#020617"></span>#020617</td><td><code>--color-background</code></td></tr>
+              <tr><td>Surface</td><td><span class="color-swatch" style="background:#FFFFFF"></span>#FFFFFF</td><td><span class="color-swatch" style="background:#0F172A"></span>#0F172A</td><td><code>--color-surface</code></td></tr>
+              <tr><td>Surface Elevated</td><td><span class="color-swatch" style="background:#FFFFFF"></span>#FFFFFF</td><td><span class="color-swatch" style="background:#1E293B"></span>#1E293B</td><td><code>--color-surface-elevated</code></td></tr>
+              <tr><td>Text</td><td><span class="color-swatch" style="background:#111827"></span>#111827</td><td><span class="color-swatch" style="background:#F8FAFC"></span>#F8FAFC</td><td><code>--color-text</code></td></tr>
+              <tr><td>Text Secondary</td><td><span class="color-swatch" style="background:#6B7280"></span>#6B7280</td><td><span class="color-swatch" style="background:#94A3B8"></span>#94A3B8</td><td><code>--color-text-secondary</code></td></tr>
+              <tr><td>Text Tertiary</td><td><span class="color-swatch" style="background:#9CA3AF"></span>#9CA3AF</td><td><span class="color-swatch" style="background:#64748B"></span>#64748B</td><td><code>--color-text-tertiary</code></td></tr>
+              <tr><td>Border</td><td><span class="color-swatch" style="background:#E5E7EB"></span>#E5E7EB</td><td><span class="color-swatch" style="background:#1E293B"></span>#1E293B</td><td><code>--color-border</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Glass & Liquid</h3>
+          <table class="token-table">
+            <thead><tr><th>Token</th><th>Value</th><th>Semantic</th></tr></thead>
+            <tbody>
+              <tr><td>Glass Light</td><td><span class="color-swatch" style="background:rgba(255,255,255,0.55)"></span>rgba(255,255,255,0.55)</td><td><code>--color-glass-light</code></td></tr>
+              <tr><td>Glass Dark</td><td><span class="color-swatch" style="background:rgba(255,255,255,0.09)"></span>rgba(255,255,255,0.09)</td><td><code>--color-glass-dark</code></td></tr>
+              <tr><td>Glass Border Light</td><td><span class="color-swatch" style="background:rgba(255,255,255,0.6)"></span>rgba(255,255,255,0.6)</td><td><code>--color-glass-border-light</code></td></tr>
+              <tr><td>Glass Border Dark</td><td><span class="color-swatch" style="background:rgba(255,255,255,0.18)"></span>rgba(255,255,255,0.18)</td><td><code>--color-glass-border-dark</code></td></tr>
+              <tr><td>Liquid Light</td><td><span class="color-swatch" style="background:rgba(255,255,255,0.35)"></span>rgba(255,255,255,0.35)</td><td><code>--color-liquid-light</code></td></tr>
+              <tr><td>Liquid Dark</td><td><span class="color-swatch" style="background:rgba(255,255,255,0.06)"></span>rgba(255,255,255,0.06)</td><td><code>--color-liquid-dark</code></td></tr>
+              <tr><td>Liquid Sheen Light</td><td><span class="color-swatch" style="background:rgba(255,255,255,0.5)"></span>rgba(255,255,255,0.5)</td><td><code>--color-liquid-sheen-light</code></td></tr>
+              <tr><td>Liquid Sheen Dark</td><td><span class="color-swatch" style="background:rgba(255,255,255,0.16)"></span>rgba(255,255,255,0.16)</td><td><code>--color-liquid-sheen-dark</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <h3>Neumorphism</h3>
+          <table class="token-table">
+            <thead><tr><th>Token</th><th>Light</th><th>Dark</th><th>Semantic</th></tr></thead>
+            <tbody>
+              <tr><td>Highlight</td><td><span class="color-swatch" style="background:rgba(255,255,255,0.6)"></span>rgba(255,255,255,0.6)</td><td><span class="color-swatch" style="background:rgba(255,255,255,0.1)"></span>rgba(255,255,255,0.1)</td><td><code>--color-neumorph-highlight</code></td></tr>
+              <tr><td>Shadow</td><td><span class="color-swatch" style="background:rgba(0,0,0,0.15)"></span>rgba(0,0,0,0.15)</td><td><span class="color-swatch" style="background:rgba(0,0,0,0.3)"></span>rgba(0,0,0,0.3)</td><td><code>--color-neumorph-shadow</code></td></tr>
+              <tr><td>Border</td><td><span class="color-swatch" style="background:#E5E7EB"></span>#E5E7EB</td><td><span class="color-swatch" style="background:#334155"></span>#334155</td><td><code>--color-neumorph-border</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TYPOGRAPHY -->
+    <section>
+      <h2 class="section-title">Typography Scale</h2>
+      <p class="section-desc">8-step type scale with semantic aliases. All weights use system font stack.</p>
+      
+      <div class="grid">
+        <div class="card" style="grid-column: 1 / -1;">
+          <div class="demo-row">
+            <span class="demo-label">Title</span>
+            <span style="font: var(--h1); font-weight: var(--text-title-weight);">Title — 32px / 700 / 40px</span>
+          </div>
+          <div class="demo-row">
+            <span class="demo-label">Heading</span>
+            <span style="font: var(--h2); font-weight: var(--text-heading-weight);">Heading — 24px / 700 / 32px</span>
+          </div>
+          <div class="demo-row">
+            <span class="demo-label">Subtitle</span>
+            <span style="font: var(--h3); font-weight: var(--text-subtitle-weight);">Subtitle — 18px / 600 / 26px</span>
+          </div>
+          <div class="demo-row">
+            <span class="demo-label">Body</span>
+            <span style="font: var(--body); font-weight: var(--text-body-weight);">Body — 16px / 400 / 24px</span>
+          </div>
+          <div class="demo-row">
+            <span class="demo-label">Body Medium</span>
+            <span style="font: var(--body-medium); font-weight: var(--text-body-medium-weight);">Body Medium — 16px / 500 / 24px</span>
+          </div>
+          <div class="demo-row">
+            <span class="demo-label">Caption</span>
+            <span style="font: var(--caption); font-weight: var(--text-caption-weight); color: var(--color-text-secondary);">Caption — 13px / 400 / 18px</span>
+          </div>
+          <div class="demo-row">
+            <span class="demo-label">Caption Medium</span>
+            <span style="font: var(--caption-medium); font-weight: var(--text-caption-medium-weight);">Caption Medium — 13px / 500 / 18px</span>
+          </div>
+          <div class="demo-row">
+            <span class="demo-label">Small</span>
+            <span style="font: var(--small); font-weight: var(--text-small-weight);">Small — 11px / 600 / 16px</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPACING & RADIUS -->
+    <section>
+      <h2 class="section-title">Spacing & Radius</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Spacing Scale (4px base)</h3>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div class="demo-row"><span class="demo-label">xs (4)</span><div style="height:4px; background:var(--color-primary); width:40px; border-radius:2px;"></div></div>
+            <div class="demo-row"><span class="demo-label">sm (8)</span><div style="height:8px; background:var(--color-primary); width:80px; border-radius:2px;"></div></div>
+            <div class="demo-row"><span class="demo-label">md (12)</span><div style="height:8px; background:var(--color-primary); width:120px; border-radius:2px;"></div></div>
+            <div class="demo-row"><span class="demo-label">lg (16)</span><div style="height:8px; background:var(--color-primary); width:160px; border-radius:2px;"></div></div>
+            <div class="demo-row"><span class="demo-label">xl (20)</span><div style="height:8px; background:var(--color-primary); width:200px; border-radius:2px;"></div></div>
+            <div class="demo-row"><span class="demo-label">xxl (24)</span><div style="height:8px; background:var(--color-primary); width:240px; border-radius:2px;"></div></div>
+            <div class="demo-row"><span class="demo-label">xxxl (32)</span><div style="height:8px; background:var(--color-primary); width:320px; border-radius:2px;"></div></div>
+            <div class="demo-row"><span class="demo-label">huge (48)</span><div style="height:8px; background:var(--color-primary); width:100%; border-radius:2px;"></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Border Radius</h3>
+          <div style="display:flex; flex-direction:column; gap:12px; align-items:flex-start;">
+            <div class="demo-row"><span class="demo-label">sm (6)</span><div style="width:60px; height:30px; background:var(--color-primary); border-radius:6px;"></div></div>
+            <div class="demo-row"><span class="demo-label">md (8)</span><div style="width:60px; height:30px; background:var(--color-primary); border-radius:8px;"></div></div>
+            <div class="demo-row"><span class="demo-label">lg (12)</span><div style="width:60px; height:30px; background:var(--color-primary); border-radius:12px;"></div></div>
+            <div class="demo-row"><span class="demo-label">xl (16)</span><div style="width:60px; height:30px; background:var(--color-primary); border-radius:16px;"></div></div>
+            <div class="demo-row"><span class="demo-label">xxl (24)</span><div style="width:60px; height:30px; background:var(--color-primary); border-radius:24px;"></div></div>
+            <div class="demo-row"><span class="demo-label">full (9999)</span><div style="width:60px; height:30px; background:var(--color-primary); border-radius:9999px;"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENTS: BUTTONS -->
+    <section>
+      <h2 class="section-title">Buttons</h2>
+      <p class="section-desc">Four variants, three sizes, optional neumorphic elevation.</p>
+      
+      <div class="grid">
+        <div class="card">
+          <h3>Variants (MD)</h3>
+          <div class="demo-row"><span class="demo-label">Primary</span><button class="btn btn-primary">Primary</button></div>
+          <div class="demo-row"><span class="demo-label">Secondary</span><button class="btn btn-secondary">Secondary</button></div>
+          <div class="demo-row"><span class="demo-label">Ghost</span><button class="btn btn-ghost">Ghost</button></div>
+          <div class="demo-row"><span class="demo-label">Danger</span><button class="btn btn-danger">Danger</button></div>
+          <div class="demo-row"><span class="demo-label">Disabled</span><button class="btn btn-primary" disabled>Disabled</button></div>
+        </div>
+
+        <div class="card">
+          <h3>Sizes (Primary)</h3>
+          <div class="demo-row"><span class="demo-label">Small</span><button class="btn btn-primary btn-sm">Small</button></div>
+          <div class="demo-row"><span class="demo-label">Medium</span><button class="btn btn-primary">Medium</button></div>
+          <div class="demo-row"><span class="demo-label">Large</span><button class="btn btn-primary btn-lg">Large</button></div>
+        </div>
+
+        <div class="card">
+          <h3>With Icons</h3>
+          <div class="demo-row"><button class="btn btn-primary"><span>📱</span> Add Item</button></div>
+          <div class="demo-row"><button class="btn btn-secondary"><span>✏️</span> Edit</button></div>
+          <div class="demo-row"><button class="btn btn-ghost"><span>🔗</span> Share</button></div>
+        </div>
+
+        <div class="card">
+          <h3>Neumorphic</h3>
+          <div class="demo-row"><button class="btn btn-primary btn-neumorphic">Raised</button></div>
+          <div class="demo-row"><button class="btn btn-secondary btn-neumorphic">Secondary Raised</button></div>
+          <p style="font:var(--caption); color:var(--color-text-secondary); margin-top:var(--space-md);">Press to see pressed state</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENTS: INPUTS -->
+    <section>
+      <h2 class="section-title">Inputs</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Default</h3>
+          <div class="input-wrap">
+            <label class="input-label">Email</label>
+            <input type="email" class="input-field" placeholder="Enter your email">
+          </div>
+        </div>
+        <div class="card">
+          <h3>With Left Icon</h3>
+          <div class="input-wrap">
+            <label class="input-label">Search</label>
+            <div style="position:relative;">
+              <span style="position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--color-text-tertiary);">🔍</span>
+              <input type="text" class="input-field" placeholder="Search..." style="padding-left:40px;">
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Error State</h3>
+          <div class="input-wrap">
+            <label class="input-label">Password</label>
+            <input type="password" class="input-field error" placeholder="Enter password" value="short">
+            <p class="input-error">Password must be at least 8 characters</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Disabled</h3>
+          <div class="input-wrap">
+            <label class="input-label">Read-only</label>
+            <input type="text" class="input-field" value="Not editable" disabled>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENTS: CARDS -->
+    <section>
+      <h2 class="section-title">Cards</h2>
+      <p class="section-desc">Three surface treatments: default, elevated, glass.</p>
+      
+      <div class="grid">
+        <div class="card">
+          <h3>Default</h3>
+          <div class="demo-card">
+            <p style="font:var(--body); margin:0;">Standard card on surface with border.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Elevated</h3>
+          <div class="demo-card elevated">
+            <p style="font:var(--body); margin:0;">Elevated card with shadow.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Glass</h3>
+          <div class="demo-card glass">
+            <p style="font:var(--body); margin:0;">Glassmorphism with blur backdrop.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Interactive</h3>
+          <div class="demo-card" style="cursor:pointer;" onmouseover="this.style.opacity='0.95'" onmouseout="this.style.opacity='1'">
+            <p style="font:var(--body); margin:0;">Pressable card — hover/press feedback.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENTS: BADGES & CHIPS -->
+    <section>
+      <h2 class="section-title">Badges & Chips</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Badges</h3>
+          <div class="demo-row"><span class="demo-label">Default</span><span class="badge">Active</span></div>
+          <div class="demo-row"><span class="demo-label">Success</span><span class="badge" style="background:var(--color-success)">Verified</span></div>
+          <div class="demo-row"><span class="demo-label">Warning</span><span class="badge" style="background:var(--color-warning)">Pending</span></div>
+          <div class="demo-row"><span class="demo-label">Error</span><span class="badge" style="background:var(--color-error)">Failed</span></div>
+          <div class="demo-row"><span class="demo-label">Info</span><span class="badge" style="background:var(--color-info)">New</span></div>
+        </div>
+        <div class="card">
+          <h3>Chips (Toggle)</h3>
+          <div class="demo-row">
+            <span class="demo-label">Options</span>
+            <span class="chip selected" onclick="this.classList.toggle('selected')">All</span>
+            <span class="chip" onclick="this.classList.toggle('selected')">Active</span>
+            <span class="chip" onclick="this.classList.toggle('selected')">Archived</span>
+          </div>
+          <p style="font:var(--caption); color:var(--color-text-secondary); margin-top:var(--space-md);">Click to toggle selection</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENTS: AVATARS -->
+    <section>
+      <h2 class="section-title">Avatars</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Sizes</h3>
+          <div class="demo-row" style="gap:var(--space-lg);">
+            <span class="avatar-sm">JD</span>
+            <span class="avatar">JD</span>
+            <span class="avatar-lg">JD</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>With Images (Placeholder)</h3>
+          <div class="demo-row" style="gap:var(--space-lg);">
+            <div class="avatar" style="background:var(--color-primary);">📷</div>
+            <div class="avatar" style="background:var(--color-success);">📷</div>
+            <div class="avatar" style="background:var(--color-info);">📷</div>
+          </div>
+          <p style="font:var(--caption); color:var(--color-text-secondary); margin-top:var(--space-md);">Fallback initials when no image</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENTS: SEGMENTED CONTROL -->
+    <section>
+      <h2 class="section-title">Segmented Control</h2>
+      <div class="grid">
+        <div class="card" style="grid-column: 1 / -1; max-width: 600px;">
+          <div class="demo-row">
+            <span class="demo-label">Filter</span>
+            <div class="segmented" id="segmentedDemo">
+              <span class="segment active" data-value="all" onclick="selectSegment(this)">All</span>
+              <span class="segment" data-value="active" onclick="selectSegment(this)">Active</span>
+              <span class="segment" data-value="done" onclick="selectSegment(this)">Completed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENTS: SEARCH BAR -->
+    <section>
+      <h2 class="section-title">Search Bar</h2>
+      <div class="grid">
+        <div class="card" style="grid-column: 1 / -1; max-width: 500px;">
+          <div class="search-bar">
+            <span class="search-icon">🔍</span>
+            <input type="text" placeholder="Search courses, people, events..." style="font:inherit;">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENTS: SKELETON LOADERS -->
+    <section>
+      <h2 class="section-title">Skeleton Loaders</h2>
+      <p class="section-desc">Animated placeholders with shimmer effect (800ms loop).</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Lines</h3>
+          <div class="skeleton" style="height:16px; width:100%; margin-bottom:8px;"></div>
+          <div class="skeleton" style="height:16px; width:70%; margin-bottom:8px;"></div>
+          <div class="skeleton" style="height:16px; width:50%;"></div>
+        </div>
+        <div class="card">
+          <h3>Card Skeleton</h3>
+          <div class="skeleton-card" style="padding:var(--space-lg);">
+            <div class="skeleton" style="height:24px; width:60%; border-radius:var(--radius-sm);"></div>
+            <div class="skeleton" style="height:16px; width:40%; border-radius:var(--radius-sm);"></div>
+            <div class="skeleton" style="height:16px; width:55%; border-radius:var(--radius-sm);"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Circular</h3>
+          <div class="demo-row" style="gap:var(--space-lg);">
+            <div class="skeleton" style="width:40px; height:40px; border-radius:50%;"></div>
+            <div class="skeleton" style="width:56px; height:56px; border-radius:50%;"></div>
+            <div class="skeleton" style="width:80px; height:80px; border-radius:50%;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENTS: SECTION HEADER -->
+    <section>
+      <h2 class="section-title">Section Header</h2>
+      <div class="grid">
+        <div class="card" style="grid-column: 1 / -1; max-width: 600px;">
+          <div class="section-header-demo">
+            <span class="section-header-title">Upcoming Deadlines</span>
+            <span class="section-header-action">View All →</span>
+          </div>
+          <div class="section-header-demo">
+            <span class="section-header-title">Announcements</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENTS: LIST ITEMS -->
+    <section>
+      <h2 class="section-title">List Items</h2>
+      <div class="grid">
+        <div class="card" style="grid-column: 1 / -1; max-width: 600px;">
+          <div class="list-item">
+            <span class="avatar">JD</span>
+            <div class="list-content">
+              <div class="list-title">John Doe</div>
+              <div class="list-subtitle">Computer Science • Senior</div>
+            </div>
+            <span class="list-chevron">→</span>
+          </div>
+          <div class="list-item">
+            <span class="avatar" style="background:var(--color-success)">AS</span>
+            <div class="list-content">
+              <div class="list-title">Alice Smith</div>
+              <div class="list-subtitle">Faculty • Engineering</div>
+            </div>
+            <span class="list-chevron">→</span>
+          </div>
+          <div class="list-item">
+            <div class="list-content" style="flex:1;">
+              <div class="list-title">No avatar item</div>
+              <div class="list-subtitle">Subtitle text here</div>
+            </div>
+            <span class="list-chevron">→</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENTS: EMPTY STATE -->
+    <section>
+      <h2 class="section-title">Empty State</h2>
+      <div class="grid">
+        <div class="card" style="grid-column: 1 / -1; max-width: 400px; margin:0 auto;">
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <div class="empty-title">No Messages Yet</div>
+            <div class="empty-message">Start a conversation with a classmate or join a study group.</div>
+            <button class="btn btn-primary btn-sm"><span>➕</span> New Message</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPONENTS: OFFLINE BANNER -->
+    <section>
+      <h2 class="section-title">Offline Banner</h2>
+      <div class="grid">
+        <div class="card" style="grid-column: 1 / -1; max-width: 600px;">
+          <div class="offline-banner">
+            <span>☁️</span>
+            <span>You're offline</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GLASSMORPHISM / LIQUID GLASS DEMO -->
+    <section>
+      <h2 class="section-title">Glassmorphism & Liquid Glass</h2>
+      <p class="section-desc">Visual effect surfaces. Require backdrop-filter support (modern browsers).</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Glass Card</h3>
+          <div class="demo-card glass" style="min-height:120px; display:flex; align-items:center; justify-content:center;">
+            <span style="font:var(--body);">backdrop-filter: blur(25px)</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Liquid Glass</h3>
+          <div class="demo-card" style="min-height:120px; display:flex; align-items:center; justify-content:center; background:var(--color-liquid-light); border-color:var(--color-glass-border-light); backdrop-filter:blur(55px); position:relative; overflow:hidden;">
+            <span style="font:var(--body); z-index:1;">backdrop-filter: blur(55px) + gradient sheen</span>
+            <div style="position:absolute; inset:0; background:linear-gradient(135deg, var(--color-liquid-sheen-light), transparent); pointer-events:none;"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Neumorphic Button</h3>
+          <button class="btn btn-primary btn-neumorphic" style="width:100%;">Neumorphic Raised</button>
+          <p style="font:var(--caption); color:var(--color-text-secondary); margin-top:var(--space-sm);">Dual-layer shadow (highlight + depth)</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROLE COLORS -->
+    <section>
+      <h2 class="section-title">Role-Based Colors</h2>
+      <p class="section-desc">Semantic role mapping from ROLE_COLOR config.</p>
+      <div class="grid">
+        <div class="card">
+          <h3>Admin</h3>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <span class="badge" style="background:var(--color-role-admin)">Admin</span>
+            <button class="btn" style="background:var(--color-role-admin); color:var(--color-text-inverse);">Primary Action</button>
+            <div class="chip selected" style="background:var(--color-role-admin); border-color:var(--color-role-admin);">Admin Chip</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Faculty</h3>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <span class="badge" style="background:var(--color-role-faculty)">Faculty</span>
+            <button class="btn" style="background:var(--color-role-faculty); color:var(--color-text-inverse);">Primary Action</button>
+            <div class="chip selected" style="background:var(--color-role-faculty); border-color:var(--color-role-faculty);">Faculty Chip</div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Student</h3>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <span class="badge" style="background:var(--color-role-student)">Student</span>
+            <button class="btn" style="background:var(--color-role-student); color:var(--color-text-inverse);">Primary Action</button>
+            <div class="chip selected" style="background:var(--color-role-student); border-color:var(--color-role-student);">Student Chip</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB BAR DEMO -->
+    <section>
+      <h2 class="section-title">Tab Bar (Glassmorphism)</h2>
+      <p class="section-desc">Bottom tab bar with glass background, 56px height, Ionicons icons.</p>
+      <div class="grid">
+        <div class="card" style="grid-column: 1 / -1; max-width: 400px; margin:0 auto;">
+          <div style="display:flex; background:var(--color-glass-light); border:1px solid var(--color-glass-border-light); border-radius:var(--radius-xl) var(--radius-xl) 0 0; padding:4px; backdrop-filter:blur(25px);">
+            <button style="flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 4px; background:none; border:none; color:var(--color-text-tertiary); font-size:10px; font-weight:500; cursor:pointer;">
+              <span style="font-size:20px;">🏠</span> Home
+            </button>
+            <button style="flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 4px; background:none; border:none; color:var(--color-primary); font-size:10px; font-weight:500; cursor:pointer;">
+              <span style="font-size:20px;">📚</span> Learn
+            </button>
+            <button style="flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 4px; background:none; border:none; color:var(--color-text-tertiary); font-size:10px; font-weight:500; cursor:pointer;">
+              <span style="font-size:20px;">🗺️</span> Campus
+            </button>
+            <button style="flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 4px; background:none; border:none; color:var(--color-text-tertiary); font-size:10px; font-weight:500; cursor:pointer;">
+              <span style="font-size:20px;">➕</span> Create
+            </button>
+            <button style="flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 4px; background:none; border:none; color:var(--color-text-tertiary); font-size:10px; font-weight:500; cursor:pointer;">
+              <span style="font-size:20px;">👤</span> Profile
+            </button>
+          </div>
+          <p style="font:var(--caption); color:var(--color-text-secondary); margin-top:var(--space-md); text-align:center;">Active tab uses primary color</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CSS USAGE -->
+    <section>
+      <h2 class="section-title">CSS Usage</h2>
+      <p class="section-desc">Import tokens and use semantic variables in your stylesheets.</p>
+      <div class="grid">
+        <div class="card" style="grid-column: 1 / -1;">
+          <pre><code>/* Import tokens */
+@import './opendesign/design-systems/vibet-product/tokens/colors_and_type.css';
+
+/* Use semantic variables */
+.my-component {
+  background: var(--color-surface);
+  color: var(--color-text);
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+}
+
+.my-button {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  padding: var(--btn-md-padding-v) var(--btn-md-padding-h);
+  border-radius: var(--radius-md);
+  font: var(--body-medium);
+}
+
+/* Theme switching */
+[data-theme="dark"] .my-component { /* auto-updates */ }
+:root[data-theme="light"] .my-component { /* auto-updates */ }
+
+// JavaScript toggle
+document.documentElement.setAttribute('data-theme', 'dark');</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>vIbeT Product Design System v1.0.0 — Extracted from mobile codebase</p>
+      <p style="margin-top:4px;">Tokens: <code>tokens/colors_and_type.css</code> | Components: <code>ui-kit-product/components/</code></p>
+    </footer>
+  </div>
+
+  <script>
+    // Theme toggle
+    const toggle = document.getElementById('themeToggle');
+    const icon = document.getElementById('themeIcon');
+    const label = document.getElementById('themeLabel');
+    const html = document.documentElement;
+
+    // Initialize from localStorage or system preference
+    const savedTheme = localStorage.getItem('vibet-theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const initialTheme = savedTheme || (prefersDark ? 'dark' : 'light');
+    html.setAttribute('data-theme', initialTheme);
+    updateToggle(initialTheme);
+
+    toggle.addEventListener('click', () => {
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('vibet-theme', next);
+      updateToggle(next);
+    });
+
+    function updateToggle(theme) {
+      if (theme === 'dark') {
+        icon.textContent = '☀️';
+        label.textContent = 'Light';
+      } else {
+        icon.textContent = '🌙';
+        label.textContent = 'Dark';
+      }
+    }
+
+    // Segmented control demo
+    function selectSegment(el) {
+      document.querySelectorAll('#segmentedDemo .segment').forEach(s => s.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    // Button press feedback for neumorphic
+    document.querySelectorAll('.btn-neumorphic').forEach(btn => {
+      btn.addEventListener('mousedown', () => btn.style.transform = 'scale(0.98)');
+      btn.addEventListener('mouseup', () => btn.style.transform = 'scale(1)');
+      btn.addEventListener('mouseleave', () => btn.style.transform = 'scale(1)');
+    });
+  </script>
+</body>
+</html>

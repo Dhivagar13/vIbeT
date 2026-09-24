@@ -1,0 +1,519 @@
+/* ==========================================================================
+   vIbeT Design System — Color & Type Tokens
+   Extracted from: mobile/components/theme.ts, mobile/app/(tabs)/_layout.tsx, mobile/app/_layout.tsx
+   Generated: 2026-08-09
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   RAW COLOR TOKENS — Light Theme
+   Direct extraction from theme.ts light palette
+   -------------------------------------------------------------------------- */
+:root {
+  /* Primary brand colors */
+  --color-primary-light: #7C3AED;
+  --color-primary-light-light: #A78BFA;
+  --color-primary-light-dark: #6D28D9;
+
+  --color-accent-light: #C084FC;
+  --color-secondary-light: #F472B6;
+  --color-lilac-light: #C4B5FD;
+  --color-cyan-light: #38BDF8;
+  --color-peach-light: #FDBA74;
+
+  /* Semantic status colors (light) */
+  --color-success-light: #10B981;
+  --color-success-light-light: #ECFDF5;
+  --color-warning-light: #F59E0B;
+  --color-warning-light-light: #FFFBEB;
+  --color-error-light: #F43F5E;
+  --color-error-light-light: #FFF1F2;
+  --color-info-light: #0EA5E9;
+  --color-info-light-light: #F0F9FF;
+
+  /* Background & Surface (light) */
+  --color-background-light: #F8F7FC;
+  --color-surface-light: #FFFFFF;
+  --color-surface-elevated-light: #FFFFFF;
+
+  /* Text colors (light) */
+  --color-text-light: #1E1B4B;
+  --color-text-secondary-light: #6B7280;
+  --color-text-tertiary-light: #9CA3AF;
+  --color-text-inverse-light: #FFFFFF;
+
+  /* Borders & Dividers (light) */
+  --color-border-light: rgba(124, 58, 237, 0.08);
+  --color-border-light-light: rgba(124, 58, 237, 0.04);
+  --color-divider-light: rgba(124, 58, 237, 0.06);
+  --color-skeleton-light: #EFEBFA;
+  --color-overlay-light: rgba(30, 27, 75, 0.35);
+
+  /* Neumorphism (light) */
+  --color-neumorph-highlight-light: rgba(255, 255, 255, 0.95);
+  --color-neumorph-shadow-light: rgba(124, 58, 237, 0.08);
+  --color-neumorph-border-light: rgba(255, 255, 255, 0.85);
+
+  /* Glassmorphism (light) */
+  --color-glass-light-light: rgba(255, 255, 255, 0.72);
+  --color-glass-dark-light: rgba(20, 16, 38, 0.65);
+  --color-glass-border-light-light: rgba(255, 255, 255, 0.85);
+  --color-glass-border-dark-light: rgba(167, 139, 250, 0.2);
+
+  /* Liquid Glass (light) */
+  --color-liquid-light-light: rgba(255, 255, 255, 0.35);
+  --color-liquid-dark-light: rgba(255, 255, 255, 0.06);
+  --color-liquid-sheen-light-light: rgba(255, 255, 255, 0.5);
+  --color-liquid-sheen-dark-light: rgba(255, 255, 255, 0.16);
+
+  /* ------------------------------------------------------------------------
+     RAW COLOR TOKENS — Dark Theme
+     Direct extraction from theme.ts dark palette
+     ------------------------------------------------------------------------ */
+  --color-primary-dark: #F472B6;
+  --color-primary-dark-light: #F9A8D4;
+  --color-primary-dark-dark: #E400C4;
+
+  --color-accent-dark: #C084FC;
+  --color-secondary-dark: #F472B6;
+
+  --color-success-dark: #34D399;
+  --color-success-dark-light: #064E3B;
+  --color-warning-dark: #FBBF24;
+  --color-warning-dark-light: #78350F;
+  --color-error-dark: #F87171;
+  --color-error-dark-light: #7F1D1D;
+  --color-info-dark: #38BDF8;
+  --color-info-dark-light: #0C4A6E;
+
+  --color-background-dark: #020617;
+  --color-surface-dark: #0F172A;
+  --color-surface-elevated-dark: #1E293B;
+
+  --color-text-dark: #F8FAFC;
+  --color-text-secondary-dark: #94A3B8;
+  --color-text-tertiary-dark: #64748B;
+  --color-text-inverse-dark: #0F172A;
+
+  --color-border-dark: #1E293B;
+  --color-border-light-dark: #334155;
+  --color-divider-dark: #1E293B;
+  --color-skeleton-dark: #334155;
+  --color-overlay-dark: rgba(0, 0, 0, 0.7);
+
+  --color-neumorph-highlight-dark: rgba(255, 255, 255, 0.1);
+  --color-neumorph-shadow-dark: rgba(0, 0, 0, 0.3);
+  --color-neumorph-border-dark: #334155;
+
+  --color-glass-light-dark: rgba(255, 255, 255, 0.55);
+  --color-glass-dark-dark: rgba(255, 255, 255, 0.09);
+  --color-glass-border-light-dark: rgba(255, 255, 255, 0.6);
+  --color-glass-border-dark-dark: rgba(255, 255, 255, 0.18);
+
+  --color-liquid-light-dark: rgba(255, 255, 255, 0.35);
+  --color-liquid-dark-dark: rgba(255, 255, 255, 0.06);
+  --color-liquid-sheen-light-dark: rgba(255, 255, 255, 0.5);
+  --color-liquid-sheen-dark-dark: rgba(255, 255, 255, 0.16);
+
+  /* ------------------------------------------------------------------------
+     SEMANTIC COLOR TOKENS — Theme-agnostic aliases
+     These switch via [data-theme="light|dark"] on the root element
+     ------------------------------------------------------------------------ */
+  --color-primary: var(--color-primary-light);
+  --color-primary-light: var(--color-primary-light-light);
+  --color-primary-dark: var(--color-primary-light-dark);
+
+  --color-accent: var(--color-accent-light);
+  --color-secondary: var(--color-secondary-light);
+
+  --color-success: var(--color-success-light);
+  --color-success-light: var(--color-success-light-light);
+  --color-warning: var(--color-warning-light);
+  --color-warning-light: var(--color-warning-light-light);
+  --color-error: var(--color-error-light);
+  --color-error-light: var(--color-error-light-light);
+  --color-info: var(--color-info-light);
+  --color-info-light: var(--color-info-light-light);
+
+  --color-background: var(--color-background-light);
+  --color-surface: var(--color-surface-light);
+  --color-surface-elevated: var(--color-surface-elevated-light);
+
+  --color-text: var(--color-text-light);
+  --color-text-secondary: var(--color-text-secondary-light);
+  --color-text-tertiary: var(--color-text-tertiary-light);
+  --color-text-inverse: var(--color-text-inverse-light);
+
+  --color-border: var(--color-border-light);
+  --color-border-light: var(--color-border-light-light);
+  --color-divider: var(--color-divider-light);
+  --color-skeleton: var(--color-skeleton-light);
+  --color-overlay: var(--color-overlay-light);
+
+  --color-neumorph-highlight: var(--color-neumorph-highlight-light);
+  --color-neumorph-shadow: var(--color-neumorph-shadow-light);
+  --color-neumorph-border: var(--color-neumorph-border-light);
+
+  --color-glass-light: var(--color-glass-light-light);
+  --color-glass-dark: var(--color-glass-dark-light);
+  --color-glass-border-light: var(--color-glass-border-light-light);
+  --color-glass-border-dark: var(--color-glass-border-dark-light);
+
+  --color-liquid-light: var(--color-liquid-light-light);
+  --color-liquid-dark: var(--color-liquid-dark-light);
+  --color-liquid-sheen-light: var(--color-liquid-sheen-light-light);
+  --color-liquid-sheen-dark: var(--color-liquid-sheen-dark-light);
+
+  /* Role-based colors (from ROLE_COLOR mapping) */
+  --color-role-admin: var(--color-primary);
+  --color-role-faculty: var(--color-success);
+  --color-role-student: var(--color-info);
+
+  /* ------------------------------------------------------------------------
+     TYPOGRAPHY TOKENS
+     Extracted from theme.ts typography scale
+     ------------------------------------------------------------------------ */
+  /* Font families — system fonts (no custom fonts in codebase) */
+  --font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Font weights */
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Type scale — size / line-height / weight */
+  --text-title-size: 32px;
+  --text-title-line-height: 40px;
+  --text-title-weight: var(--font-weight-bold);
+
+  --text-heading-size: 24px;
+  --text-heading-line-height: 32px;
+  --text-heading-weight: var(--font-weight-bold);
+
+  --text-subtitle-size: 18px;
+  --text-subtitle-line-height: 26px;
+  --text-subtitle-weight: var(--font-weight-semibold);
+
+  --text-body-size: 16px;
+  --text-body-line-height: 24px;
+  --text-body-weight: var(--font-weight-regular);
+
+  --text-body-medium-size: 16px;
+  --text-body-medium-line-height: 24px;
+  --text-body-medium-weight: var(--font-weight-medium);
+
+  --text-caption-size: 13px;
+  --text-caption-line-height: 18px;
+  --text-caption-weight: var(--font-weight-regular);
+
+  --text-caption-medium-size: 13px;
+  --text-caption-medium-line-height: 18px;
+  --text-caption-medium-weight: var(--font-weight-medium);
+
+  --text-small-size: 11px;
+  --text-small-line-height: 16px;
+  --text-small-weight: var(--font-weight-semibold);
+
+  /* Semantic type aliases */
+  --h1: var(--text-title-size) / var(--text-title-line-height) var(--font-family-base);
+  --h2: var(--text-heading-size) / var(--text-heading-line-height) var(--font-family-base);
+  --h3: var(--text-subtitle-size) / var(--text-subtitle-line-height) var(--font-family-base);
+  --body: var(--text-body-size) / var(--text-body-line-height) var(--font-family-base);
+  --body-medium: var(--text-body-medium-size) / var(--text-body-medium-line-height) var(--font-family-base);
+  --caption: var(--text-caption-size) / var(--text-caption-line-height) var(--font-family-base);
+  --caption-medium: var(--text-caption-medium-size) / var(--text-caption-medium-line-height) var(--font-family-base);
+  --small: var(--text-small-size) / var(--text-small-line-height) var(--font-family-base);
+
+  /* ------------------------------------------------------------------------
+     SPACING TOKENS
+     Extracted from theme.ts spacing scale
+     ------------------------------------------------------------------------ */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-xxl: 24px;
+  --space-xxxl: 32px;
+  --space-huge: 48px;
+
+  /* ------------------------------------------------------------------------
+     BORDER RADIUS TOKENS
+     Extracted from theme.ts radius scale
+     ------------------------------------------------------------------------ */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-xxl: 24px;
+  --radius-full: 9999px;
+
+  /* ------------------------------------------------------------------------
+     SHADOW TOKENS
+     Extracted from theme.ts shadows (iOS values shown; Android uses elevation)
+     ------------------------------------------------------------------------ */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 2px 4px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 4px 8px rgba(0, 0, 0, 0.12);
+  --shadow-xl: 0 8px 16px rgba(0, 0, 0, 0.15);
+
+  /* Neumorphic shadows (raised/pressed/inset, light theme) */
+  --neumorph-raised-light: 0 4px 12px rgba(0, 0, 0, 0.1), 0 -2px 4px rgba(255, 255, 255, 0.6);
+  --neumorph-pressed-light: 0 2px 6px rgba(0, 0, 0, 0.15), 0 -1px 2px rgba(255, 255, 255, 0.6);
+  --neumorph-inset-light: inset 0 2px 4px rgba(0, 0, 0, 0.1), inset 0 -2px 4px rgba(255, 255, 255, 0.6);
+
+  /* Neumorphic shadows (dark theme) */
+  --neumorph-raised-dark: 0 4px 12px rgba(0, 0, 0, 0.3), 0 -2px 4px rgba(255, 255, 255, 0.1);
+  --neumorph-pressed-dark: 0 2px 6px rgba(0, 0, 0, 0.4), 0 -1px 2px rgba(255, 255, 255, 0.1);
+  --neumorph-inset-dark: inset 0 2px 4px rgba(0, 0, 0, 0.3), inset 0 -2px 4px rgba(255, 255, 255, 0.1);
+
+  /* ------------------------------------------------------------------------
+     VISUAL EFFECT TOKENS
+     Glassmorphism, Liquid Glass, Neumorphism
+     ------------------------------------------------------------------------ */
+  /* Glassmorphism */
+  --glass-blur-intensity: 25;
+  --glass-blur-tint-light: light;
+  --glass-blur-tint-dark: dark;
+
+  /* Liquid Glass */
+  --liquid-blur-intensity: 55;
+  --liquid-gradient-start-light: var(--color-liquid-sheen-light);
+  --liquid-gradient-end: transparent;
+  --liquid-gradient-start-dark: var(--color-liquid-sheen-dark);
+
+  /* ------------------------------------------------------------------------
+     COMPONENT-SPECIFIC SEMANTIC TOKENS
+     ------------------------------------------------------------------------ */
+  /* Button */
+  --btn-primary-bg: var(--color-primary);
+  --btn-primary-text: var(--color-text-inverse);
+  --btn-secondary-bg: var(--color-surface);
+  --btn-secondary-text: var(--color-primary);
+  --btn-secondary-border: var(--color-border);
+  --btn-ghost-bg: transparent;
+  --btn-ghost-text: var(--color-primary);
+  --btn-danger-bg: var(--color-error);
+  --btn-danger-text: var(--color-text-inverse);
+
+  --btn-sm-padding-v: 6px;
+  --btn-sm-padding-h: 12px;
+  --btn-sm-min-height: 36px;
+  --btn-md-padding-v: 12px;
+  --btn-md-padding-h: 16px;
+  --btn-md-min-height: 48px;
+  --btn-lg-padding-v: 18px;
+  --btn-lg-padding-h: 24px;
+  --btn-lg-min-height: 48px;
+
+  /* Input */
+  --input-bg: var(--color-surface);
+  --input-border: var(--color-border);
+  --input-border-error: var(--color-error);
+  --input-text: var(--color-text);
+  --input-placeholder: var(--color-text-tertiary);
+  --input-icon: var(--color-text-tertiary);
+
+  /* Card */
+  --card-bg: var(--color-surface);
+  --card-border: var(--color-border);
+  --card-bg-glass-light: var(--color-glass-light);
+  --card-bg-glass-dark: var(--color-glass-dark);
+  --card-border-glass-light: var(--color-glass-border-light);
+  --card-border-glass-dark: var(--color-glass-border-dark);
+  --card-padding: var(--space-lg);
+  --card-radius: var(--radius-lg);
+
+  /* Tab Bar (from (tabs)/_layout.tsx) */
+  --tab-bar-height: 56px;
+  --tab-bar-padding-top: 4px;
+  --tab-bar-padding-bottom: 4px;
+  --tab-bar-border-width: 1px;
+  --tab-bar-bg-light: var(--color-glass-light);
+  --tab-bar-bg-dark: var(--color-glass-dark);
+  --tab-bar-border-light: var(--color-glass-border-light);
+  --tab-bar-border-dark: var(--color-glass-border-dark);
+  --tab-icon-size: 20px;
+  --tab-label-size: 10px;
+  --tab-label-weight: 500;
+
+  /* Screen */
+  --screen-padding: var(--space-lg);
+  --screen-bg-gradient-light-start: #FDF2F8;
+  --screen-bg-gradient-light-mid1: #FAE8FF;
+  --screen-bg-gradient-light-mid2: #F3E8FF;
+  --screen-bg-gradient-light-end: #FDF2F8;
+  --screen-bg-gradient-dark-start: #060D1F;
+  --screen-bg-gradient-dark-mid1: #0B1130;
+  --screen-bg-gradient-dark-mid2: #071410;
+  --screen-bg-gradient-dark-end: #150D1A;
+
+  /* Badge */
+  --badge-bg: var(--color-primary-light);
+  --badge-text: var(--color-text-inverse);
+  --badge-padding-h: var(--space-sm);
+  --badge-padding-v: 2px;
+  --badge-radius: var(--radius-sm);
+
+  /* Chip */
+  --chip-selected-bg: var(--color-primary);
+  --chip-selected-text: var(--color-text-inverse);
+  --chip-unselected-bg: var(--color-surface);
+  --chip-unselected-text: var(--color-text);
+  --chip-border: var(--color-border);
+  --chip-padding-h: var(--space-md);
+  --chip-padding-v: 10px;
+  --chip-radius: var(--radius-full);
+
+  /* Avatar */
+  --avatar-default-bg: var(--color-primary);
+  --avatar-text: var(--color-text-inverse);
+  --avatar-font-scale: 0.4;
+
+  /* Segmented Control */
+  --segmented-bg: var(--color-surface);
+  --segmented-border: var(--color-border);
+  --segmented-padding: 3px;
+  --segmented-gap: 2px;
+  --segmented-radius: var(--radius-md);
+  --segmented-option-radius: 4px;
+  --segmented-option-padding-v: var(--space-sm);
+  --segmented-active-bg: var(--color-primary);
+  --segmented-active-text: var(--color-text-inverse);
+  --segmented-inactive-text: var(--color-text);
+
+  /* Search Bar */
+  --search-bg: var(--color-surface);
+  --search-border: var(--color-border);
+  --search-icon: var(--color-text-tertiary);
+  --search-text: var(--color-text);
+  --search-placeholder: var(--color-text-tertiary);
+  --search-radius: var(--radius-md);
+  --search-padding-h: var(--space-md);
+  --search-padding-v: 10px;
+
+  /* Skeleton */
+  --skeleton-bg: var(--color-skeleton);
+  --skeleton-animation-duration: 800ms;
+
+  /* Section Header */
+  --section-header-gap: var(--space-md);
+  --section-header-action-gap: var(--space-xs);
+
+  /* List Item */
+  --list-item-padding-v: var(--space-md);
+  --list-item-divider-width: hairline;
+  --list-item-divider-color: var(--color-divider);
+  --list-item-avatar-size: 40px;
+  --list-item-gap: var(--space-md);
+  --list-item-chevron-size: 18px;
+  --list-item-chevron-color: var(--color-text-tertiary);
+
+  /* Empty State */
+  --empty-state-icon-size: 56px;
+  --empty-state-icon-color: var(--color-text-tertiary);
+  --empty-state-padding-v: var(--space-huge);
+  --empty-state-padding-h: var(--space-xxl);
+
+  /* Offline Banner */
+  --offline-banner-bg: #EF4444;
+  --offline-banner-text: #FFFFFF;
+  --offline-banner-icon-size: 16px;
+  --offline-banner-padding-v: var(--space-sm);
+  --offline-banner-padding-h: var(--space-lg);
+}
+
+/* --------------------------------------------------------------------------
+   DARK THEME OVERRIDES
+   Applied when [data-theme="dark"] is set on root element
+   -------------------------------------------------------------------------- */
+[data-theme="dark"] {
+  --color-primary: var(--color-primary-dark);
+  --color-primary-light: var(--color-primary-dark-light);
+  --color-primary-dark: var(--color-primary-dark-dark);
+
+  --color-accent: var(--color-accent-dark);
+  --color-secondary: var(--color-secondary-dark);
+
+  --color-success: var(--color-success-dark);
+  --color-success-light: var(--color-success-dark-light);
+  --color-warning: var(--color-warning-dark);
+  --color-warning-light: var(--color-warning-dark-light);
+  --color-error: var(--color-error-dark);
+  --color-error-light: var(--color-error-dark-light);
+  --color-info: var(--color-info-dark);
+  --color-info-light: var(--color-info-dark-light);
+
+  --color-background: var(--color-background-dark);
+  --color-surface: var(--color-surface-dark);
+  --color-surface-elevated: var(--color-surface-elevated-dark);
+
+  --color-text: var(--color-text-dark);
+  --color-text-secondary: var(--color-text-secondary-dark);
+  --color-text-tertiary: var(--color-text-tertiary-dark);
+  --color-text-inverse: var(--color-text-inverse-dark);
+
+  --color-border: var(--color-border-dark);
+  --color-border-light: var(--color-border-light-dark);
+  --color-divider: var(--color-divider-dark);
+  --color-skeleton: var(--color-skeleton-dark);
+  --color-overlay: var(--color-overlay-dark);
+
+  --color-neumorph-highlight: var(--color-neumorph-highlight-dark);
+  --color-neumorph-shadow: var(--color-neumorph-shadow-dark);
+  --color-neumorph-border: var(--color-neumorph-border-dark);
+
+  --color-glass-light: var(--color-glass-light-dark);
+  --color-glass-dark: var(--color-glass-dark-dark);
+  --color-glass-border-light: var(--color-glass-border-light-dark);
+  --color-glass-border-dark: var(--color-glass-border-dark-dark);
+
+  --color-liquid-light: var(--color-liquid-light-dark);
+  --color-liquid-dark: var(--color-liquid-dark-dark);
+  --color-liquid-sheen-light: var(--color-liquid-sheen-light-dark);
+  --color-liquid-sheen-dark: var(--color-liquid-sheen-dark-dark);
+
+  /* Component overrides for dark */
+  --btn-secondary-bg: var(--color-surface);
+  --btn-secondary-text: var(--color-primary);
+  --btn-secondary-border: var(--color-border);
+
+  --input-bg: var(--color-surface);
+  --input-border: var(--color-border);
+  --input-text: var(--color-text);
+  --input-placeholder: var(--color-text-tertiary);
+
+  --card-bg: var(--color-surface);
+  --card-border: var(--color-border);
+
+  --tab-bar-bg: var(--color-glass-dark);
+  --tab-bar-border: var(--color-glass-border-dark);
+
+  --chip-unselected-bg: var(--color-surface);
+  --chip-unselected-text: var(--color-text);
+  --chip-border: var(--color-border);
+
+  --segmented-bg: var(--color-surface);
+  --segmented-border: var(--color-border);
+  --segmented-inactive-text: var(--color-text);
+
+  --search-bg: var(--color-surface);
+  --search-border: var(--color-border);
+  --search-text: var(--color-text);
+  --search-placeholder: var(--color-text-tertiary);
+
+  --list-item-divider-color: var(--color-divider);
+  --list-item-chevron-color: var(--color-text-tertiary);
+
+  --neumorph-raised: var(--neumorph-raised-dark);
+  --neumorph-pressed: var(--neumorph-pressed-dark);
+  --neumorph-inset: var(--neumorph-inset-dark);
+}
+
+/* Light theme explicit (default) */
+[data-theme="light"] {
+  --neumorph-raised: var(--neumorph-raised-light);
+  --neumorph-pressed: var(--neumorph-pressed-light);
+  --neumorph-inset: var(--neumorph-inset-light);
+}
